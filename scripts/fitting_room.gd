@@ -128,6 +128,8 @@ func _finish_sequence() -> void:
 		Dialog.open(self, "Chúc mừng!", "Bạn đã có %d khách khen 3 sao. Tiệm thật tặng bạn quà:" % GameState.three_star_count, [
 			{"text": "Tuyệt!", "color": UI.ROSE, "action": GameState.mark_coupon_seen},
 		], UI.coupon_card())
+	elif GameState.tutorial_wants("fitting"):
+		Tutorial.run(self, "fitting", {"photo": _photo, "next": _next}, GameState.finish_tutorial)
 
 
 func _confetti() -> void:

@@ -142,6 +142,9 @@ func _say(text: String) -> void:
 	create_tween().tween_property(_bubble, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_customer.bounce()
 	_take.disabled = false
+	if GameState.tutorial_wants("shop"):
+		await get_tree().create_timer(0.35).timeout
+		Tutorial.run(self, "shop", {"bubble": _bubble, "take": _take})
 
 
 func _on_take() -> void:

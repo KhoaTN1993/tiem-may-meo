@@ -82,6 +82,8 @@ func _ready() -> void:
 	_start.pressed.connect(_on_start)
 	box.add_child(_start)
 
+	Tutorial.run(self, "order", {"ask": ask, "choices": scroll, "start": _start})
+
 
 func _grid(columns: int) -> GridContainer:
 	var g := GridContainer.new()

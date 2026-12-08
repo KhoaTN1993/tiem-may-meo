@@ -1,0 +1,30 @@
+{
+	"_ghi_chu": "Lời ông chủ hướng dẫn lượt chơi đầu. Mỗi bước là danh sách câu, chạm màn hình để qua câu tiếp. \"target\" là chỗ có vòng sáng chỉ vào (để trống thì không chỉ gì). \"top\": true thì khung thoại nằm trên cùng. Được sửa câu chữ, đừng đổi tên bước và tên target.",
+	"steps": {
+		"shop": [
+			{"text": "Chào bạn! Tôi là ông chủ tiệm may. Hôm nay bạn phụ tôi trông tiệm nhé!"},
+			{"text": "Khách vào sẽ nói muốn may gì. Đọc kỹ ba thứ: loại đồ, vải và màu.", "target": "bubble"},
+			{"text": "Đọc xong thì bấm Nhận đơn.", "target": "take"}
+		],
+		"order": [
+			{"text": "Lời khách dặn nằm ở đây. Quên thì nhìn lại nhé.", "target": "ask"},
+			{"text": "Chọn một loại đồ, một loại vải và một màu đúng như khách dặn.", "target": "choices"},
+			{"text": "Chọn đủ ba thứ rồi bấm Bắt đầu may.", "target": "start"}
+		],
+		"measure": [
+			{"text": "Bước 1: Đo người. Thước chạy qua lại, chạm màn hình khi mũi tên hồng nằm trong vùng xanh. Đo ba lần: vai, eo, chiều dài.", "top": true},
+			{"text": "Thấy khó quá thì bấm Bỏ qua. Đơn đó được tối đa 2 sao.", "target": "skip"}
+		],
+		"cut": [
+			{"text": "Bước 2: Cắt vải. Đặt ngón tay vào chấm tròn, giữ nguyên và kéo theo nét đứt. Cắt càng sát đường càng nhiều điểm."}
+		],
+		"sew": [
+			{"text": "Bước 3: May. Giữ ngón tay trên màn hình để máy chạy, kéo qua trái phải cho kim luôn nằm trên đường chỉ."}
+		],
+		"fitting": [
+			{"text": "Khách thử đồ trước gương rồi chấm sao. Chọn đúng và may khéo thì được 3 sao, nhiều xu."},
+			{"text": "Bộ đồ đẹp thì bấm Chụp ảnh để lưu lại.", "target": "photo"},
+			{"text": "Mỗi ngày có 5 khách. Có xu thì vào Nâng cấp tiệm cho dễ làm hơn. Giờ bấm Khách tiếp theo nhé!", "target": "next"}
+		]
+	}
+}

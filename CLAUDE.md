@@ -16,7 +16,7 @@
 
 - Mỗi màn hình là một `scenes/*.tscn` rất mỏng (chỉ một node gốc `Control` gắn script); giao diện dựng bằng code trong `scripts/*.gd`.
 - Autoload (thứ tự quan trọng): `Data` (đọc data/*.json) → `GameState` (tiến trình, lưu file) → `Audio` (tiếng động) → `SceneRouter` (chuyển màn, nút Back).
-- `scripts/ui/`: đồ dùng chung. `UI` (nút, chữ, khung, màu, chụp ảnh), `Dialog` (hộp thoại), `Hud` (thanh xu/sao), `CatFigure` (vẽ mèo tạm, tự dùng `assets/characters/<id>.png` nếu có), `Icon` (sao, xu, bánh răng).
+- `scripts/ui/`: đồ dùng chung. `UI` (nút, chữ, khung, màu, chụp ảnh), `Dialog` (hộp thoại), `Hud` (thanh xu/sao), `Tutorial` (hướng dẫn lượt đầu: `Tutorial.run(màn, "tên bước", {target: nút}, khi_xong)`, lời thoại ở data/tutorial.json), `CatFigure` (vẽ mèo tạm, tự dùng `assets/characters/<id>.png` nếu có), `Icon` (sao, xu, bánh răng).
 - Mini-game kế thừa `Minigame` (`scripts/minigames/minigame.gd`): phát `finished(score)` 0–100; chạy riêng bằng F6 thì tự hiện điểm và nút chơi lại.
 - Chuyển màn luôn qua `SceneRouter.go("res://scenes/xxx.tscn")`. Màn nào cần xử lý nút Back của Android thì có hàm `go_back()`; hộp thoại đang mở thì Back bấm nút cuối cùng của hộp thoại (nút "không/để sau"). Trên máy tính, phím Esc = nút Back.
 - Âm thanh: `Audio.play("click" | "ting" | "oops" | "star" | "coin" | "bell" | "confetti")`, `Audio.loop_start("sew")`. Chưa có file thì game tự tạo tiếng bíp đơn giản; thả `assets/audio/<tên>.ogg` vào là dùng file thật. Nhạc nền: `assets/audio/music.ogg`.
@@ -27,7 +27,8 @@
 - Đã viết code cho mốc 0–5, mốc 7 và một phần mốc 8 (nút Back, màn Giới thiệu). Ảnh và tiếng đều là bản tạm.
 - Đã chạy bằng Godot 4.7.2 (08/12/2026): khởi động không lỗi, cả 12 màn mở được và hiện đúng khổ dọc. Chưa chơi thử trọn một lượt (nhận đơn → đo → cắt → may → thử đồ).
 - Việc nhỏ còn treo: dòng hướng dẫn cuối màn mini-game May sát mép khi màn hình hẹp.
-- Rà soát và tính năng đề xuất (đợt A trước khi lên Play, đợt B sau): xem KE-HOACH.md mục 10.
+- Rà soát và tính năng đề xuất (đợt A trước khi lên Play, đợt B sau): xem KE-HOACH.md mục 10. **A1 (hướng dẫn lượt đầu) đã xong**; còn A2–A5.
+- Lỗi nhỏ thấy khi làm A1: ở phòng thử đồ, khi có dòng "(có bỏ qua bước…)" thì dòng "+xu" bị khung nút che.
 - Còn lại: mốc 6 (ảnh thật, nhạc), phần còn lại của mốc 8 (icon, splash, keystore thật, chuyển sang Gradle/AAB). Mã giảm giá `MEOMAY10`, mức giảm và hạn trong data/shop_info.json là tạm, chờ tiệm chốt.
 - Đã có export_presets.cfg (preset "Android", xuất APK thử ra export/, ký bằng ~/.android/debug.keystore, đã điền `*.md` cho CREDITS.md).
 - Commit đầu tiên "Bản đầu chạy được" trên nhánh main.

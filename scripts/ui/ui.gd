@@ -164,10 +164,16 @@ static func open_settings(parent: Control) -> void:
 			{"text": "Xoá và chơi lại", "color": ROSE, "action": do_reset},
 			{"text": "Thôi", "color": GREY},
 		])
+	var replay_tutorial := func() -> void:
+		GameState.restart_tutorial()
+		toast(parent, "Ông chủ sẽ hướng dẫn lại từ khách tiếp theo")
+	var tutorial := button("Xem lại hướng dẫn", BLUE, 44)
+	tutorial.pressed.connect(replay_tutorial)
 	var reset := button("Chơi lại từ đầu", GREY, 44)
 	reset.pressed.connect(ask_reset)
 	box.add_child(music)
 	box.add_child(sfx)
+	box.add_child(tutorial)
 	box.add_child(reset)
 	Dialog.open(parent, "Cài đặt", "", [{"text": "Xong", "color": ROSE}], box)
 

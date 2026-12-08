@@ -9,6 +9,8 @@ var fabrics: Array = []
 var colors: Array = []
 var upgrades: Array = []
 var shop_info: Dictionary = {}
+## Lời hướng dẫn lượt đầu: tên bước -> danh sách {text, target}.
+var tutorial: Dictionary = {}
 
 
 func _ready() -> void:
@@ -23,6 +25,7 @@ func _ready() -> void:
 	var u: Dictionary = _load("res://data/upgrades.json")
 	upgrades = u.get("upgrades", [])
 	shop_info = _load("res://data/shop_info.json")
+	tutorial = _load("res://data/tutorial.json").get("steps", {})
 
 
 func customer(id: String) -> Dictionary:

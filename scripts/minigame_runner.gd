@@ -12,6 +12,7 @@ var _step := 0
 var _host: Control
 var _title: Label
 var _game: Minigame
+var _skip_button: Button
 
 
 func _ready() -> void:
@@ -33,10 +34,10 @@ func _ready() -> void:
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.add_child(_title)
-	var skip := UI.button("Bỏ qua", UI.GREY, 44, 120)
-	skip.custom_minimum_size = Vector2(240, 120)
-	skip.pressed.connect(_skip)
-	bar.add_child(skip)
+	_skip_button = UI.button("Bỏ qua", UI.GREY, 44, 120)
+	_skip_button.custom_minimum_size = Vector2(240, 120)
+	_skip_button.pressed.connect(_skip)
+	bar.add_child(_skip_button)
 
 	_host = Control.new()
 	_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -57,9 +58,20 @@ func _start_step() -> void:
 	var scene := load(str(step["scene"])) as PackedScene
 	_game = scene.instantiate() as Minigame
 	_game.setup(GameState.minigame_params())
+	# Lượt đầu: mini-game đứng yên cho ông chủ giải thích cách chơi, xong mới chạy.
+	var explain := GameState.tutorial_wants(str(step["id"]))
+	if explain:
+		_game.process_mode = Node.PROCESS_MODE_DISABLED
 	_game.finished.connect(_on_finished)
 	_host.add_child(_game)
 	_game.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if explain:
+		Tutorial.run(self, str(step["id"]), {"skip": _skip_button}, _resume_game)
+
+
+func _resume_game() -> void:
+	if is_instance_valid(_game):
+		_game.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 func _on_finished(score: int) -> void:

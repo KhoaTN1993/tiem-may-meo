@@ -28,6 +28,10 @@ var coupon_unlocked: bool = false
 var coupon_popup_pending: bool = false
 var music_on: bool = true
 var sfx_on: bool = true
+## Đã xem hết hướng dẫn lượt đầu chưa.
+var tutorial_done: bool = false
+## Các bước hướng dẫn đã hiện trong lần mở game này (không lưu).
+var tutorial_seen: Array = []
 
 ## Đơn đang làm (không lưu): customer, request, choice, scores, result.
 var order: Dictionary = {}
@@ -79,6 +83,8 @@ func load_game() -> void:
 	coupon_popup_pending = bool(d.get("coupon_popup_pending", false))
 	music_on = bool(d.get("music_on", true))
 	sfx_on = bool(d.get("sfx_on", true))
+	# File lưu cũ chưa có cờ này: đã phục vụ khách rồi thì coi như đã xem hướng dẫn.
+	tutorial_done = bool(d.get("tutorial_done", total_served > 0))
 
 
 func _to_dict() -> Dictionary:
@@ -89,6 +95,7 @@ func _to_dict() -> Dictionary:
 		"three_star_count": three_star_count, "made_garments": made_garments,
 		"coupon_unlocked": coupon_unlocked, "coupon_popup_pending": coupon_popup_pending,
 		"music_on": music_on, "sfx_on": sfx_on,
+		"tutorial_done": tutorial_done,
 	}
 
 
@@ -115,6 +122,8 @@ func reset_all() -> void:
 	coupon_popup_pending = false
 	music_on = keep_music
 	sfx_on = keep_sfx
+	tutorial_done = false
+	tutorial_seen = []
 	order = {}
 	_commit()
 
@@ -129,6 +138,30 @@ func set_music(on: bool) -> void:
 
 func set_sfx(on: bool) -> void:
 	sfx_on = on
+	_commit()
+
+
+# ---------- Hướng dẫn lượt đầu ----------
+
+## Bước hướng dẫn này có cần hiện không (chưa xem hết hướng dẫn và chưa hiện bước này).
+func tutorial_wants(step_id: String) -> bool:
+	return not tutorial_done and not tutorial_seen.has(step_id)
+
+
+func tutorial_mark_seen(step_id: String) -> void:
+	if not tutorial_seen.has(step_id):
+		tutorial_seen.append(step_id)
+
+
+func finish_tutorial() -> void:
+	tutorial_done = true
+	_commit()
+
+
+## Nút "Xem lại hướng dẫn" trong Cài đặt.
+func restart_tutorial() -> void:
+	tutorial_done = false
+	tutorial_seen = []
 	_commit()
 
 
