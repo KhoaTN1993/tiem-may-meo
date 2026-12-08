@@ -27,6 +27,7 @@
 - Đã viết code cho mốc 0–5, mốc 7 và một phần mốc 8 (nút Back, màn Giới thiệu). Ảnh và tiếng đều là bản tạm.
 - Đã chạy bằng Godot 4.7.2 (08/12/2026): khởi động không lỗi, cả 12 màn mở được và hiện đúng khổ dọc. Chưa chơi thử trọn một lượt (nhận đơn → đo → cắt → may → thử đồ).
 - Việc nhỏ còn treo: dòng hướng dẫn cuối màn mini-game May sát mép khi màn hình hẹp.
-- Còn lại: mốc 6 (ảnh thật, nhạc), phần còn lại của mốc 8 (icon, splash, export preset, keystore). Mã giảm giá `MEOMAY10`, mức giảm và hạn trong data/shop_info.json là tạm, chờ tiệm chốt.
-- Khi tạo export preset Android: ở mục Resources → "Filters to export non-resource files", điền `*.md` (màn Giới thiệu đọc CREDITS.md).
+- Rà soát và tính năng đề xuất (đợt A trước khi lên Play, đợt B sau): xem KE-HOACH.md mục 10.
+- Còn lại: mốc 6 (ảnh thật, nhạc), phần còn lại của mốc 8 (icon, splash, keystore thật, chuyển sang Gradle/AAB). Mã giảm giá `MEOMAY10`, mức giảm và hạn trong data/shop_info.json là tạm, chờ tiệm chốt.
+- Đã có export_presets.cfg (preset "Android", xuất APK thử ra export/, ký bằng ~/.android/debug.keystore, đã điền `*.md` cho CREDITS.md).
 - Commit đầu tiên "Bản đầu chạy được" trên nhánh main.

@@ -315,6 +315,90 @@ keytool -genkey -v -keystore ~/ngoclinh-upload.keystore -alias upload -keyalg RS
 
 ---
 
+## 10. Rà soát ngày 08/12/2026 và tính năng đề xuất
+
+Rà soát code bản "Bản đầu chạy được". Game khởi động không lỗi, đủ vòng chơi. Dưới đây là những chỗ yếu tìm thấy và các tính năng đề xuất thêm, xếp theo mức cần thiết. Vẫn giữ luật: không quảng cáo, không mua trong app, không mạng.
+
+### 10.1 Chỗ yếu tìm thấy khi rà soát
+
+| # | Vấn đề | Vì sao quan trọng |
+|---|---|---|
+| 1 | **Bước chọn đồ quá dễ.** Câu thoại nói thẳng cả loại đồ, vải, màu ("vest vải len màu xanh navy"), người chơi chỉ cần đọc rồi bấm. Phần này chiếm 40% điểm. | Gần như luôn đúng, nên không có gì để suy nghĩ. |
+| 2 | **Chọn sai không được báo sai ở đâu.** Phòng thử đồ chỉ hiện số sao và câu khen, không nói "khách muốn màu đỏ, ông chủ may màu vàng", cũng không hiện điểm từng mini-game. | Người chơi không biết phải sửa gì để được 3 sao. |
+| 3 | **Ít nội dung.** 5 khách × 3 yêu cầu = 15 đơn. Đến ngày 2–3 đã gặp lại đơn cũ. Sau ngày 5 không còn gì mới. | Người chơi chán sớm. |
+| 4 | **Xu hết chỗ tiêu.** Mua hết 15 cấp nâng cấp tốn 7.700 xu, khoảng 25–30 ngày chơi. Sau đó xu không dùng vào việc gì. | Mất động lực chơi tiếp. |
+| 5 | **Không có hướng dẫn chơi lần đầu.** Người mới, nhất là người lớn tuổi, vào thẳng tiệm, không biết vòng chơi gồm những bước gì. | Dễ bỏ game ngay lượt đầu. |
+| 6 | **Ảnh chụp trên Android chưa chắc xem được.** Code lưu thẳng vào thư mục Ảnh. Android đời mới có thể chặn, khi đó ảnh bị lưu vào bộ nhớ riêng của game và người chơi không mở được. Chưa có nút **chia sẻ** (gửi Zalo/Facebook), trong khi đây là phần quảng bá tiệm. | Mất tác dụng quảng bá. |
+| 7 | **Chưa có link chính sách quyền riêng tư** (`privacy_url` trong data/shop_info.json đang trống). Google Play bắt buộc mọi app phải có. | Không nộp lên Play được. Có thể đặt trang này trên web tiệm (dự án `nhamay-ngoclinh`). |
+| 8 | Mã giảm giá mở ở **5** khách 3 sao, còn concept ghi **10**. | Cần chốt một số. |
+| 9 | Màn May: dòng hướng dẫn dưới cùng sát mép khi màn hình hẹp. | Lỗi nhỏ về giao diện. |
+
+### 10.2 Đề xuất, chia làm 2 đợt
+
+**Đợt A: làm trước khi lên Google Play** (sửa chỗ yếu, mỗi việc khoảng 1 buổi):
+
+**A1. Hướng dẫn lượt đầu** (sửa #5)
+```
+Đọc CLAUDE.md. Thêm hướng dẫn cho lượt chơi đầu tiên (chỉ hiện khi GameState.total_served == 0, có cờ tutorial_done lưu trong save):
+- Ông chủ nói từng câu ngắn trong bong bóng thoại ở mỗi bước: đọc yêu cầu khách → bấm Nhận đơn → chọn đồ/vải/màu → 3 mini-game (mỗi cái 1 câu cách chơi) → phòng thử đồ.
+- Có mũi tên/vòng sáng nhấp nháy chỉ vào nút cần bấm. Chạm bất kỳ đâu để qua câu tiếp.
+- Trong Cài đặt thêm nút "Xem lại hướng dẫn".
+```
+
+**A2. Kết quả rõ ràng ở phòng thử đồ** (sửa #2)
+```
+Đọc CLAUDE.md. Ở fitting_room, sau khi sao rơi xong, hiện bảng nhỏ "Phiếu may":
+- 3 dòng Loại đồ / Vải / Màu: dấu ✓ xanh nếu đúng, nếu sai thì ghi "Khách muốn: X".
+- 3 dòng Đo / Cắt / May kèm điểm (hoặc "bỏ qua").
+- Bảng gọn, chữ ≥ 40px, không che mặt mèo.
+```
+
+**A3. Yêu cầu khách có độ khó tăng dần + thêm đơn** (sửa #1, #3, chủ yếu sửa file JSON)
+```
+Đọc CLAUDE.md. Trong data/customers.json, mỗi yêu cầu thêm trường "level" 1–3:
+- level 1: nói rõ cả 3 thứ (như bây giờ).
+- level 2: chỉ nói 2 thứ, thứ còn lại là gợi ý ("đi đám cưới" → vest/áo dài, "mặc cho mát" → cotton).
+- level 3: gợi ý cả 3 ("Bà mừng thọ 80, muốn thật trang trọng, màu may mắn").
+Mỗi yêu cầu có thể chấp nhận nhiều đáp án đúng (garment/fabric/color là mảng). Ngày 1–2 chỉ ra level 1, ngày 3–5 thêm level 2, từ ngày 6 có level 3.
+Viết thêm cho mỗi khách đủ 6 yêu cầu (tổng 30), đúng giọng từng khách, gắn với dịch vụ thật của tiệm.
+Cập nhật choice_score() để chấm theo mảng đáp án.
+```
+
+**A4. Chia sẻ ảnh thật sự** (sửa #6, cần thử trên điện thoại thật)
+```
+Đọc CLAUDE.md. Kiểm tra chức năng Chụp ảnh trên Android 13–15: ảnh có hiện trong Thư viện ảnh không. Nếu không, tìm cách đơn giản nhất (plugin Godot Android chính thức hoặc cộng đồng cho Godot 4.7, không cần mạng) để:
+1. Lưu ảnh vào Thư viện qua MediaStore.
+2. Mở hộp chia sẻ của Android (gửi Zalo, Facebook, Messenger).
+Thêm nút "Chia sẻ" cạnh "Chụp ảnh" ở phòng thử đồ, thử đồ tự do và thẻ quà. Giải thích cho tôi cách cài plugin bằng từng bước bấm.
+```
+
+**A5. Trang chính sách quyền riêng tư** (sửa #7)
+```
+Viết trang chính sách quyền riêng tư ngắn bằng tiếng Việt cho game Tiệm May Mèo: game không thu thập dữ liệu, không mạng, không quảng cáo; chỉ lưu tiến trình và ảnh trên máy. Tạo trang này trong dự án web nhamay-ngoclinh (đường dẫn /tiem-may-meo/privacy), rồi điền link vào privacy_url trong data/shop_info.json của game.
+```
+
+**Đợt B: làm sau khi lên Play** (để giữ chân người chơi, chọn làm dần):
+
+| Tính năng | Ý tưởng | Công sức |
+|---|---|---|
+| **B1. Nhiệm vụ trong ngày** | Mỗi ngày 2 nhiệm vụ nhỏ ("May 2 áo dài", "Được 3 sao ở Cắt vải"), xong thì thưởng xu. Dữ liệu đặt trong data/quests.json. | 1–2 buổi |
+| **B2. Trang trí tiệm** | Chỗ tiêu xu sau khi đã mua hết nâng cấp (sửa #4): giấy dán tường, chậu cây, đèn lồng Tết, mèo con nằm trên quầy. Đồ đã mua hiện ngay ở màn tiệm. | 2–3 buổi |
+| **B3. Sổ khách quen** | Mỗi khách có trang riêng: số lần ghé, bộ đẹp nhất đã may, "độ thân thiết" tăng theo số sao. Thân đủ thì mở thêm câu thoại hoặc yêu cầu đặc biệt. | 2 buổi |
+| **B4. Khách mới** | Mẹ Na, Sếp, Mướp (đã có trong mục 9), mở dần từ ngày 6 trở đi. | 1 buổi + vẽ ảnh |
+| **B5. Sự kiện theo mùa** | Tết: đơn áo dài, đèn lồng trong tiệm. Khai giảng: đồng phục học sinh. Tự bật theo ngày trên điện thoại, không cần mạng. Lưu ý: Tết 2027 là ngày 06/02/2027, có thể không kịp nếu game chưa qua 14 ngày chạy thử kín. | 1–2 buổi mỗi mùa |
+
+**Không đề xuất** (trái luật dự án hoặc tốn công mà ít lợi): bảng xếp hạng online, đăng nhập, thông báo đẩy (cần plugin và xin quyền), quảng cáo thưởng.
+
+### 10.3 Thứ tự khuyên làm
+
+1. Chơi thử trọn vòng trên điện thoại thật (bản APK thử đã có ở `export/`).
+2. A1 → A2 → A3 (game dễ hiểu hơn, đỡ nhàm).
+3. Mốc 6 (ảnh, tiếng thật). A3 có thêm đơn mới thì vẽ ảnh luôn một lần.
+4. A4, A5, phần còn lại của mốc 8, rồi lên Google Play.
+5. Đợt B sau khi game đã lên Play, tuỳ phản hồi của người chơi.
+
+---
+
 **Nguồn kiểm tra quy định:**
 - Yêu cầu chạy thử cho tài khoản cá nhân mới: https://support.google.com/googleplay/android-developer/answer/14151465
 - Yêu cầu target API: https://developer.android.com/google/play/requirements/target-sdk
