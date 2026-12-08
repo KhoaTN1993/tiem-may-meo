@@ -22,7 +22,7 @@
 			{"text": "Bước 3: May. Giữ ngón tay trên màn hình để máy chạy, kéo qua trái phải cho kim luôn nằm trên đường chỉ."}
 		],
 		"fitting": [
-			{"text": "Khách thử đồ trước gương rồi chấm sao. Chọn đúng và may khéo thì được 3 sao, nhiều xu."},
+			{"text": "Khách thử đồ trước gương rồi chấm sao. Phiếu may cho biết chọn đúng chưa và điểm từng bước. Chọn đúng, may khéo thì được 3 sao.", "target": "receipt"},
 			{"text": "Bộ đồ đẹp thì bấm Chụp ảnh để lưu lại.", "target": "photo"},
 			{"text": "Mỗi ngày có 5 khách. Có xu thì vào Nâng cấp tiệm cho dễ làm hơn. Giờ bấm Khách tiếp theo nhé!", "target": "next"}
 		]

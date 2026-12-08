@@ -1,12 +1,18 @@
 extends Control
 ## Phòng thử đồ: khách mặc bộ vừa may trước gương vàng, xoay người, sao rơi,
 ## khen theo số sao, 3 sao có pháo giấy. Có nút chụp ảnh.
+## Dưới gương có "Phiếu may": chọn đúng/sai từng thứ, điểm từng mini-game, số xu nhận.
+
+const RECEIPT_FONT := 40
 
 var _result: Dictionary = {}
 var _cat: CatFigure
 var _praise: Label
 var _coins: Label
-var _bottom: VBoxContainer
+var _receipt: PanelContainer
+## Khung chứa câu khen + phiếu may, tự xếp theo chiều cao chữ.
+var _info: VBoxContainer
+var _bottom: HBoxContainer
 var _next: Button
 var _photo: Button
 var _stars: Array[Icon] = []
@@ -32,18 +38,24 @@ func _ready() -> void:
 		add_child(star)
 		_stars.append(star)
 
-	_praise = UI.label("", 52, UI.TEXT)
-	add_child(_praise)
+	_info = VBoxContainer.new()
+	_info.add_theme_constant_override("separation", 20)
+	add_child(_info)
+	_praise = UI.label("", 50, UI.TEXT)
+	_info.add_child(_praise)
 	_coins = UI.label("", 60, UI.GOLD.darkened(0.2))
-	add_child(_coins)
+	_receipt = _build_receipt(order)
+	_receipt.modulate.a = 0.0
+	_info.add_child(_receipt)
 
-	_bottom = VBoxContainer.new()
-	_bottom.add_theme_constant_override("separation", 20)
+	_bottom = UI.hbox(24)
 	add_child(_bottom)
-	_photo = UI.button("Chụp ảnh", UI.BLUE)
+	_photo = UI.button("Chụp ảnh", UI.BLUE, 48, 140)
+	_photo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_photo.pressed.connect(_take_photo)
 	_bottom.add_child(_photo)
-	_next = UI.button("Khách tiếp theo", UI.ROSE, 56, 150)
+	_next = UI.button("Khách tiếp theo", UI.ROSE, 48, 140)
+	_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_next.pressed.connect(go_back)
 	_bottom.add_child(_next)
 	_photo.disabled = true
@@ -54,12 +66,52 @@ func _ready() -> void:
 	_play_sequence()
 
 
+## Phiếu may: dòng xu, 3 dòng chọn đồ (đúng hay khách muốn gì), 1 dòng điểm mini-game.
+func _build_receipt(order: Dictionary) -> PanelContainer:
+	var req: Dictionary = order.get("request", {})
+	var choice: Dictionary = order.get("choice", {})
+	var scores: Dictionary = order.get("scores", {})
+	var p := UI.panel(Color(1, 1, 1, 0.92), 36, 4, UI.GOLD)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	p.add_child(box)
+	box.add_child(_coins)
+
+	var kinds: Array = [
+		["garment", "Loại đồ", Data.garment],
+		["fabric", "Vải", Data.fabric],
+		["color", "Màu", Data.color],
+	]
+	for k: Array in kinds:
+		var key: String = k[0]
+		var lookup: Callable = k[2]
+		var made := str((lookup.call(str(choice.get(key, ""))) as Dictionary).get("name", "?"))
+		var wanted := str((lookup.call(str(req.get(key, ""))) as Dictionary).get("name", "?"))
+		var right := str(choice.get(key, "")) == str(req.get(key, ""))
+		var text := "%s: %s – %s" % [k[1], made, "đúng" if right else "khách muốn " + wanted]
+		box.add_child(UI.label(text, RECEIPT_FONT, UI.GREEN.darkened(0.25) if right else UI.ROSE, HORIZONTAL_ALIGNMENT_LEFT))
+
+	var parts := PackedStringArray()
+	var skipped := false
+	for step: Array in [["measure", "Đo"], ["cut", "Cắt"], ["sew", "May"]]:
+		var s := int(scores.get(step[0], -1))
+		if s < 0:
+			skipped = true
+			parts.append("%s bỏ qua" % step[1])
+		else:
+			parts.append("%s %d" % [step[1], s])
+	box.add_child(UI.label("Điểm: " + " · ".join(parts), RECEIPT_FONT, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	if skipped:
+		box.add_child(UI.label("Có bỏ qua nên đơn này tối đa 2 sao", 34, UI.GREY.darkened(0.35), HORIZONTAL_ALIGNMENT_LEFT))
+	return p
+
+
 func _mirror_center() -> Vector2:
-	return Vector2(size.x / 2.0, size.y * 0.42)
+	return Vector2(size.x / 2.0, size.y * 0.355)
 
 
 func _mirror_radius() -> Vector2:
-	return Vector2(minf(400.0, size.x * 0.4), size.y * 0.27)
+	return Vector2(minf(400.0, size.x * 0.4), size.y * 0.2)
 
 
 func _layout() -> void:
@@ -76,12 +128,12 @@ func _layout() -> void:
 			var slot := idx / 2
 			(child as Icon).position = Vector2(size.x / 2.0 - 75.0 + (slot - 1) * 190.0, star_y)
 			idx += 1
-	_praise.position = Vector2(50, mc.y + mr.y + 70)
-	_praise.size = Vector2(size.x - 100, 140)
-	_coins.position = Vector2(50, mc.y + mr.y + 200)
-	_coins.size = Vector2(size.x - 100, 90)
-	_bottom.position = Vector2(60, size.y - 360)
-	_bottom.size = Vector2(size.x - 120, 320)
+	# Dải chữ tên tiệm dưới gương kết thúc ở khoảng mc.y + mr.y + 80.
+	_info.position = Vector2(60, mc.y + mr.y + 95)
+	_info.custom_minimum_size = Vector2(size.x - 120, 0)
+	_info.reset_size()
+	_bottom.position = Vector2(60, size.y - 180)
+	_bottom.size = Vector2(size.x - 120, 140)
 	queue_redraw()
 
 
@@ -112,9 +164,8 @@ func _finish_sequence() -> void:
 	var got := int(_result.get("stars", 1))
 	var lines: Array = Data.praise.get(str(got), ["Cảm ơn ông chủ!"])
 	_praise.text = "“%s”" % str(lines.pick_random())
-	if bool(_result.get("skipped", false)):
-		_praise.text += "\n(có bỏ qua bước may nên tối đa 2 sao)"
-	_coins.text = "+%d xu" % int(_result.get("coins", 0))
+	_coins.text = "Phiếu may · +%d xu" % int(_result.get("coins", 0))
+	create_tween().tween_property(_receipt, "modulate:a", 1.0, 0.3)
 	_coins.pivot_offset = _coins.size / 2.0
 	_coins.scale = Vector2(0.3, 0.3)
 	create_tween().tween_property(_coins, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -129,7 +180,7 @@ func _finish_sequence() -> void:
 			{"text": "Tuyệt!", "color": UI.ROSE, "action": GameState.mark_coupon_seen},
 		], UI.coupon_card())
 	elif GameState.tutorial_wants("fitting"):
-		Tutorial.run(self, "fitting", {"photo": _photo, "next": _next}, GameState.finish_tutorial)
+		Tutorial.run(self, "fitting", {"receipt": _receipt, "photo": _photo, "next": _next}, GameState.finish_tutorial)
 
 
 func _confetti() -> void:
@@ -165,7 +216,7 @@ func _confetti() -> void:
 
 
 func _take_photo() -> void:
-	var msg: String = await UI.take_photo(self, [_bottom])
+	var msg: String = await UI.take_photo(self, [_bottom, _receipt])
 	UI.toast(self, msg)
 
 
