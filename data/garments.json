@@ -8,10 +8,10 @@
 		{"id": "dong_phuc_hs", "name": "Đồng phục học sinh", "price": 35, "shape": "school"}
 	],
 	"fabrics": [
-		{"id": "cotton", "name": "Cotton"},
-		{"id": "lua", "name": "Lụa", "unlock_upgrade": "ke_vai_lua"},
-		{"id": "kaki", "name": "Kaki"},
-		{"id": "len", "name": "Len"}
+		{"id": "cotton", "name": "Cotton", "note": "mát"},
+		{"id": "lua", "name": "Lụa", "unlock_upgrade": "ke_vai_lua", "note": "mềm mượt"},
+		{"id": "kaki", "name": "Kaki", "note": "dày, bền"},
+		{"id": "len", "name": "Len", "note": "ấm"}
 	],
 	"colors": [
 		{"id": "navy", "name": "Xanh navy", "hex": "#1f2f5c"},

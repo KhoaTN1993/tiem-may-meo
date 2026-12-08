@@ -1,5 +1,24 @@
 {
-	"owner": {"id": "ong_chu", "name": "Ông chủ", "fur": "#e8a87c"},
+	"_ghi_chu": "Mỗi yêu cầu có level: 1 = nói rõ cả 3 thứ, 2 = một thứ chỉ gợi ý, 3 = gợi ý cả 3. garment/fabric/color có thể là một id hoặc danh sách id (khách chấp nhận nhiều đáp án), \"*\" = gì cũng được. Quy ước gợi ý: mát = cotton (lụa), ấm/lạnh = len, dày/bền = kaki, mềm mượt = lụa; hoa đào/kẹo bông = hồng, hoa mai/nắng = vàng, bầu trời đêm = xanh navy, may mắn = đỏ/vàng, tối/sang = đen/xanh navy.",
+	"request_levels": [
+		{
+			"level": 1,
+			"from_day": 1
+		},
+		{
+			"level": 2,
+			"from_day": 3
+		},
+		{
+			"level": 3,
+			"from_day": 6
+		}
+	],
+	"owner": {
+		"id": "ong_chu",
+		"name": "Ông chủ",
+		"fur": "#e8a87c"
+	},
 	"customers": [
 		{
 			"id": "bin",
@@ -8,9 +27,54 @@
 			"fur": "#f4a259",
 			"unlock_day": 1,
 			"requests": [
-				{"text": "Cháu cần bộ vest vải len màu xanh navy để đi làm ạ!", "garment": "vest", "fabric": "len", "color": "navy"},
-				{"text": "Ông may giúp cháu bộ đồng phục công ty bằng kaki màu đen nhé!", "garment": "dong_phuc", "fabric": "kaki", "color": "den"},
-				{"text": "Quần tây cotton trắng của cháu dài quá, ông lên lai giúp cháu!", "garment": "quan_tay", "fabric": "cotton", "color": "trang"}
+				{
+					"text": "Cháu cần bộ vest vải len màu xanh navy để đi làm ạ!",
+					"garment": "vest",
+					"fabric": "len",
+					"color": "navy",
+					"level": 1
+				},
+				{
+					"text": "Ông may giúp cháu bộ đồng phục công ty bằng kaki màu đen nhé!",
+					"garment": "dong_phuc",
+					"fabric": "kaki",
+					"color": "den",
+					"level": 1
+				},
+				{
+					"text": "Quần tây cotton trắng của cháu dài quá, ông lên lai giúp cháu!",
+					"garment": "quan_tay",
+					"fabric": "cotton",
+					"color": "trang",
+					"level": 1
+				},
+				{
+					"text": "Tuần sau cháu đi phỏng vấn, ông may giúp bộ vest màu đen, vải mặc cho ấm ạ.",
+					"garment": "vest",
+					"fabric": "len",
+					"color": "den",
+					"level": 2
+				},
+				{
+					"text": "Công ty cháu đặt đồng phục kaki, màu như bầu trời lúc nửa đêm ấy ạ.",
+					"garment": "dong_phuc",
+					"fabric": "kaki",
+					"color": [
+						"navy",
+						"den"
+					],
+					"level": 2
+				},
+				{
+					"text": "Sếp cháu cưới vợ giữa mùa đông. Cháu cần bộ đồ đi làm thật lịch sự, vải ấm, màu tối cho sang ạ.",
+					"garment": "vest",
+					"fabric": "len",
+					"color": [
+						"den",
+						"navy"
+					],
+					"level": 3
+				}
 			]
 		},
 		{
@@ -20,9 +84,54 @@
 			"fur": "#f6efe6",
 			"unlock_day": 2,
 			"requests": [
-				{"text": "Tối nay cháu đi tiệc, ông may giúp cháu đầm lụa màu hồng nha!", "garment": "dam_tiec", "fabric": "lua", "color": "hong"},
-				{"text": "Cháu muốn một chiếc đầm tiệc cotton màu đỏ thật nổi!", "garment": "dam_tiec", "fabric": "cotton", "color": "do"},
-				{"text": "Tết này cháu mặc áo dài lụa màu vàng ạ!", "garment": "ao_dai", "fabric": "lua", "color": "vang"}
+				{
+					"text": "Tối nay cháu đi tiệc, ông may giúp cháu đầm lụa màu hồng nha!",
+					"garment": "dam_tiec",
+					"fabric": "lua",
+					"color": "hong",
+					"level": 1
+				},
+				{
+					"text": "Cháu muốn một chiếc đầm tiệc cotton màu đỏ thật nổi!",
+					"garment": "dam_tiec",
+					"fabric": "cotton",
+					"color": "do",
+					"level": 1
+				},
+				{
+					"text": "Tết này cháu mặc áo dài lụa màu vàng ạ!",
+					"garment": "ao_dai",
+					"fabric": "lua",
+					"color": "vang",
+					"level": 1
+				},
+				{
+					"text": "Cháu đi sinh nhật bạn, muốn đầm tiệc cotton màu như hoa đào ngày Tết!",
+					"garment": "dam_tiec",
+					"fabric": "cotton",
+					"color": "hong",
+					"level": 2
+				},
+				{
+					"text": "Hè nóng quá, cháu muốn đầm tiệc màu trắng, vải gì mặc cho mát ạ.",
+					"garment": "dam_tiec",
+					"fabric": [
+						"cotton",
+						"lua"
+					],
+					"color": "trang",
+					"level": 2
+				},
+				{
+					"text": "Cháu làm phù dâu ở đám cưới truyền thống. Ông chọn giúp đồ thật duyên dáng, vải mềm mượt, màu may mắn nha!",
+					"garment": "ao_dai",
+					"fabric": "lua",
+					"color": [
+						"do",
+						"vang"
+					],
+					"level": 3
+				}
 			]
 		},
 		{
@@ -32,9 +141,51 @@
 			"fur": "#9aa0a8",
 			"unlock_day": 3,
 			"requests": [
-				{"text": "Quần tây kaki đen của chú bị dài, lên lai giúp chú nhé.", "garment": "quan_tay", "fabric": "kaki", "color": "den"},
-				{"text": "Quán cà phê của chú cần đồng phục cotton màu vàng.", "garment": "dong_phuc", "fabric": "cotton", "color": "vang"},
-				{"text": "Chú cần bộ vest len màu đen để đi đám cưới.", "garment": "vest", "fabric": "len", "color": "den"}
+				{
+					"text": "Quần tây kaki đen của chú bị dài, lên lai giúp chú nhé.",
+					"garment": "quan_tay",
+					"fabric": "kaki",
+					"color": "den",
+					"level": 1
+				},
+				{
+					"text": "Quán cà phê của chú cần đồng phục cotton màu vàng.",
+					"garment": "dong_phuc",
+					"fabric": "cotton",
+					"color": "vang",
+					"level": 1
+				},
+				{
+					"text": "Chú cần bộ vest len màu đen để đi đám cưới.",
+					"garment": "vest",
+					"fabric": "len",
+					"color": "den",
+					"level": 1
+				},
+				{
+					"text": "Quán chú cần đồng phục màu vàng, vải dày bền, giặt nhiều không sao.",
+					"garment": "dong_phuc",
+					"fabric": "kaki",
+					"color": "vang",
+					"level": 2
+				},
+				{
+					"text": "Quần tây đen mặc mùa hè của chú dài quá, vải mỏng mát ấy, lên lai giúp chú.",
+					"garment": "quan_tay",
+					"fabric": "cotton",
+					"color": "den",
+					"level": 2
+				},
+				{
+					"text": "Cuối tuần chú đi đám cưới cháu, trời đang rét. Chú muốn mặc thật chỉnh tề, màu tối cho hợp tuổi.",
+					"garment": "vest",
+					"fabric": "len",
+					"color": [
+						"den",
+						"navy"
+					],
+					"level": 3
+				}
 			]
 		},
 		{
@@ -44,9 +195,51 @@
 			"fur": "#fbfbfb",
 			"unlock_day": 4,
 			"requests": [
-				{"text": "Con sắp khai giảng, con cần đồng phục học sinh cotton màu trắng ạ!", "garment": "dong_phuc_hs", "fabric": "cotton", "color": "trang"},
-				{"text": "Con muốn đồng phục học sinh kaki màu xanh navy ạ.", "garment": "dong_phuc_hs", "fabric": "kaki", "color": "navy"},
-				{"text": "Con đi sinh nhật bạn, con thích đầm tiệc cotton màu hồng!", "garment": "dam_tiec", "fabric": "cotton", "color": "hong"}
+				{
+					"text": "Con sắp khai giảng, con cần đồng phục học sinh cotton màu trắng ạ!",
+					"garment": "dong_phuc_hs",
+					"fabric": "cotton",
+					"color": "trang",
+					"level": 1
+				},
+				{
+					"text": "Con muốn đồng phục học sinh kaki màu xanh navy ạ.",
+					"garment": "dong_phuc_hs",
+					"fabric": "kaki",
+					"color": "navy",
+					"level": 1
+				},
+				{
+					"text": "Con đi sinh nhật bạn, con thích đầm tiệc cotton màu hồng!",
+					"garment": "dam_tiec",
+					"fabric": "cotton",
+					"color": "hong",
+					"level": 1
+				},
+				{
+					"text": "Con sắp khai giảng, con cần đồng phục học sinh màu trắng, vải mặc đi học cho mát ạ.",
+					"garment": "dong_phuc_hs",
+					"fabric": "cotton",
+					"color": "trang",
+					"level": 2
+				},
+				{
+					"text": "Trường con mặc đồng phục kaki, màu xanh như bầu trời đêm ạ.",
+					"garment": "dong_phuc_hs",
+					"fabric": "kaki",
+					"color": "navy",
+					"level": 2
+				},
+				{
+					"text": "Con đóng vai công chúa trong buổi văn nghệ! Con muốn bộ váy xoè thật xinh, vải mát, màu như kẹo bông ạ!",
+					"garment": "dam_tiec",
+					"fabric": [
+						"cotton",
+						"lua"
+					],
+					"color": "hong",
+					"level": 3
+				}
 			]
 		},
 		{
@@ -56,15 +249,67 @@
 			"fur": "#d9c2a3",
 			"unlock_day": 5,
 			"requests": [
-				{"text": "Bà sắp mừng thọ, may cho bà chiếc áo dài lụa màu đỏ nhé.", "garment": "ao_dai", "fabric": "lua", "color": "do"},
-				{"text": "Bà muốn áo dài len màu xanh navy để mặc Tết cho ấm.", "garment": "ao_dai", "fabric": "len", "color": "navy"},
-				{"text": "Bà may chiếc áo dài cotton màu vàng để đi chùa.", "garment": "ao_dai", "fabric": "cotton", "color": "vang"}
+				{
+					"text": "Bà sắp mừng thọ, may cho bà chiếc áo dài lụa màu đỏ nhé.",
+					"garment": "ao_dai",
+					"fabric": "lua",
+					"color": "do",
+					"level": 1
+				},
+				{
+					"text": "Bà muốn áo dài len màu xanh navy để mặc Tết cho ấm.",
+					"garment": "ao_dai",
+					"fabric": "len",
+					"color": "navy",
+					"level": 1
+				},
+				{
+					"text": "Bà may chiếc áo dài cotton màu vàng để đi chùa.",
+					"garment": "ao_dai",
+					"fabric": "cotton",
+					"color": "vang",
+					"level": 1
+				},
+				{
+					"text": "Rằm tháng Giêng bà đi chùa, may cho bà áo dài cotton màu như hoa mai ngày Tết nhé.",
+					"garment": "ao_dai",
+					"fabric": "cotton",
+					"color": "vang",
+					"level": 2
+				},
+				{
+					"text": "Trời trở lạnh rồi, bà muốn chiếc áo dài màu đen, vải mặc cho ấm.",
+					"garment": "ao_dai",
+					"fabric": "len",
+					"color": "den",
+					"level": 2
+				},
+				{
+					"text": "Cháu gái bà cưới, tiệc ngoài trời buổi tối. Bà muốn mặc đồ truyền thống, vải ấm, màu thật may mắn.",
+					"garment": "ao_dai",
+					"fabric": "len",
+					"color": [
+						"do",
+						"vang"
+					],
+					"level": 3
+				}
 			]
 		}
 	],
 	"praise": {
-		"3": ["Đẹp quá! Vừa như in luôn!", "Tuyệt vời, nhất định quay lại tiệm nữa!", "Tay nghề ông chủ đỉnh thật!"],
-		"2": ["Cũng đẹp đó, cảm ơn ông chủ!", "Hơi chưa vừa chút, nhưng ổn nha!"],
-		"1": ["Ơ… không giống mình dặn lắm…", "Lần sau ông chủ may kỹ hơn nhé."]
+		"3": [
+			"Đẹp quá! Vừa như in luôn!",
+			"Tuyệt vời, nhất định quay lại tiệm nữa!",
+			"Tay nghề ông chủ đỉnh thật!"
+		],
+		"2": [
+			"Cũng đẹp đó, cảm ơn ông chủ!",
+			"Hơi chưa vừa chút, nhưng ổn nha!"
+		],
+		"1": [
+			"Ơ… không giống mình dặn lắm…",
+			"Lần sau ông chủ may kỹ hơn nhé."
+		]
 	}
 }

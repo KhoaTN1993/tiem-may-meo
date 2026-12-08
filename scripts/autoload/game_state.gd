@@ -241,7 +241,43 @@ func start_new_day() -> void:
 	_commit()
 
 
-## Tạo đơn mới: chọn ngẫu nhiên một khách đã mở và một yêu cầu dùng vải đã có.
+## Cấp yêu cầu cao nhất được ra vào một ngày (1 = nói rõ, 2–3 = có gợi ý).
+func max_request_level(on_day: int = -1) -> int:
+	var d := day if on_day < 0 else on_day
+	var best := 1
+	for lv: Dictionary in Data.request_levels:
+		if int(lv.get("from_day", 1)) <= d:
+			best = maxi(best, int(lv.get("level", 1)))
+	return best
+
+
+## Các id khách chấp nhận cho key ("garment"/"fabric"/"color"). Mảng rỗng = gì cũng được.
+static func request_options(req: Dictionary, key: String) -> Array:
+	var v: Variant = req.get(key, "*")
+	if v is Array:
+		return (v as Array).map(func(x: Variant) -> String: return str(x))
+	if str(v) == "*" or str(v) == "":
+		return []
+	return [str(v)]
+
+
+static func request_accepts(req: Dictionary, key: String, id: String) -> bool:
+	var opts := request_options(req, key)
+	return opts.is_empty() or opts.has(id)
+
+
+func _request_fabric_ok(req: Dictionary) -> bool:
+	var opts := request_options(req, "fabric")
+	if opts.is_empty():
+		return true
+	for f: String in opts:
+		if fabric_unlocked(f):
+			return true
+	return false
+
+
+## Tạo đơn mới: chọn ngẫu nhiên một khách đã mở và một yêu cầu hợp với ngày hôm nay
+## (cấp gợi ý đã mở, vải đã có).
 func new_order() -> Dictionary:
 	var pool := unlocked_customers()
 	if pool.is_empty():
@@ -250,7 +286,10 @@ func new_order() -> Dictionary:
 		pool = pool.filter(func(c: Dictionary) -> bool: return str(c.get("id", "")) != _last_customer)
 	var cust: Dictionary = pool.pick_random()
 	var requests: Array = cust.get("requests", [])
-	var ok_requests: Array = requests.filter(func(r: Dictionary) -> bool: return fabric_unlocked(str(r.get("fabric", ""))))
+	var max_lv := max_request_level()
+	var ok_requests: Array = requests.filter(func(r: Dictionary) -> bool: return int(r.get("level", 1)) <= max_lv and _request_fabric_ok(r))
+	if ok_requests.is_empty():
+		ok_requests = requests.filter(func(r: Dictionary) -> bool: return _request_fabric_ok(r))
 	if ok_requests.is_empty():
 		ok_requests = requests
 	_last_customer = str(cust.get("id", ""))
@@ -285,7 +324,7 @@ func choice_score() -> int:
 	var choice: Dictionary = order.get("choice", {})
 	var right := 0
 	for key: String in ["garment", "fabric", "color"]:
-		if str(req.get(key, "")) == str(choice.get(key, "-")):
+		if request_accepts(req, key, str(choice.get(key, "-"))):
 			right += 1
 	return roundi(right * 100.0 / 3.0)
 
@@ -316,7 +355,11 @@ func finish_order() -> Dictionary:
 	if skipped:
 		got = mini(got, 2)
 
-	var price := float(Data.garment(str(req.get("garment", ""))).get("price", 40))
+	var garment_opts := request_options(req, "garment")
+	var priced := str(choice.get("garment", ""))
+	if not garment_opts.is_empty() and not garment_opts.has(priced):
+		priced = str(garment_opts[0])
+	var price := float(Data.garment(priced).get("price", 40))
 	var mult: float = [0.0, 0.5, 0.8, 1.0][got]
 	var bonus := 1.0 + upgrade_value("guong_vang")
 	if str(choice.get("fabric", "")) == "lua":
@@ -378,6 +421,9 @@ func ensure_demo_order() -> void:
 		return
 	new_order()
 	var req: Dictionary = order["request"]
-	set_choice(str(req["garment"]), str(req["fabric"]), str(req["color"]))
+	var pick := func(key: String, fallback: String) -> String:
+		var opts := request_options(req, key)
+		return fallback if opts.is_empty() else str(opts[0])
+	set_choice(pick.call("garment", "vest"), pick.call("fabric", "cotton"), pick.call("color", "trang"))
 	for id: String in MINIGAMES:
 		set_minigame_score(id, 90)

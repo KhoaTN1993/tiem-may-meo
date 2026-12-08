@@ -4,6 +4,8 @@ extends Node
 var owner_cat: Dictionary = {}
 var customers: Array = []
 var praise: Dictionary = {}
+## Cấp yêu cầu mở theo ngày: [{level, from_day}].
+var request_levels: Array = []
 var garments: Array = []
 var fabrics: Array = []
 var colors: Array = []
@@ -18,6 +20,7 @@ func _ready() -> void:
 	owner_cat = c.get("owner", {})
 	customers = c.get("customers", [])
 	praise = c.get("praise", {})
+	request_levels = c.get("request_levels", [])
 	var g: Dictionary = _load("res://data/garments.json")
 	garments = g.get("garments", [])
 	fabrics = g.get("fabrics", [])

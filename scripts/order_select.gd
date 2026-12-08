@@ -58,7 +58,9 @@ func _ready() -> void:
 	for f: Dictionary in Data.fabrics:
 		var fid := str(f.get("id", ""))
 		var unlocked := GameState.fabric_unlocked(fid)
-		var b := UI.choice_card(str(f.get("name", "")) + ("" if unlocked else "\n(khoá)"), UI.CREAM, 40)
+		var note := str(f.get("note", ""))
+		var sub := "\n(khoá)" if not unlocked else ("\n(%s)" % note if note != "" else "")
+		var b := UI.choice_card(str(f.get("name", "")) + sub, UI.CREAM, 40)
 		b.button_group = f_group
 		b.disabled = not unlocked
 		b.pressed.connect(_pick.bind("fabric", fid))

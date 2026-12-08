@@ -86,9 +86,11 @@ func _build_receipt(order: Dictionary) -> PanelContainer:
 		var key: String = k[0]
 		var lookup: Callable = k[2]
 		var made := str((lookup.call(str(choice.get(key, ""))) as Dictionary).get("name", "?"))
-		var wanted := str((lookup.call(str(req.get(key, ""))) as Dictionary).get("name", "?"))
-		var right := str(choice.get(key, "")) == str(req.get(key, ""))
-		var text := "%s: %s – %s" % [k[1], made, "đúng" if right else "khách muốn " + wanted]
+		var wanted := PackedStringArray()
+		for id: String in GameState.request_options(req, key):
+			wanted.append(str((lookup.call(id) as Dictionary).get("name", "?")))
+		var right := GameState.request_accepts(req, key, str(choice.get(key, "")))
+		var text := "%s: %s – %s" % [k[1], made, "đúng" if right else "khách muốn " + " hoặc ".join(wanted)]
 		box.add_child(UI.label(text, RECEIPT_FONT, UI.GREEN.darkened(0.25) if right else UI.ROSE, HORIZONTAL_ALIGNMENT_LEFT))
 
 	var parts := PackedStringArray()

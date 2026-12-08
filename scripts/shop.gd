@@ -156,6 +156,8 @@ func _show_day_summary() -> void:
 	var tomorrow := GameState.customers_unlocking_on(GameState.day + 1)
 	for c: Dictionary in tomorrow:
 		body += "\nNgày mai %s sẽ ghé tiệm!" % str(c.get("name", ""))
+	if GameState.max_request_level(GameState.day + 1) > GameState.max_request_level():
+		body += "\nTừ ngày mai khách sẽ nói gợi ý (ví dụ \"vải cho ấm\" là len), đọc kỹ nhé!"
 	Dialog.open(self, "Hết ngày %d!" % GameState.day, body, [
 		{"text": "Nâng cấp tiệm", "color": UI.GOLD, "action": func() -> void: SceneRouter.go("res://scenes/upgrades.tscn")},
 		{"text": "Sang ngày mới", "color": UI.ROSE, "action": _start_new_day},
