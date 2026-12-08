@@ -1,0 +1,322 @@
+# Kế hoạch làm game "Tiệm May Mèo Ngọc Linh" cho Android
+
+Viết ngày 07/12/2026. Đây là kế hoạch để anh tự làm trong **VS Code + Claude Code**. Làm theo thứ tự từ trên xuống. Mỗi mốc có sẵn **prompt dán vào Claude Code**.
+
+---
+
+## 1. Game là gì (chốt concept)
+
+**Tên tạm:** Tiệm May Mèo Ngọc Linh
+**Thể loại:** game quản lý tiệm may nhẹ nhàng + mini-game may đồ + phòng thử đồ. Màn hình dọc, chơi một tay, mỗi lượt 3–5 phút.
+
+**Vòng chơi chính (core loop):**
+1. Khách mèo bước vào tiệm, bong bóng thoại hiện yêu cầu (ví dụ Bin: "Cháu cần bộ vest xanh navy đi làm!").
+2. Người chơi (vai Ông chủ tiệm) chọn **loại đồ + vải + màu** đúng yêu cầu.
+3. Chơi 3 mini-game ngắn: **Đo** (bấm đúng lúc thước dây dừng ở số đo) → **Cắt** (kéo ngón tay theo đường phấn) → **May** (giữ ngón theo đường chỉ, không lệch).
+4. Khách **thử đồ trước gương vàng**, chấm sao 1–3 ⭐, trả xu.
+5. Dùng xu **nâng cấp tiệm** (máy may nhanh hơn, thêm kệ vải, thêm mẫu đồ) và mở khóa khách mới.
+
+**Nhân vật:** dùng đúng dàn mèo trong clip (Ông chủ, Bin, Mi, Bố Tôm, Mẹ Na, Bông, Bà Ngoại, Mướp). Người xem clip sẽ nhận ra, game và clip quảng bá lẫn nhau.
+
+**Đồ may theo đúng dịch vụ thật của tiệm:** vest, sửa đồ/lên lai, đầm tiệc, áo dài (Tết, cưới, mừng thọ), đồng phục quán/công ty, đồng phục học sinh.
+
+**Phần quảng bá tiệm thật (làm ở mốc 7):**
+- Nút **"Ghé tiệm thật"**: địa chỉ, giờ mở cửa, mở Google Maps / Zalo / Facebook / gọi điện.
+- **Mã giảm giá thật**: hoàn thành chương (ví dụ xong 10 khách 3 sao) thì nhận mã, khách mang ra tiệm đọc mã là được giảm. Mã giống nhau cho mọi người là đủ (ví dụ `MEOMAY10`), đổi mã theo mùa bằng cách ra bản cập nhật.
+- Màn hình kết có logo "Nhà may NGỌC LINH" giống màn kết clip.
+
+### Phạm vi bản đầu tiên (MVP), cố ý làm nhỏ
+- 1 màn hình tiệm, 5 khách (Bin, Mi, Bố Tôm, Bông, Bà Ngoại), 6 loại đồ, 3 mini-game, 1 phòng thử đồ, 5 nâng cấp, lưu tiến trình, nút ghé tiệm + mã giảm giá.
+- **Không** làm trong bản đầu: quảng cáo, mua trong app, đăng nhập, bảng xếp hạng, online. Không có thì giấy tờ trên Google Play đơn giản hơn rất nhiều.
+
+---
+
+## 2. Công cụ: chọn **Godot 4** (khuyên dùng)
+
+| | Godot 4 (khuyên) | Flutter + Flame | Unity |
+|---|---|---|---|
+| Giá | Miễn phí hoàn toàn | Miễn phí | Miễn phí có điều kiện, nặng |
+| Hợp game 2D kéo thả, chạm | Rất hợp, có sẵn hoạt ảnh, âm thanh, UI | Được, nhưng phải tự ghép nhiều thứ | Hợp nhưng quá nặng cho Mac mini 16GB |
+| Code | GDScript, giống Python, dễ đọc | Dart | C# |
+| Claude Code sửa được không | Được: code `.gd` và cảnh `.tscn` đều là file chữ | Được | Được, nhưng cảnh là file khó đọc |
+| Xuất Android | Có sẵn, xuất APK để thử và AAB để lên Play | Có | Có |
+
+**Lý do chọn Godot:** anh không phải lập trình viên chuyên, nên cần một công cụ miễn phí, nhẹ, có sẵn nút **Chạy (F5)** để xem ngay, và Claude Code đọc/sửa được toàn bộ file. Godot đáp ứng cả bốn. Anh đã quen Python khi chạy script dựng clip, GDScript gần giống vậy.
+
+Bản dùng: **Godot 4.7.x** (bản ổn định mới nhất lúc viết là 4.7.2, ra 18/08/2026). Nếu có bản 4.7.x mới hơn thì lấy bản mới nhất.
+
+**Cách làm việc hằng ngày:**
+- **VS Code + Claude Code**: ra lệnh cho Claude viết/sửa code.
+- **Godot Editor** mở song song: bấm **F5** để chạy thử trên máy, bấm nút Android để chạy thẳng trên điện thoại.
+- Claude Code **không nhìn thấy** màn hình game. Khi có lỗi, anh copy dòng lỗi màu đỏ ở tab *Output/Debugger* của Godot dán cho Claude, hoặc chụp màn hình kéo vào khung chat Claude Code.
+
+---
+
+## 3. Cài đặt trên Mac (làm 1 lần, khoảng 1–2 tiếng)
+
+1. **Godot 4.7.x (bản Standard, không cần .NET)**: tải ở godotengine.org/download/macos, kéo vào Applications.
+2. **Android Studio** (chỉ để lấy Android SDK): developer.android.com/studio. Mở lên, vào *More Actions → SDK Manager*:
+   - Tab *SDK Platforms*: tick **Android 16 (API 36)**.
+   - Tab *SDK Tools*: tick **Android SDK Build-Tools**, **Android SDK Platform-Tools**, **Android SDK Command-line Tools (latest)**, **NDK (Side by side)**, **CMake**.
+   - Ghi lại đường dẫn SDK (thường là `/Users/khoa/Library/Android/sdk`).
+3. **Java JDK 17**: dễ nhất là Terminal: `brew install openjdk@17` (nếu chưa có Homebrew thì cài ở brew.sh). Hoặc tải "Temurin 17" ở adoptium.net.
+4. Trong Godot: *Editor → Editor Settings → Export → Android*: điền **Java SDK Path** (JDK 17) và **Android SDK Path**.
+5. **VS Code**: cài extension **godot-tools** (để tô màu và gợi ý code GDScript) và **Claude Code**.
+6. **Git**: Terminal gõ `git --version`, nếu Mac hỏi cài Command Line Tools thì đồng ý. Git giúp quay lại bản cũ khi Claude sửa hỏng.
+7. **Điện thoại Android**: *Cài đặt → Thông tin điện thoại* → bấm 7 lần vào *Số hiệu bản tạo (Build number)* → vào *Tùy chọn nhà phát triển* bật **Gỡ lỗi USB**. Cắm cáp vào Mac, điện thoại hỏi thì bấm *Cho phép*.
+
+---
+
+## 4. Cấu trúc thư mục dự án
+
+Tạo thư mục, ví dụ `~/Projects/tiem-may-meo/`, mở bằng VS Code:
+
+```
+tiem-may-meo/
+├── CLAUDE.md                 ← "luật nhà" cho Claude Code (nội dung ở mục 5)
+├── KE-HOACH.md               ← chép file kế hoạch này vào đây
+├── project.godot
+├── scenes/
+│   ├── main_menu.tscn
+│   ├── shop.tscn             ← màn hình tiệm, khách vào/ra
+│   ├── order_select.tscn     ← chọn loại đồ, vải, màu
+│   ├── minigames/
+│   │   ├── measure.tscn      ← đo
+│   │   ├── cut.tscn          ← cắt
+│   │   └── sew.tscn          ← may
+│   ├── fitting_room.tscn     ← thử đồ trước gương
+│   ├── upgrades.tscn         ← nâng cấp tiệm
+│   └── visit_shop.tscn       ← "Ghé tiệm thật" + mã giảm giá
+├── scripts/
+│   ├── autoload/
+│   │   ├── game_state.gd     ← xu, sao, tiến trình, lưu/đọc file
+│   │   └── audio.gd          ← nhạc nền, tiếng động
+│   └── ... (script đi kèm từng scene)
+├── data/
+│   ├── customers.json        ← khách: tên, ảnh, câu thoại, yêu cầu
+│   ├── garments.json         ← loại đồ, vải, màu, giá
+│   └── upgrades.json         ← nâng cấp và giá
+├── assets/
+│   ├── characters/           ← ảnh mèo PNG nền trong suốt
+│   ├── garments/             ← ảnh đồ để mặc lên mèo
+│   ├── ui/                   ← nút, khung, icon
+│   ├── backgrounds/          ← nền tiệm hồng pastel
+│   ├── fonts/                ← Itim-Regular.ttf (đã có trong thư mục clip-04)
+│   └── audio/
+└── export/                   ← file APK/AAB xuất ra (không đưa lên git)
+```
+
+Ghi chú: font **Itim** và **Patrick Hand** đã có sẵn trong `10-kich-ban-meo/clip-04-mot-ngay-ong-chu/ma-nguon/fonts/`. Itim hiển thị tiếng Việt có dấu tốt, dùng làm font chính của game.
+
+---
+
+## 5. File CLAUDE.md (tạo đầu tiên, dán nguyên văn)
+
+Claude Code tự đọc file này mỗi lần làm việc, nhờ đó nó luôn nhớ luật của dự án.
+
+```markdown
+# Tiệm May Mèo Ngọc Linh – luật dự án
+
+- Engine: Godot 4.7, ngôn ngữ GDScript (có khai báo kiểu). Không dùng C#.
+- Game 2D, màn hình DỌC 1080x1920, stretch mode "canvas_items", aspect "expand". Chỉ xuất Android.
+- Điều khiển bằng chạm (một ngón). Nút bấm tối thiểu 120x120 px.
+- Toàn bộ chữ trong game là tiếng Việt có dấu, font assets/fonts/Itim-Regular.ttf, đặt trong Theme chung.
+- Dữ liệu (khách, đồ, nâng cấp) để trong data/*.json, không viết cứng trong code.
+- Trạng thái game nằm ở autoload GameState; lưu bằng FileAccess vào user://save.json.
+- Khi chưa có ảnh thật: dùng ColorRect/hình tròn màu + Label tên làm ảnh tạm, đặt tên file ảnh dự kiến trong code để sau này chỉ cần thả PNG vào.
+- Người làm dự án không phải lập trình viên chuyên: giải thích ngắn gọn bằng tiếng Việt sau mỗi thay đổi, ghi rõ cần bấm gì trong Godot để xem kết quả.
+- Mỗi lần chỉ làm phần được yêu cầu. Không thêm quảng cáo, mua trong app, đăng nhập hay kết nối mạng.
+- Nếu tạo scene .tscn bằng tay, phải đúng định dạng Godot 4 (format=3). Ưu tiên dựng UI bằng code trong _ready() nếu scene phức tạp.
+- Sau mỗi mốc, nhắc người dùng commit git.
+```
+
+---
+
+## 6. Các mốc làm game (làm lần lượt, xong mốc nào chạy thử mốc đó)
+
+Ước lượng nếu làm buổi tối/cuối tuần: khoảng **6–10 tuần** đến lúc nộp Google Play, cộng thêm **ít nhất 14 ngày** chạy thử kín (mục 7).
+
+Cách dùng prompt: mở Claude Code trong VS Code, dán prompt, đọc nó định làm gì rồi đồng ý. Chạy thử trong Godot (F5). Lỗi thì dán lỗi lại cho Claude. Ổn thì commit git (gõ cho Claude: *"commit giúp tôi với nội dung: xong mốc X"*).
+
+### Mốc 0. Chạy được "Xin chào" trên điện thoại (1 buổi)
+Làm tay: mở Godot → *New Project* → chọn thư mục `tiem-may-meo`, renderer **Mobile** → tạo. Đóng Godot. Mở thư mục bằng VS Code, tạo `CLAUDE.md` ở mục 5. Copy font Itim vào `assets/fonts/`.
+
+**Prompt:**
+```
+Đọc CLAUDE.md. Đây là dự án Godot 4.7 mới tạo. Hãy:
+1. Cấu hình project.godot: màn hình dọc 1080x1920, stretch canvas_items/expand, orientation portrait, tên app "Tiệm May Mèo".
+2. Tạo cấu trúc thư mục như trong KE-HOACH.md mục 4.
+3. Tạo Theme chung dùng font assets/fonts/Itim-Regular.ttf cỡ 48.
+4. Tạo scenes/main_menu.tscn làm scene chính: nền hồng pastel, chữ "Tiệm May Mèo Ngọc Linh", nút "Bắt đầu" to ở giữa (bấm vào thì in ra "Bắt đầu!").
+5. Tạo .gitignore chuẩn cho Godot (bỏ qua .godot/ và export/) rồi git init.
+Sau đó chỉ tôi từng bước bấm gì trong Godot để chạy trên máy và chạy trên điện thoại Android qua cáp USB (One-click deploy).
+```
+Xong mốc khi: thấy màn hình menu trên điện thoại thật.
+
+### Mốc 1. Khung game và lưu tiến trình (1–2 buổi)
+```
+Đọc CLAUDE.md. Làm khung game:
+- Autoload GameState (scripts/autoload/game_state.gd): xu (coins), sao (stars), ngày (day), danh sách nâng cấp đã mua, danh sách khách đã phục vụ, cờ đã nhận mã giảm giá. Có hàm save() và load() vào user://save.json, tự lưu khi thoát app hoặc app bị đưa xuống nền (NOTIFICATION_APPLICATION_PAUSED).
+- Autoload SceneRouter: chuyển scene có hiệu ứng mờ dần.
+- Thanh trên cùng (HUD) dùng chung: số xu, số sao, nút cài đặt (bật/tắt nhạc, tiếng).
+- Menu chính: nút "Vào tiệm", "Ghé tiệm thật", "Cài đặt".
+- scenes/shop.tscn tạm: nền tiệm + HUD + chữ "Tiệm đang mở cửa".
+Giải thích ngắn cách kiểm tra là lưu hoạt động (thoát vào lại vẫn giữ xu).
+```
+
+### Mốc 2. Vòng chơi chính: khách vào, chọn đồ, giao đồ (2–3 buổi)
+```
+Đọc CLAUDE.md. Làm vòng chơi chính, chưa có mini-game:
+- data/customers.json: 5 khách Bin, Mi, Bố Tôm, Bông, Bà Ngoại. Mỗi khách có: id, tên, mô tả ngắn, ảnh dự kiến (assets/characters/<id>.png), 3 câu thoại yêu cầu khác nhau. Mỗi yêu cầu gồm loại đồ, vải, màu mong muốn.
+- data/garments.json: 6 loại đồ (vest, quần tây sửa lai, đầm tiệc, áo dài, đồng phục, đồng phục học sinh), 4 loại vải (cotton, lụa, kaki, len), 6 màu; giá xu cơ bản mỗi loại.
+- Trong shop.tscn: khách bước vào từ cửa (tween trượt vào), bong bóng thoại hiện yêu cầu bằng tiếng Việt. Ông chủ đứng sau quầy.
+- Bấm "Nhận đơn" → order_select.tscn: 3 hàng lựa chọn (loại đồ / vải / màu) dạng thẻ to dễ bấm, nút "Bắt đầu may".
+- Tạm thời bỏ qua mini-game: chấm điểm theo số lựa chọn đúng (3 đúng = 3 sao), quay lại tiệm, khách nói cảm ơn, cộng xu, khách tiếp theo vào.
+- Khi chưa có ảnh: khách là hình tròn màu khác nhau có tên.
+```
+
+### Mốc 3. Ba mini-game Đo, Cắt, May (3–5 buổi, làm từng cái)
+Làm **mỗi mini-game một prompt riêng**, chơi thử thấy vui rồi mới làm cái tiếp.
+
+**3a. Đo:**
+```
+Đọc CLAUDE.md. Tạo mini-game scenes/minigames/measure.tscn "Đo người":
+- Hiện con mèo khách đứng giữa, 3 lượt đo: vai, eo, chiều dài. Mỗi lượt một thước dây vàng chạy qua lại, có vùng xanh là số đo đúng. Người chơi chạm màn hình để dừng thước.
+- Trúng vùng xanh: "Chuẩn!" + tiếng ting; lệch ít: "Tạm được"; lệch nhiều: "Ối!".
+- Độ khó (tốc độ thước, độ rộng vùng xanh) đọc từ tham số để sau này nâng cấp được.
+- Kết thúc trả về điểm 0–100 qua signal finished(score). Thêm nút "Chơi thử riêng" để tôi chạy scene này bằng F6.
+```
+**3b. Cắt:**
+```
+Đọc CLAUDE.md. Tạo scenes/minigames/cut.tscn "Cắt vải": trên tấm vải có đường phấn nét đứt (hình dáng thân áo đơn giản vẽ bằng Line2D/Curve2D). Người chơi giữ ngón tay và kéo theo đường. Đo độ lệch trung bình giữa ngón tay và đường để tính điểm 0–100, có thanh thời gian 10 giây. Hiện vệt cắt theo ngón tay. Trả về signal finished(score).
+```
+**3c. May:**
+```
+Đọc CLAUDE.md. Tạo scenes/minigames/sew.tscn "May": tấm vải trượt từ trên xuống, đường may uốn lượn. Người chơi giữ ngón tay và di trái/phải để kim may luôn nằm trên đường. Kim lệch thì mũi chỉ đỏ, đúng thì mũi chỉ xanh. Có tiếng máy may khi đang giữ tay. 12 giây. Điểm = tỉ lệ mũi đúng. Signal finished(score).
+```
+**3d. Ghép vào vòng chơi:**
+```
+Đọc CLAUDE.md. Ghép 3 mini-game vào vòng chơi: sau order_select → đo → cắt → may. Điểm cuối = 40% chọn đúng đồ + 20% mỗi mini-game. ≥85 = 3 sao, ≥60 = 2 sao, còn lại 1 sao. Có màn hình tổng kết ngắn giữa các mini-game (hiện điểm, nút Tiếp). Nút "Bỏ qua" mini-game cho người chơi lớn tuổi (được tối đa 2 sao).
+```
+
+### Mốc 4. Phòng thử đồ (2–3 buổi)
+```
+Đọc CLAUDE.md. Tạo scenes/fitting_room.tscn: khách đứng trước gương oval viền vàng, bộ đồ vừa may "mặc" lên người (ảnh đồ đặt chồng lên ảnh mèo, tô màu bằng modulate theo màu đã chọn). Khách xoay người (tween lật ngang), hiện sao rơi xuống theo số sao đạt được, câu khen theo số sao. Nếu 3 sao thì có hiệu ứng pháo giấy. Có nút "Chụp ảnh" lưu ảnh màn hình vào thư viện điện thoại (hoặc chia sẻ qua hộp chia sẻ Android) kèm khung chữ "Nhà may Ngọc Linh".
+Thêm chế độ "Thử đồ tự do" từ menu chính: chọn mèo, chọn bộ đồ đã mở khóa, đổi màu, chụp ảnh.
+```
+
+### Mốc 5. Nâng cấp tiệm và tiến trình (2 buổi)
+```
+Đọc CLAUDE.md. Làm hệ thống tiến trình:
+- data/upgrades.json: 5 nâng cấp (Máy may mới: may chậm hơn dễ hơn; Thước dây xịn: vùng xanh rộng hơn; Kệ vải lụa: mở khóa vải lụa; Gương vàng: +10% xu; Biển hiệu mới: khách đến nhanh hơn). Mỗi cái 3 cấp, giá tăng dần.
+- scenes/upgrades.tscn: danh sách thẻ, nút mua, xám lại khi không đủ xu.
+- Mỗi "ngày" có 5 khách; hết ngày hiện tổng kết (xu kiếm được, sao) rồi sang ngày mới. Khách mới mở dần theo ngày (Mi ngày 2, Bố Tôm ngày 3, Bông ngày 4, Bà Ngoại ngày 5).
+- Cân bằng để chơi khoảng 7 ngày thì mua hết nâng cấp cấp 1.
+```
+
+### Mốc 6. Thay ảnh thật và âm thanh (3–5 buổi, phần lớn là làm ảnh)
+Làm tay: dùng **Draw Things** như khi làm clip, nhưng thêm vào prompt: `full body, standing, front view, plain white background, game character, 2D sticker style` (hoặc giữ 3D Pixar cho giống clip). Xóa nền bằng *Xem trước (Preview) trên Mac → Công cụ → Xóa nền* hoặc remove.bg. Lưu PNG, cao khoảng 1200 px, đúng tên file Claude đã đặt (ví dụ `assets/characters/bin.png`). Ảnh đồ (vest, áo dài…) nên làm **màu trắng/xám nhạt** để game tô màu được.
+
+```
+Đọc CLAUDE.md. Tôi đã thả ảnh PNG vào assets/characters, assets/garments, assets/backgrounds. Hãy:
+1. Liệt kê ảnh nào code cần mà còn thiếu.
+2. Thay hết ảnh tạm bằng ảnh thật, chỉnh vị trí/tỉ lệ cho đẹp trên màn hình 1080x1920.
+3. Thêm hiệu ứng "nhún nhảy" nhẹ (tween scale) khi mèo nói, chớp mắt không cần.
+4. Autoload Audio: nhạc nền vui nhẹ lặp lại, tiếng bấm nút, ting, máy may, xu rơi, pháo giấy. Tôi để file trong assets/audio, tên file là ... (liệt kê). Nhạc và tiếng tắt/bật được trong Cài đặt.
+```
+Âm thanh: lấy nhạc/tiếng miễn phí có giấy phép dùng thương mại (ví dụ Pixabay Music/Sound Effects, Kenney.nl). Ghi lại nguồn vào một file `CREDITS.md`.
+
+### Mốc 7. Quảng bá tiệm thật (1–2 buổi)
+```
+Đọc CLAUDE.md. Làm scenes/visit_shop.tscn "Ghé tiệm thật":
+- Ảnh tiệm thật (assets/ui/tiem_that.jpg), tên "Nhà may Ngọc Linh", địa chỉ, giờ mở cửa, các dịch vụ (vest, áo dài, đầm, đồng phục, sửa đồ).
+- Các nút mở ứng dụng ngoài bằng OS.shell_open: Chỉ đường (link Google Maps), Zalo (https://zalo.me/<SĐT>), Facebook (link fanpage), Gọi điện (tel:<SĐT>).
+- Tất cả thông tin trên để trong data/shop_info.json để tôi tự sửa.
+- Phần "Quà của tiệm": khi GameState đạt mốc (5 khách 3 sao), mở khóa mã giảm giá đọc từ shop_info.json, hiện thẻ quà có mã to, ngày hết hạn và dòng "Đưa mã này cho tiệm khi đặt may". Có nút chụp/chia sẻ thẻ quà.
+- Hiện popup chúc mừng ngay lúc vừa mở khóa trong vòng chơi.
+```
+Anh tự điền `shop_info.json`: địa chỉ, SĐT, link Maps, link Facebook, mã giảm giá và hạn dùng.
+
+### Mốc 8. Hoàn thiện cho Android (2 buổi)
+```
+Đọc CLAUDE.md. Chuẩn bị phát hành Android:
+- Icon app (tôi để ảnh 1024x1024 ở assets/ui/icon.png) gồm cả adaptive icon foreground/background.
+- Màn hình khởi động (splash) nền hồng + logo.
+- Nút Back của Android: ở màn con thì quay lại, ở menu chính thì hỏi "Thoát game?".
+- Chạy mượt trên máy yếu: kiểm tra không có xử lý nặng trong _process, ảnh nén hợp lý.
+- Tạo màn hình "Giới thiệu" có phiên bản, CREDITS và link chính sách quyền riêng tư.
+- Hướng dẫn tôi từng bước tạo export preset Android: Use Gradle Build, cài Android Build Template, package name com.ngoclinh.tiemmaymeo, version code/name, Target SDK 36, chỉ bật architecture arm64-v8a và armeabi-v7a, xuất file AAB.
+- Hướng dẫn tạo keystore upload bằng keytool và điền vào Godot (Release keystore).
+```
+
+**Về khóa ký (keystore), rất quan trọng:**
+```
+keytool -genkey -v -keystore ~/ngoclinh-upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000
+```
+- Nhập mật khẩu, ghi lại ở nơi an toàn (sổ tay, trình quản lý mật khẩu).
+- **Sao lưu file `.keystore`** ra USB và Google Drive. Không đưa lên git.
+- Google Play dùng *Play App Signing*: Google giữ khóa phát hành, anh chỉ giữ "khóa tải lên". Mất khóa tải lên thì vẫn xin cấp lại được, nhưng mất thời gian.
+
+---
+
+## 7. Đưa lên Google Play (kiểm tra lại quy định ngày 07/12/2026)
+
+### 7.1 Tạo tài khoản nhà phát triển
+- Vào play.google.com/console, phí đăng ký **25 USD trả một lần**.
+- Chọn **tài khoản Cá nhân** (đơn giản) hoặc **Tổ chức** (cần mã D-U-N-S của hộ kinh doanh/công ty, xin miễn phí nhưng mất vài tuần).
+  - Tài khoản **Tổ chức không phải** chạy thử kín 12 người × 14 ngày. Nếu tiệm có giấy phép kinh doanh và anh không vội, đây là lựa chọn đáng cân nhắc.
+- Google sẽ xác minh danh tính (CCCD/hộ chiếu, số điện thoại, địa chỉ). Có thể mất vài ngày, nên **đăng ký ngay từ bây giờ** song song với việc làm game.
+
+### 7.2 Yêu cầu kỹ thuật
+- Nộp file **AAB** (không phải APK).
+- **Target SDK 36 (Android 16)** trở lên: bắt buộc với app mới từ 31/08/2026. Trong Godot đặt ở export preset (mục Gradle Build → Target SDK).
+- Godot 4.7 đã hỗ trợ trang bộ nhớ 16KB mà Google yêu cầu cho máy mới.
+
+### 7.3 Bắt buộc chạy thử kín (với tài khoản Cá nhân mới)
+- Áp dụng cho tài khoản cá nhân tạo sau 13/11/2023.
+- Cần **ít nhất 12 người thử** tham gia **closed test** và giữ tham gia **liên tục 14 ngày**. Ai rút ra rồi vào lại thì tính lại từ đầu.
+- Hết 14 ngày, vào *Dashboard → Apply for production*, trả lời 3 nhóm câu hỏi (về đợt thử, về game, về mức sẵn sàng). Google thường duyệt trong khoảng 7 ngày.
+- Google xem cả việc người thử **có chơi thật** hay không. Rủ người thử mở game vài lần, gửi góp ý, và anh nên ra 1–2 bản cập nhật trong 14 ngày đó.
+- **Mẹo cho tiệm:** mời người nhà, thợ trong tiệm và **khách quen** làm người thử, tặng họ mã giảm giá riêng để cảm ơn. Vừa đủ 12 người vừa có góp ý thật. Nên mời 15–20 người để dư.
+- Cách mời: tạo Google Group (hoặc danh sách email Gmail) trong *Testing → Closed testing*, gửi họ đường link tham gia. Người thử phải dùng tài khoản Gmail trên điện thoại Android.
+
+### 7.4 Giấy tờ trong Play Console (mục "App content")
+- **Chính sách quyền riêng tư**: cần một trang web. Làm miễn phí bằng Google Sites: ghi rõ game không thu thập dữ liệu cá nhân, chỉ lưu tiến trình trên máy, có link mở Maps/Zalo/Facebook.
+- **Data safety**: khai "không thu thập, không chia sẻ dữ liệu" (đúng với MVP không mạng, không quảng cáo).
+- **Đối tượng người chơi**: chọn **13 tuổi trở lên** (hoặc 18+). Nếu chọn có trẻ em dưới 13, game phải theo chương trình Families với nhiều quy định hơn. Hình ảnh dễ thương vẫn có thể bị Google hỏi lại, cứ trả lời trung thực là game hướng tới mọi người lớn, không nhắm trẻ em.
+- **Phân loại nội dung (IARC)**: điền bảng câu hỏi, game này sẽ ra mức "mọi lứa tuổi".
+- **Quảng cáo**: chọn "Không có quảng cáo".
+- **Trang cửa hàng**: tên, mô tả ngắn (80 ký tự), mô tả dài, icon 512x512, ảnh bìa 1024x500, ít nhất 2 ảnh chụp màn hình dọc. Có thể dùng luôn 1 clip mèo của tiệm đăng YouTube làm video giới thiệu.
+
+### 7.5 Thứ tự thực hiện
+1. Đăng ký tài khoản (ngay bây giờ).
+2. Xong mốc 8 → tạo app trong Play Console → điền App content.
+3. Tải AAB lên **Internal testing** để chính anh thử trước (không cần chờ duyệt lâu).
+4. Tải lên **Closed testing**, mời 15–20 người, chạy **≥14 ngày**, ra 1–2 bản cập nhật.
+5. *Apply for production* → chờ duyệt (~7 ngày) → phát hành.
+6. Đăng clip mèo mới thông báo "Game Tiệm May Mèo đã có trên Google Play".
+
+---
+
+## 8. Mẹo làm việc với Claude Code
+
+- **Mỗi lần một việc nhỏ.** Prompt càng cụ thể càng tốt. Sai thì nói "chưa đúng, tôi muốn…" thay vì làm lại từ đầu.
+- **Commit git sau mỗi lần chạy ổn.** Claude sửa hỏng thì gõ: *"quay về commit trước"*.
+- **Báo lỗi đúng cách:** copy nguyên văn lỗi đỏ trong Godot (tab Debugger → Errors) + nói anh vừa bấm gì.
+- **Chụp màn hình** game khi thấy bố cục xấu, kéo ảnh vào khung chat Claude Code và nói muốn sửa chỗ nào.
+- Khi Claude tạo scene mới, anh vào Godot bấm **Project → Reload Current Project** nếu Godot chưa thấy file mới.
+- Đừng mở cùng một file `.tscn` trong Godot và để Claude sửa cùng lúc: đóng tab scene đó trong Godot trước khi nhờ Claude sửa.
+- Câu hỏi hay dùng: *"Giải thích cho tôi file này làm gì, ngắn gọn"*, *"Có cách nào đơn giản hơn không?"*, *"Kiểm tra toàn dự án xem có lỗi gì tiềm ẩn"*.
+
+## 9. Sau bản đầu (tùy chọn, khi game đã lên Play)
+- Thêm khách Mẹ Na, Sếp, Mướp với đơn đồng phục quán cà phê.
+- Sự kiện theo mùa khớp lịch clip: tháng 12 đầm tiệc tất niên, tháng 1 áo dài Tết, tháng 8 đồng phục khai giảng. Mỗi mùa đổi mã giảm giá.
+- Bản iOS sau này: Godot xuất được iOS, cần tài khoản Apple Developer 99 USD/năm.
+
+---
+
+**Nguồn kiểm tra quy định:**
+- Yêu cầu chạy thử cho tài khoản cá nhân mới: https://support.google.com/googleplay/android-developer/answer/14151465
+- Yêu cầu target API: https://developer.android.com/google/play/requirements/target-sdk
+- Xuất Godot sang Android: https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html
+- Bản Godot mới nhất: https://godotengine.org/blog/release

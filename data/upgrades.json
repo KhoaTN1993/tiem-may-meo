@@ -1,0 +1,45 @@
+{
+	"_ghi_chu": "values[cấp] là hiệu quả ở mỗi cấp, từ cấp 0 (chưa mua) đến cấp 3. costs[cấp hiện tại] là giá để lên cấp tiếp theo.",
+	"upgrades": [
+		{
+			"id": "may_moi",
+			"name": "Máy may mới",
+			"description": "Vải chạy chậm hơn khi may, dễ giữ đường chỉ.",
+			"costs": [200, 450, 900],
+			"values": [1.0, 0.85, 0.72, 0.6],
+			"effects": ["Tốc độ vải 100%", "Tốc độ vải 85%", "Tốc độ vải 72%", "Tốc độ vải 60%"]
+		},
+		{
+			"id": "thuoc_day",
+			"name": "Thước dây xịn",
+			"description": "Vùng xanh khi đo rộng hơn.",
+			"costs": [150, 350, 750],
+			"values": [0.12, 0.16, 0.2, 0.24],
+			"effects": ["Vùng xanh 12%", "Vùng xanh 16%", "Vùng xanh 20%", "Vùng xanh 24%"]
+		},
+		{
+			"id": "ke_vai_lua",
+			"name": "Kệ vải lụa",
+			"description": "Mở khóa vải lụa. Cấp sau: đơn may lụa được thêm xu.",
+			"costs": [300, 500, 900],
+			"values": [0.0, 0.0, 0.15, 0.3],
+			"effects": ["Chưa có vải lụa", "Có vải lụa", "Lụa +15% xu", "Lụa +30% xu"]
+		},
+		{
+			"id": "guong_vang",
+			"name": "Gương vàng",
+			"description": "Khách soi gương vui hơn, trả thêm xu.",
+			"costs": [250, 550, 1000],
+			"values": [0.0, 0.1, 0.2, 0.3],
+			"effects": ["+0% xu", "+10% xu", "+20% xu", "+30% xu"]
+		},
+		{
+			"id": "bien_hieu",
+			"name": "Biển hiệu mới",
+			"description": "Khách đến nhanh hơn và boa thêm xu.",
+			"costs": [200, 400, 800],
+			"values": [0, 5, 10, 15],
+			"effects": ["Boa 0 xu", "Boa 5 xu", "Boa 10 xu", "Boa 15 xu"]
+		}
+	]
+}

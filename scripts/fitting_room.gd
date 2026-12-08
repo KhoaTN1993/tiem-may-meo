@@ -1,0 +1,202 @@
+extends Control
+## Phòng thử đồ: khách mặc bộ vừa may trước gương vàng, xoay người, sao rơi,
+## khen theo số sao, 3 sao có pháo giấy. Có nút chụp ảnh.
+
+var _result: Dictionary = {}
+var _cat: CatFigure
+var _praise: Label
+var _coins: Label
+var _bottom: VBoxContainer
+var _next: Button
+var _photo: Button
+var _stars: Array[Icon] = []
+
+
+func _ready() -> void:
+	if GameState.order.is_empty():
+		GameState.ensure_demo_order()
+	_result = GameState.finish_order()
+	var order: Dictionary = GameState.order
+	var choice: Dictionary = order.get("choice", {})
+
+	_cat = CatFigure.new()
+	_cat.setup_cat(str(order.get("customer", "bin")), true)
+	_cat.wear(str(choice.get("garment", "")), Data.color_value(str(choice.get("color", ""))))
+	add_child(_cat)
+
+	for i in 3:
+		var empty := Icon.new("star_empty", 150)
+		add_child(empty)
+		var star := Icon.new("star", 150)
+		star.modulate.a = 0.0
+		add_child(star)
+		_stars.append(star)
+
+	_praise = UI.label("", 52, UI.TEXT)
+	add_child(_praise)
+	_coins = UI.label("", 60, UI.GOLD.darkened(0.2))
+	add_child(_coins)
+
+	_bottom = VBoxContainer.new()
+	_bottom.add_theme_constant_override("separation", 20)
+	add_child(_bottom)
+	_photo = UI.button("Chụp ảnh", UI.BLUE)
+	_photo.pressed.connect(_take_photo)
+	_bottom.add_child(_photo)
+	_next = UI.button("Khách tiếp theo", UI.ROSE, 56, 150)
+	_next.pressed.connect(go_back)
+	_bottom.add_child(_next)
+	_photo.disabled = true
+	_next.disabled = true
+
+	resized.connect(_layout)
+	_layout()
+	_play_sequence()
+
+
+func _mirror_center() -> Vector2:
+	return Vector2(size.x / 2.0, size.y * 0.42)
+
+
+func _mirror_radius() -> Vector2:
+	return Vector2(minf(400.0, size.x * 0.4), size.y * 0.27)
+
+
+func _layout() -> void:
+	var mc := _mirror_center()
+	var mr := _mirror_radius()
+	var h := mr.y * 2.0 - 60.0
+	_cat.size = Vector2(h * 0.55, h)
+	_cat.position = Vector2(mc.x - _cat.size.x / 2.0, mc.y + mr.y - h - 20.0)
+	_cat.pivot_offset = Vector2(_cat.size.x / 2.0, _cat.size.y / 2.0)
+	var star_y := 40.0
+	var idx := 0
+	for child in get_children():
+		if child is Icon:
+			var slot := idx / 2
+			(child as Icon).position = Vector2(size.x / 2.0 - 75.0 + (slot - 1) * 190.0, star_y)
+			idx += 1
+	_praise.position = Vector2(50, mc.y + mr.y + 70)
+	_praise.size = Vector2(size.x - 100, 140)
+	_coins.position = Vector2(50, mc.y + mr.y + 200)
+	_coins.size = Vector2(size.x - 100, 90)
+	_bottom.position = Vector2(60, size.y - 360)
+	_bottom.size = Vector2(size.x - 120, 320)
+	queue_redraw()
+
+
+func _play_sequence() -> void:
+	var got := int(_result.get("stars", 1))
+	var t := create_tween()
+	t.tween_interval(0.4)
+	# Xoay người: lật ngang rồi quay lại
+	t.tween_property(_cat, "scale:x", -1.0, 0.35)
+	t.tween_property(_cat, "scale:x", 1.0, 0.35)
+	t.tween_interval(0.2)
+	for i in got:
+		t.tween_callback(_drop_star.bind(i))
+		t.tween_interval(0.45)
+	t.tween_callback(_finish_sequence)
+
+
+func _drop_star(i: int) -> void:
+	var star := _stars[i]
+	var target := star.position
+	star.position = target - Vector2(0, 220)
+	star.modulate.a = 1.0
+	Audio.play("star")
+	create_tween().tween_property(star, "position", target, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+
+func _finish_sequence() -> void:
+	var got := int(_result.get("stars", 1))
+	var lines: Array = Data.praise.get(str(got), ["Cảm ơn ông chủ!"])
+	_praise.text = "“%s”" % str(lines.pick_random())
+	if bool(_result.get("skipped", false)):
+		_praise.text += "\n(có bỏ qua bước may nên tối đa 2 sao)"
+	_coins.text = "+%d xu" % int(_result.get("coins", 0))
+	_coins.pivot_offset = _coins.size / 2.0
+	_coins.scale = Vector2(0.3, 0.3)
+	create_tween().tween_property(_coins, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Audio.play("coin")
+	_cat.bounce()
+	if got == 3:
+		_confetti()
+	_photo.disabled = false
+	_next.disabled = false
+	if GameState.coupon_popup_pending:
+		Dialog.open(self, "Chúc mừng!", "Bạn đã có %d khách khen 3 sao. Tiệm thật tặng bạn quà:" % GameState.three_star_count, [
+			{"text": "Tuyệt!", "color": UI.ROSE, "action": GameState.mark_coupon_seen},
+		], UI.coupon_card())
+
+
+func _confetti() -> void:
+	Audio.play("confetti")
+	var p := CPUParticles2D.new()
+	p.position = Vector2(size.x / 2.0, -20)
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(size.x / 2.0, 10)
+	p.amount = 140
+	p.lifetime = 3.5
+	p.one_shot = true
+	p.explosiveness = 0.85
+	p.direction = Vector2(0, 1)
+	p.spread = 35.0
+	p.initial_velocity_min = 250.0
+	p.initial_velocity_max = 650.0
+	p.gravity = Vector2(0, 500)
+	p.angular_velocity_min = -360.0
+	p.angular_velocity_max = 360.0
+	p.scale_amount_min = 12.0
+	p.scale_amount_max = 22.0
+	var g := Gradient.new()
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	g.set_color(0, Color("#f48fb1"))
+	g.set_color(1, Color("#5b84d6"))
+	g.add_point(0.25, Color("#ffd54a"))
+	g.add_point(0.5, Color("#4caf6a"))
+	g.add_point(0.75, Color("#ffffff"))
+	p.color_initial_ramp = g
+	add_child(p)
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+
+
+func _take_photo() -> void:
+	var msg: String = await UI.take_photo(self, [_bottom])
+	UI.toast(self, msg)
+
+
+func go_back() -> void:
+	GameState.clear_order()
+	SceneRouter.go("res://scenes/shop.tscn")
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#fbe3ea"))
+	# Rèm hai bên
+	for sx: float in [0.0, 1.0]:
+		var x0 := 0.0 if sx == 0.0 else size.x - 140.0
+		draw_rect(Rect2(x0, 0, 140, size.y * 0.75), Color("#e57399"))
+		for i in 4:
+			draw_line(Vector2(x0 + 20 + i * 33, 0), Vector2(x0 + 20 + i * 33, size.y * 0.75), Color("#c95a80"), 4.0)
+	# Sàn
+	draw_rect(Rect2(0, size.y * 0.75, size.x, size.y * 0.25), Color("#f3d5c0"))
+	# Gương oval viền vàng
+	var mc := _mirror_center()
+	var mr := _mirror_radius()
+	_ellipse(mc, mr + Vector2(34, 34), UI.GOLD.darkened(0.15))
+	_ellipse(mc, mr + Vector2(20, 20), Color("#ffd54a"))
+	_ellipse(mc, mr, Color("#dff1f7"))
+	# Dải chữ dưới gương (để ảnh chụp có tên tiệm)
+	var ribbon := Rect2(mc.x - 300, mc.y + mr.y - 10, 600, 90)
+	UI.style(UI.ROSE, 30, 5, UI.GOLD).draw(get_canvas_item(), ribbon)
+	draw_string(get_theme_default_font(), Vector2(ribbon.position.x, ribbon.position.y + 62), str(Data.shop_info.get("name", "Nhà may Ngọc Linh")), HORIZONTAL_ALIGNMENT_CENTER, ribbon.size.x, 48, Color.WHITE)
+
+
+func _ellipse(c: Vector2, r: Vector2, color: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 64:
+		var a := TAU * i / 64.0
+		pts.append(c + Vector2(cos(a) * r.x, sin(a) * r.y))
+	draw_colored_polygon(pts, color)

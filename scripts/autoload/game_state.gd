@@ -1,0 +1,350 @@
+extends Node
+## Trạng thái game: xu, sao, ngày, nâng cấp, khách đã phục vụ, mã giảm giá.
+## Lưu vào user://save.json sau mỗi thay đổi và khi app bị đưa xuống nền/thoát.
+
+signal changed
+
+const SAVE_PATH := "user://save.json"
+const CUSTOMERS_PER_DAY := 5
+## Điểm tính cho một mini-game bị bỏ qua.
+const SKIPPED_SCORE := 75
+const MINIGAMES: Array[String] = ["measure", "cut", "sew"]
+
+var coins: int = 0
+var stars: int = 0
+var day: int = 1
+var served_today: int = 0
+var day_coins: int = 0
+var day_stars: int = 0
+## id nâng cấp -> cấp đã mua (0..3)
+var upgrades: Dictionary = {}
+## id các khách đã từng phục vụ
+var served: Array = []
+var total_served: int = 0
+var three_star_count: int = 0
+## id các loại đồ đã may ít nhất một lần (mở khóa trong Thử đồ tự do)
+var made_garments: Array = []
+var coupon_unlocked: bool = false
+var coupon_popup_pending: bool = false
+var music_on: bool = true
+var sfx_on: bool = true
+
+## Đơn đang làm (không lưu): customer, request, choice, scores, result.
+var order: Dictionary = {}
+var _last_customer: String = ""
+
+
+func _ready() -> void:
+	load_game()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save()
+
+
+# ---------- Lưu / đọc ----------
+
+func save() -> void:
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		push_error("Không lưu được tiến trình: %s" % error_string(FileAccess.get_open_error()))
+		return
+	f.store_string(JSON.stringify(_to_dict(), "\t"))
+
+
+func load_game() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if not (parsed is Dictionary):
+		push_warning("File lưu bị hỏng, bắt đầu lại từ đầu.")
+		return
+	var d: Dictionary = parsed
+	coins = int(d.get("coins", 0))
+	stars = int(d.get("stars", 0))
+	day = maxi(1, int(d.get("day", 1)))
+	served_today = int(d.get("served_today", 0))
+	day_coins = int(d.get("day_coins", 0))
+	day_stars = int(d.get("day_stars", 0))
+	upgrades = {}
+	var saved_upgrades: Dictionary = d.get("upgrades", {})
+	for id: String in saved_upgrades:
+		upgrades[id] = int(saved_upgrades[id])
+	served = d.get("served", [])
+	total_served = int(d.get("total_served", 0))
+	three_star_count = int(d.get("three_star_count", 0))
+	made_garments = d.get("made_garments", [])
+	coupon_unlocked = bool(d.get("coupon_unlocked", false))
+	coupon_popup_pending = bool(d.get("coupon_popup_pending", false))
+	music_on = bool(d.get("music_on", true))
+	sfx_on = bool(d.get("sfx_on", true))
+
+
+func _to_dict() -> Dictionary:
+	return {
+		"coins": coins, "stars": stars, "day": day,
+		"served_today": served_today, "day_coins": day_coins, "day_stars": day_stars,
+		"upgrades": upgrades, "served": served, "total_served": total_served,
+		"three_star_count": three_star_count, "made_garments": made_garments,
+		"coupon_unlocked": coupon_unlocked, "coupon_popup_pending": coupon_popup_pending,
+		"music_on": music_on, "sfx_on": sfx_on,
+	}
+
+
+func _commit() -> void:
+	save()
+	changed.emit()
+
+
+func reset_all() -> void:
+	var keep_music := music_on
+	var keep_sfx := sfx_on
+	coins = 0
+	stars = 0
+	day = 1
+	served_today = 0
+	day_coins = 0
+	day_stars = 0
+	upgrades = {}
+	served = []
+	total_served = 0
+	three_star_count = 0
+	made_garments = []
+	coupon_unlocked = false
+	coupon_popup_pending = false
+	music_on = keep_music
+	sfx_on = keep_sfx
+	order = {}
+	_commit()
+
+
+# ---------- Cài đặt ----------
+
+func set_music(on: bool) -> void:
+	music_on = on
+	_commit()
+	Audio.refresh_music()
+
+
+func set_sfx(on: bool) -> void:
+	sfx_on = on
+	_commit()
+
+
+# ---------- Nâng cấp ----------
+
+func upgrade_level(id: String) -> int:
+	return int(upgrades.get(id, 0))
+
+
+func upgrade_max_level(id: String) -> int:
+	var costs: Array = Data.upgrade(id).get("costs", [])
+	return costs.size()
+
+
+## Hiệu quả của nâng cấp ở cấp hiện tại (đọc từ "values" trong upgrades.json).
+func upgrade_value(id: String) -> float:
+	var values: Array = Data.upgrade(id).get("values", [0])
+	if values.is_empty():
+		return 0.0
+	var lv := clampi(upgrade_level(id), 0, values.size() - 1)
+	return float(values[lv])
+
+
+## Giá lên cấp tiếp theo, -1 nếu đã tối đa.
+func upgrade_cost(id: String) -> int:
+	var costs: Array = Data.upgrade(id).get("costs", [])
+	var lv := upgrade_level(id)
+	if lv >= costs.size():
+		return -1
+	return int(costs[lv])
+
+
+func buy_upgrade(id: String) -> bool:
+	var cost := upgrade_cost(id)
+	if cost < 0 or coins < cost:
+		return false
+	coins -= cost
+	upgrades[id] = upgrade_level(id) + 1
+	_commit()
+	return true
+
+
+func fabric_unlocked(fabric_id: String) -> bool:
+	var need: String = str(Data.fabric(fabric_id).get("unlock_upgrade", ""))
+	return need == "" or upgrade_level(need) > 0
+
+
+# ---------- Ngày & khách ----------
+
+func unlocked_customers() -> Array:
+	var list: Array = []
+	for c: Dictionary in Data.customers:
+		if int(c.get("unlock_day", 1)) <= day:
+			list.append(c)
+	return list
+
+
+## Khách mới sẽ mở vào ngày mai (để báo trong tổng kết ngày).
+func customers_unlocking_on(target_day: int) -> Array:
+	var list: Array = []
+	for c: Dictionary in Data.customers:
+		if int(c.get("unlock_day", 1)) == target_day:
+			list.append(c)
+	return list
+
+
+func day_finished() -> bool:
+	return served_today >= CUSTOMERS_PER_DAY
+
+
+func start_new_day() -> void:
+	day += 1
+	served_today = 0
+	day_coins = 0
+	day_stars = 0
+	order = {}
+	_commit()
+
+
+## Tạo đơn mới: chọn ngẫu nhiên một khách đã mở và một yêu cầu dùng vải đã có.
+func new_order() -> Dictionary:
+	var pool := unlocked_customers()
+	if pool.is_empty():
+		pool = Data.customers.duplicate()
+	if pool.size() > 1:
+		pool = pool.filter(func(c: Dictionary) -> bool: return str(c.get("id", "")) != _last_customer)
+	var cust: Dictionary = pool.pick_random()
+	var requests: Array = cust.get("requests", [])
+	var ok_requests: Array = requests.filter(func(r: Dictionary) -> bool: return fabric_unlocked(str(r.get("fabric", ""))))
+	if ok_requests.is_empty():
+		ok_requests = requests
+	_last_customer = str(cust.get("id", ""))
+	order = {
+		"customer": _last_customer,
+		"request": ok_requests.pick_random(),
+		"choice": {},
+		"scores": {},
+	}
+	return order
+
+
+func has_open_order() -> bool:
+	return not order.is_empty() and not order.has("result")
+
+
+func set_choice(garment_id: String, fabric_id: String, color_id: String) -> void:
+	order["choice"] = {"garment": garment_id, "fabric": fabric_id, "color": color_id}
+	order["scores"] = {}
+
+
+## score < 0 nghĩa là bỏ qua mini-game này.
+func set_minigame_score(id: String, score: int) -> void:
+	var scores: Dictionary = order.get("scores", {})
+	scores[id] = score
+	order["scores"] = scores
+
+
+## Số lựa chọn đúng (0..3) quy ra điểm 0..100.
+func choice_score() -> int:
+	var req: Dictionary = order.get("request", {})
+	var choice: Dictionary = order.get("choice", {})
+	var right := 0
+	for key: String in ["garment", "fabric", "color"]:
+		if str(req.get(key, "")) == str(choice.get(key, "-")):
+			right += 1
+	return roundi(right * 100.0 / 3.0)
+
+
+## Chấm điểm đơn hiện tại, cộng xu/sao, lưu. Gọi nhiều lần vẫn chỉ tính một lần.
+func finish_order() -> Dictionary:
+	if order.has("result"):
+		return order["result"]
+	var req: Dictionary = order.get("request", {})
+	var choice: Dictionary = order.get("choice", {})
+	var scores: Dictionary = order.get("scores", {})
+
+	var cs := choice_score()
+	var mini_total := 0.0
+	var skipped := false
+	for id: String in MINIGAMES:
+		var s := int(scores.get(id, -1))
+		if s < 0:
+			skipped = true
+			s = SKIPPED_SCORE
+		mini_total += s
+	var final_score := roundi(0.4 * cs + 0.2 * mini_total)
+	var got := 1
+	if final_score >= 85:
+		got = 3
+	elif final_score >= 60:
+		got = 2
+	if skipped:
+		got = mini(got, 2)
+
+	var price := float(Data.garment(str(req.get("garment", ""))).get("price", 40))
+	var mult: float = [0.0, 0.5, 0.8, 1.0][got]
+	var bonus := 1.0 + upgrade_value("guong_vang")
+	if str(choice.get("fabric", "")) == "lua":
+		bonus += upgrade_value("ke_vai_lua")
+	var earned := roundi(price * mult * bonus + upgrade_value("bien_hieu"))
+
+	coins += earned
+	stars += got
+	day_coins += earned
+	day_stars += got
+	served_today += 1
+	total_served += 1
+	var cid := str(order.get("customer", ""))
+	if not served.has(cid):
+		served.append(cid)
+	var gid := str(choice.get("garment", ""))
+	if gid != "" and not made_garments.has(gid):
+		made_garments.append(gid)
+	if got == 3:
+		three_star_count += 1
+	var coupon: Dictionary = Data.shop_info.get("coupon", {})
+	if not coupon_unlocked and three_star_count >= int(coupon.get("unlock_three_star", 5)):
+		coupon_unlocked = true
+		coupon_popup_pending = true
+
+	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs}
+	order["result"] = result
+	_commit()
+	return result
+
+
+func clear_order() -> void:
+	order = {}
+
+
+func mark_coupon_seen() -> void:
+	coupon_popup_pending = false
+	_commit()
+
+
+## Tham số độ khó cho mini-game, lấy theo nâng cấp và ngày.
+func minigame_params() -> Dictionary:
+	var cid := str(order.get("customer", "bin"))
+	var c: Dictionary = Data.customer(cid)
+	var choice: Dictionary = order.get("choice", {})
+	return {
+		"cat_id": cid,
+		"fur": str(c.get("fur", "#f4a259")),
+		"fabric_color": "#" + Data.color_value(str(choice.get("color", "hong"))).to_html(false),
+		"zone_width": upgrade_value("thuoc_day"),
+		"speed": 1.0 + mini(day - 1, 10) * 0.04,
+		"sew_speed": upgrade_value("may_moi"),
+	}
+
+
+## Đơn mẫu để chạy thử riêng một màn (F6) khi chưa có đơn thật.
+func ensure_demo_order() -> void:
+	if not order.is_empty():
+		return
+	new_order()
+	var req: Dictionary = order["request"]
+	set_choice(str(req["garment"]), str(req["fabric"]), str(req["color"]))
+	for id: String in MINIGAMES:
+		set_minigame_score(id, 90)

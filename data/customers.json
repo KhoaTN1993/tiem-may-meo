@@ -1,0 +1,70 @@
+{
+	"owner": {"id": "ong_chu", "name": "Ông chủ", "fur": "#e8a87c"},
+	"customers": [
+		{
+			"id": "bin",
+			"name": "Bin",
+			"description": "Chàng mèo văn phòng mới đi làm.",
+			"fur": "#f4a259",
+			"unlock_day": 1,
+			"requests": [
+				{"text": "Cháu cần bộ vest vải len màu xanh navy để đi làm ạ!", "garment": "vest", "fabric": "len", "color": "navy"},
+				{"text": "Ông may giúp cháu bộ đồng phục công ty bằng kaki màu đen nhé!", "garment": "dong_phuc", "fabric": "kaki", "color": "den"},
+				{"text": "Quần tây cotton trắng của cháu dài quá, ông lên lai giúp cháu!", "garment": "quan_tay", "fabric": "cotton", "color": "trang"}
+			]
+		},
+		{
+			"id": "mi",
+			"name": "Mi",
+			"description": "Cô mèo điệu đà, mê đi tiệc.",
+			"fur": "#f6efe6",
+			"unlock_day": 2,
+			"requests": [
+				{"text": "Tối nay cháu đi tiệc, ông may giúp cháu đầm lụa màu hồng nha!", "garment": "dam_tiec", "fabric": "lua", "color": "hong"},
+				{"text": "Cháu muốn một chiếc đầm tiệc cotton màu đỏ thật nổi!", "garment": "dam_tiec", "fabric": "cotton", "color": "do"},
+				{"text": "Tết này cháu mặc áo dài lụa màu vàng ạ!", "garment": "ao_dai", "fabric": "lua", "color": "vang"}
+			]
+		},
+		{
+			"id": "bo_tom",
+			"name": "Bố Tôm",
+			"description": "Ông bố chăm chỉ, hay mang đồ đi sửa.",
+			"fur": "#9aa0a8",
+			"unlock_day": 3,
+			"requests": [
+				{"text": "Quần tây kaki đen của chú bị dài, lên lai giúp chú nhé.", "garment": "quan_tay", "fabric": "kaki", "color": "den"},
+				{"text": "Quán cà phê của chú cần đồng phục cotton màu vàng.", "garment": "dong_phuc", "fabric": "cotton", "color": "vang"},
+				{"text": "Chú cần bộ vest len màu đen để đi đám cưới.", "garment": "vest", "fabric": "len", "color": "den"}
+			]
+		},
+		{
+			"id": "bong",
+			"name": "Bông",
+			"description": "Bé mèo sắp vào năm học mới.",
+			"fur": "#fbfbfb",
+			"unlock_day": 4,
+			"requests": [
+				{"text": "Con sắp khai giảng, con cần đồng phục học sinh cotton màu trắng ạ!", "garment": "dong_phuc_hs", "fabric": "cotton", "color": "trang"},
+				{"text": "Con muốn đồng phục học sinh kaki màu xanh navy ạ.", "garment": "dong_phuc_hs", "fabric": "kaki", "color": "navy"},
+				{"text": "Con đi sinh nhật bạn, con thích đầm tiệc cotton màu hồng!", "garment": "dam_tiec", "fabric": "cotton", "color": "hong"}
+			]
+		},
+		{
+			"id": "ba_ngoai",
+			"name": "Bà Ngoại",
+			"description": "Bà ngoại hiền hậu sắp mừng thọ.",
+			"fur": "#d9c2a3",
+			"unlock_day": 5,
+			"requests": [
+				{"text": "Bà sắp mừng thọ, may cho bà chiếc áo dài lụa màu đỏ nhé.", "garment": "ao_dai", "fabric": "lua", "color": "do"},
+				{"text": "Bà muốn áo dài len màu xanh navy để mặc Tết cho ấm.", "garment": "ao_dai", "fabric": "len", "color": "navy"},
+				{"text": "Bà may chiếc áo dài cotton màu vàng để đi chùa.", "garment": "ao_dai", "fabric": "cotton", "color": "vang"}
+			]
+		}
+	],
+	"praise": {
+		"3": ["Đẹp quá! Vừa như in luôn!", "Tuyệt vời, nhất định quay lại tiệm nữa!", "Tay nghề ông chủ đỉnh thật!"],
+		"2": ["Cũng đẹp đó, cảm ơn ông chủ!", "Hơi chưa vừa chút, nhưng ổn nha!"],
+		"1": ["Ơ… không giống mình dặn lắm…", "Lần sau ông chủ may kỹ hơn nhé."]
+	}
+}

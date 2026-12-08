@@ -1,0 +1,32 @@
+# Tiệm May Mèo Ngọc Linh – luật dự án
+
+- Engine: Godot 4.7, ngôn ngữ GDScript (có khai báo kiểu). Không dùng C#.
+- Game 2D, màn hình DỌC 1080x1920, stretch mode "canvas_items", aspect "expand". Chỉ xuất Android.
+- Điều khiển bằng chạm (một ngón). Nút bấm tối thiểu 120x120 px.
+- Toàn bộ chữ trong game là tiếng Việt có dấu, font assets/fonts/Itim-Regular.ttf, đặt trong Theme chung.
+- Dữ liệu (khách, đồ, nâng cấp) để trong data/*.json, không viết cứng trong code.
+- Trạng thái game nằm ở autoload GameState; lưu bằng FileAccess vào user://save.json.
+- Khi chưa có ảnh thật: dùng ColorRect/hình tròn màu + Label tên làm ảnh tạm, đặt tên file ảnh dự kiến trong code để sau này chỉ cần thả PNG vào.
+- Người làm dự án không phải lập trình viên chuyên: giải thích ngắn gọn bằng tiếng Việt sau mỗi thay đổi, ghi rõ cần bấm gì trong Godot để xem kết quả.
+- Mỗi lần chỉ làm phần được yêu cầu. Không thêm quảng cáo, mua trong app, đăng nhập hay kết nối mạng.
+- Nếu tạo scene .tscn bằng tay, phải đúng định dạng Godot 4 (format=3). Ưu tiên dựng UI bằng code trong _ready() nếu scene phức tạp.
+- Sau mỗi mốc, nhắc người dùng commit git.
+
+## Cách code đang được tổ chức
+
+- Mỗi màn hình là một `scenes/*.tscn` rất mỏng (chỉ một node gốc `Control` gắn script); giao diện dựng bằng code trong `scripts/*.gd`.
+- Autoload (thứ tự quan trọng): `Data` (đọc data/*.json) → `GameState` (tiến trình, lưu file) → `Audio` (tiếng động) → `SceneRouter` (chuyển màn, nút Back).
+- `scripts/ui/`: đồ dùng chung. `UI` (nút, chữ, khung, màu, chụp ảnh), `Dialog` (hộp thoại), `Hud` (thanh xu/sao), `CatFigure` (vẽ mèo tạm, tự dùng `assets/characters/<id>.png` nếu có), `Icon` (sao, xu, bánh răng).
+- Mini-game kế thừa `Minigame` (`scripts/minigames/minigame.gd`): phát `finished(score)` 0–100; chạy riêng bằng F6 thì tự hiện điểm và nút chơi lại.
+- Chuyển màn luôn qua `SceneRouter.go("res://scenes/xxx.tscn")`. Màn nào cần xử lý nút Back của Android thì có hàm `go_back()`; hộp thoại đang mở thì Back bấm nút cuối cùng của hộp thoại (nút "không/để sau"). Trên máy tính, phím Esc = nút Back.
+- Âm thanh: `Audio.play("click" | "ting" | "oops" | "star" | "coin" | "bell" | "confetti")`, `Audio.loop_start("sew")`. Chưa có file thì game tự tạo tiếng bíp đơn giản; thả `assets/audio/<tên>.ogg` vào là dùng file thật. Nhạc nền: `assets/audio/music.ogg`.
+- Ảnh dự kiến: `assets/characters/<id khách>.png` (id trong data/customers.json, ông chủ là `ong_chu`), `assets/garments/<id đồ>.png` (ảnh trắng/xám, game tô màu), `assets/ui/tiem_that.jpg`.
+
+## Tiến độ (cập nhật 08/12/2026)
+
+- Đã viết code cho mốc 0–5, mốc 7 và một phần mốc 8 (nút Back, màn Giới thiệu). Ảnh và tiếng đều là bản tạm.
+- Đã chạy bằng Godot 4.7.2 (08/12/2026): khởi động không lỗi, cả 12 màn mở được và hiện đúng khổ dọc. Chưa chơi thử trọn một lượt (nhận đơn → đo → cắt → may → thử đồ).
+- Việc nhỏ còn treo: dòng hướng dẫn cuối màn mini-game May sát mép khi màn hình hẹp.
+- Còn lại: mốc 6 (ảnh thật, nhạc), phần còn lại của mốc 8 (icon, splash, export preset, keystore). Mã giảm giá `MEOMAY10`, mức giảm và hạn trong data/shop_info.json là tạm, chờ tiệm chốt.
+- Khi tạo export preset Android: ở mục Resources → "Filters to export non-resource files", điền `*.md` (màn Giới thiệu đọc CREDITS.md).
+- Commit đầu tiên "Bản đầu chạy được" trên nhánh main.

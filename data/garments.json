@@ -1,0 +1,24 @@
+{
+	"garments": [
+		{"id": "vest", "name": "Vest", "price": 60, "shape": "jacket"},
+		{"id": "quan_tay", "name": "Quần tây (lên lai)", "price": 30, "shape": "pants"},
+		{"id": "dam_tiec", "name": "Đầm tiệc", "price": 55, "shape": "dress"},
+		{"id": "ao_dai", "name": "Áo dài", "price": 70, "shape": "aodai"},
+		{"id": "dong_phuc", "name": "Đồng phục", "price": 40, "shape": "shirt"},
+		{"id": "dong_phuc_hs", "name": "Đồng phục học sinh", "price": 35, "shape": "school"}
+	],
+	"fabrics": [
+		{"id": "cotton", "name": "Cotton"},
+		{"id": "lua", "name": "Lụa", "unlock_upgrade": "ke_vai_lua"},
+		{"id": "kaki", "name": "Kaki"},
+		{"id": "len", "name": "Len"}
+	],
+	"colors": [
+		{"id": "navy", "name": "Xanh navy", "hex": "#1f2f5c"},
+		{"id": "do", "name": "Đỏ", "hex": "#d6333f"},
+		{"id": "trang", "name": "Trắng", "hex": "#f7f4ee"},
+		{"id": "hong", "name": "Hồng", "hex": "#f29bb8"},
+		{"id": "vang", "name": "Vàng", "hex": "#f2c14e"},
+		{"id": "den", "name": "Đen", "hex": "#2a2a2a"}
+	]
+}

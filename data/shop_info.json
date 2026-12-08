@@ -1,0 +1,23 @@
+{
+	"_ghi_chu": "Anh tự sửa file này. Lấy từ trang web của tiệm (nhamay-ngoclinh/src/data/site.ts). Mã giảm giá và hạn dùng là MẪU, cần tiệm chốt lại.",
+	"name": "Nhà may Ngọc Linh",
+	"slogan": "Hơn 30 năm may đo áo dài, vest và đầm vừa đúng dáng bạn",
+	"address": "34 Nguyễn Đình Trọng, Liên Chiểu, Đà Nẵng",
+	"hours": ["Thứ Hai – Chủ Nhật: 8:00 – 22:00", "Nghỉ trưa: 12:30 – 14:00"],
+	"services": ["May đo vest", "Áo dài (Tết, cưới, mừng thọ)", "Đầm tiệc", "Đồng phục công ty, quán", "Đồng phục học sinh", "Sửa đồ, lên lai"],
+	"phone": "0772423018",
+	"phone_display": "0772 423 018",
+	"maps_query": "Nhà May Ngọc Linh, 34 Nguyễn Đình Trọng, Liên Chiểu, Đà Nẵng",
+	"maps_url": "",
+	"zalo_url": "https://zalo.me/0772423018",
+	"facebook_url": "https://www.facebook.com/nhamayngoclinhdanang",
+	"photo": "res://assets/ui/tiem_that.jpg",
+	"privacy_url": "",
+	"coupon": {
+		"code": "MEOMAY10",
+		"title": "Giảm 10% tiền công may",
+		"expires": "28/02/2027",
+		"note": "Đưa mã này cho tiệm khi đặt may",
+		"unlock_three_star": 5
+	}
+}

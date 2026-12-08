@@ -1,0 +1,92 @@
+extends Control
+## Chạy lần lượt 3 mini-game Đo → Cắt → May, hiện điểm giữa các bước,
+## rồi sang phòng thử đồ. Nút "Bỏ qua" bỏ mini-game đang chơi (đơn này tối đa 2 sao).
+
+const STEPS: Array[Dictionary] = [
+	{"id": "measure", "name": "Đo người", "scene": "res://scenes/minigames/measure.tscn"},
+	{"id": "cut", "name": "Cắt vải", "scene": "res://scenes/minigames/cut.tscn"},
+	{"id": "sew", "name": "May", "scene": "res://scenes/minigames/sew.tscn"},
+]
+
+var _step := 0
+var _host: Control
+var _title: Label
+var _game: Minigame
+
+
+func _ready() -> void:
+	if not GameState.has_open_order() or (GameState.order.get("choice", {}) as Dictionary).is_empty():
+		GameState.ensure_demo_order()
+	UI.background(self, UI.BG)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	add_child(col)
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var bar_margin := MarginContainer.new()
+	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		bar_margin.add_theme_constant_override(side, 24)
+	col.add_child(bar_margin)
+	var bar := UI.hbox(20)
+	bar_margin.add_child(bar)
+	_title = UI.label("", 46, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bar.add_child(_title)
+	var skip := UI.button("Bỏ qua", UI.GREY, 44, 120)
+	skip.custom_minimum_size = Vector2(240, 120)
+	skip.pressed.connect(_skip)
+	bar.add_child(skip)
+
+	_host = Control.new()
+	_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_host.clip_contents = true
+	col.add_child(_host)
+	_start_step()
+
+
+func _start_step() -> void:
+	if is_instance_valid(_game):
+		_game.queue_free()
+		_game = null
+	if _step >= STEPS.size():
+		SceneRouter.go("res://scenes/fitting_room.tscn")
+		return
+	var step: Dictionary = STEPS[_step]
+	_title.text = "Bước %d/%d: %s" % [_step + 1, STEPS.size(), str(step["name"])]
+	var scene := load(str(step["scene"])) as PackedScene
+	_game = scene.instantiate() as Minigame
+	_game.setup(GameState.minigame_params())
+	_game.finished.connect(_on_finished)
+	_host.add_child(_game)
+	_game.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _on_finished(score: int) -> void:
+	var step: Dictionary = STEPS[_step]
+	GameState.set_minigame_score(str(step["id"]), score)
+	var last := _step == STEPS.size() - 1
+	Dialog.open(self, "%s: %d điểm" % [str(step["name"]), score], UI.score_word(score), [
+		{"text": "Thử đồ thôi!" if last else "Tiếp", "color": UI.ROSE, "action": _advance},
+	])
+
+
+func _advance() -> void:
+	_step += 1
+	_start_step()
+
+
+func _skip() -> void:
+	if _step >= STEPS.size():
+		return
+	var step: Dictionary = STEPS[_step]
+	GameState.set_minigame_score(str(step["id"]), -1)
+	UI.toast(self, "Đã bỏ qua: đơn này được tối đa 2 sao")
+	_advance()
+
+
+func go_back() -> void:
+	Dialog.open(self, "Bỏ dở đơn may?", "Khách vẫn đang chờ ở tiệm.", [
+		{"text": "Về tiệm", "color": UI.ROSE, "action": func() -> void: SceneRouter.go("res://scenes/shop.tscn")},
+		{"text": "May tiếp", "color": UI.GREY},
+	])
