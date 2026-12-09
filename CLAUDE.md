@@ -1,7 +1,7 @@
 # Tiệm May Mèo Ngọc Linh – luật dự án
 
 - Engine: Godot 4.7, ngôn ngữ GDScript (có khai báo kiểu). Không dùng C#.
-- Game 2D, màn hình DỌC 1080x1920, stretch mode "canvas_items", aspect "expand". Chỉ xuất Android.
+- Game 2D, màn hình DỌC 1080x1920, stretch mode "canvas_items", aspect "expand". Xuất Android (bản chính) và Web (bản chơi thử trên itch.io, preset "Web" một luồng; khác Android chỉ ở `OS.has_feature("web")`, ví dụ chụp ảnh thì tải file về).
 - Điều khiển bằng chạm (một ngón). Nút bấm tối thiểu 120x120 px.
 - Toàn bộ chữ trong game là tiếng Việt có dấu, font assets/fonts/Itim-Regular.ttf, đặt trong Theme chung.
 - Dữ liệu (khách, đồ, nâng cấp) để trong data/*.json, không viết cứng trong code.
@@ -30,4 +30,5 @@
 - Rà soát và tính năng đề xuất (đợt A trước khi lên Play, đợt B sau): xem KE-HOACH.md mục 10. **Đã xong A1 (hướng dẫn lượt đầu), A2 (phiếu may), A3 (30 đơn, gợi ý cấp 1–3 mở theo ngày ở `request_levels` trong data/customers.json), A5 (trang chính sách ở dự án web nhamay-ngoclinh, nhánh claude/tiem-may-meo-privacy, link ở `privacy_url` trong data/shop_info.json; chưa deploy)**; còn A4.
 - Còn lại: mốc 6 (ảnh thật, nhạc), phần còn lại của mốc 8 (icon, splash, keystore thật, chuyển sang Gradle/AAB). Mã giảm giá `MEOMAY10`, mức giảm và hạn trong data/shop_info.json là tạm, chờ tiệm chốt.
 - Đã có export_presets.cfg (preset "Android", xuất APK thử ra export/, ký bằng ~/.android/debug.keystore, đã điền `*.md` cho CREDITS.md).
+- Bản web: preset "Web" xuất ra export/web/, nén thành export/tiem-may-meo-web.zip để tải lên itch.io (khung game đặt 540x960, khổ dọc). Bản web chạy được trên Chrome (08/12/2026), đã đăng công khai ngày 09/12/2026: https://khoatn1993.itch.io/tiem-may-meo (ảnh bìa vẽ từ mèo trong game, khai báo có dùng AI). Sửa game thì xuất lại, nén zip và tải lên thay bản cũ.
 - Commit đầu tiên "Bản đầu chạy được" trên nhánh main.

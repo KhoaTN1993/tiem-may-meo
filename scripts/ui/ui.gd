@@ -205,6 +205,11 @@ static func take_photo(node: Control, hidden_nodes: Array) -> String:
 			c.visible = true
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
 	var file := "TiemMayMeo_%s.png" % stamp
+	# Bản chơi trên trình duyệt (itch.io): không lưu thẳng vào máy được, nên tải ảnh về như tải file.
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(img.save_png_to_buffer(), file, "image/png")
+		Audio.play("ting")
+		return "Đã tải ảnh về máy"
 	var pictures := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
 	if pictures != "":
 		var folder := pictures.path_join("TiemMayMeo")

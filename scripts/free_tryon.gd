@@ -37,7 +37,10 @@ func _ready() -> void:
 	# Đồ đã từng may
 	var g_row := _scroll_row()
 	if GameState.made_garments.is_empty():
-		g_row.add_child(UI.label("May xong một bộ trong tiệm để mở khóa tủ đồ!", 40))
+		# Nằm trong hàng cuộn nên không được tự xuống dòng (sẽ bị bóp thành một cột chữ dọc).
+		var hint := UI.label("May xong một bộ trong tiệm để mở khóa tủ đồ!", 40)
+		hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+		g_row.add_child(hint)
 	else:
 		var none := UI.button("Không mặc", UI.GREY, 40, 124)
 		none.custom_minimum_size = Vector2(260, 124)
