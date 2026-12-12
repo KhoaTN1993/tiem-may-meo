@@ -178,7 +178,7 @@ func _finish_sequence() -> void:
 		_coins.text = "Phiếu may · +%d xu" % int(_result.get("coins", 0))
 	var extras := PackedStringArray()
 	if int(_result.get("special_bonus", 0)) > 0:
-		var kind := "đơn Tết" if bool(_result.get("event", false)) else "đơn đặc biệt"
+		var kind := "đơn Tết" if bool(_result.get("event", false)) else ("đơn màu hiếm" if bool(_result.get("rare", false)) else "đơn đặc biệt")
 		extras.append("%d xu thưởng %s" % [int(_result.get("special_bonus", 0)), kind])
 	if int(_result.get("rush_bonus", 0)) > 0:
 		extras.append("%d xu đơn gấp" % int(_result.get("rush_bonus", 0)))

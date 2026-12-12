@@ -1,33 +1,524 @@
 {
 	"garments": [
-		{"id": "vest", "name": "Vest", "price": 60, "shape": "jacket", "measure": ["vai", "ngực", "tay áo"]},
-		{"id": "quan_tay", "name": "Quần tây (lên lai)", "price": 30, "shape": "pants", "measure": ["eo", "mông", "chiều dài"]},
-		{"id": "dam_tiec", "name": "Đầm tiệc", "price": 55, "shape": "dress", "measure": ["ngực", "eo", "chiều dài"]},
-		{"id": "ao_dai", "name": "Áo dài", "price": 70, "shape": "aodai", "measure": ["vai", "eo", "tà áo"]},
-		{"id": "dong_phuc", "name": "Đồng phục", "price": 40, "shape": "shirt", "measure": ["vai", "eo", "chiều dài"]},
-		{"id": "dong_phuc_hs", "name": "Đồng phục học sinh", "price": 35, "shape": "school", "measure": ["vai", "tay áo", "chiều dài"]}
+		{
+			"id": "vest",
+			"name": "Vest",
+			"price": 60,
+			"shape": "jacket",
+			"measure": [
+				"vai",
+				"ngực",
+				"tay áo"
+			]
+		},
+		{
+			"id": "quan_tay",
+			"name": "Quần tây (lên lai)",
+			"price": 30,
+			"shape": "pants",
+			"measure": [
+				"eo",
+				"mông",
+				"chiều dài"
+			]
+		},
+		{
+			"id": "dam_tiec",
+			"name": "Đầm tiệc",
+			"price": 55,
+			"shape": "dress",
+			"measure": [
+				"ngực",
+				"eo",
+				"chiều dài"
+			]
+		},
+		{
+			"id": "ao_dai",
+			"name": "Áo dài",
+			"price": 70,
+			"shape": "aodai",
+			"measure": [
+				"vai",
+				"eo",
+				"tà áo"
+			]
+		},
+		{
+			"id": "dong_phuc",
+			"name": "Đồng phục",
+			"price": 40,
+			"shape": "shirt",
+			"measure": [
+				"vai",
+				"eo",
+				"chiều dài"
+			]
+		},
+		{
+			"id": "dong_phuc_hs",
+			"name": "Đồng phục học sinh",
+			"price": 35,
+			"shape": "school",
+			"measure": [
+				"vai",
+				"tay áo",
+				"chiều dài"
+			]
+		}
 	],
 	"fabrics": [
-		{"id": "cotton", "name": "Cotton", "note": "mát", "sew": {"tolerance": 55, "speed": 1.0}},
-		{"id": "lua", "name": "Lụa", "unlock_upgrade": "ke_vai_lua", "note": "mềm mượt", "sew": {"tolerance": 42, "speed": 1.0}},
-		{"id": "kaki", "name": "Kaki", "note": "dày, bền", "sew": {"tolerance": 60, "speed": 1.15}},
-		{"id": "len", "name": "Len", "note": "ấm", "sew": {"tolerance": 50, "speed": 0.95}}
+		{
+			"id": "cotton",
+			"name": "Cotton",
+			"note": "mát",
+			"sew": {
+				"tolerance": 55,
+				"speed": 1.0
+			}
+		},
+		{
+			"id": "lua",
+			"name": "Lụa",
+			"unlock_upgrade": "ke_vai_lua",
+			"note": "mềm mượt",
+			"sew": {
+				"tolerance": 42,
+				"speed": 1.0
+			}
+		},
+		{
+			"id": "kaki",
+			"name": "Kaki",
+			"note": "dày, bền",
+			"sew": {
+				"tolerance": 60,
+				"speed": 1.15
+			}
+		},
+		{
+			"id": "len",
+			"name": "Len",
+			"note": "ấm",
+			"sew": {
+				"tolerance": 50,
+				"speed": 0.95
+			}
+		}
 	],
 	"colors": [
-		{"id": "navy", "name": "Xanh navy", "hex": "#1f2f5c"},
-		{"id": "do", "name": "Đỏ", "hex": "#d6333f"},
-		{"id": "trang", "name": "Trắng", "hex": "#f7f4ee"},
-		{"id": "hong", "name": "Hồng", "hex": "#f29bb8"},
-		{"id": "vang", "name": "Vàng", "hex": "#f2c14e"},
-		{"id": "den", "name": "Đen", "hex": "#2a2a2a"}
+		{
+			"id": "navy",
+			"name": "Xanh navy",
+			"hex": "#1f2f5c"
+		},
+		{
+			"id": "do",
+			"name": "Đỏ",
+			"hex": "#d6333f"
+		},
+		{
+			"id": "trang",
+			"name": "Trắng",
+			"hex": "#f7f4ee"
+		},
+		{
+			"id": "hong",
+			"name": "Hồng",
+			"hex": "#f29bb8"
+		},
+		{
+			"id": "vang",
+			"name": "Vàng",
+			"hex": "#f2c14e"
+		},
+		{
+			"id": "den",
+			"name": "Đen",
+			"hex": "#2a2a2a"
+		},
+		{
+			"id": "bac_ha",
+			"name": "Xanh bạc hà",
+			"hex": "#8fd3c1",
+			"rare": true
+		},
+		{
+			"id": "tim",
+			"name": "Tím",
+			"hex": "#8e6bbf",
+			"rare": true
+		},
+		{
+			"id": "cam_dat",
+			"name": "Cam đất",
+			"hex": "#c8663d",
+			"rare": true
+		}
 	],
 	"_ghi_chu_cut": "Đường phấn ở bước Cắt cho từng kiểu đồ (shape ở trên), toạ độ 0..1 trong ô vuông, điểm cuối trùng điểm đầu. measure: 3 chỗ đo ở bước Đo. sew của vải: tolerance = độ lệch kim cho phép (px), speed = hệ số tốc độ máy.",
 	"cut_shapes": {
-		"shirt": [[0.32, 0.1], [0.42, 0.15], [0.5, 0.17], [0.58, 0.15], [0.68, 0.1], [0.92, 0.25], [0.84, 0.4], [0.74, 0.35], [0.74, 0.92], [0.26, 0.92], [0.26, 0.35], [0.16, 0.4], [0.08, 0.25], [0.32, 0.1]],
-		"jacket": [[0.3, 0.08], [0.5, 0.34], [0.7, 0.08], [0.93, 0.26], [0.85, 0.42], [0.76, 0.37], [0.78, 0.94], [0.22, 0.94], [0.24, 0.37], [0.15, 0.42], [0.07, 0.26], [0.3, 0.08]],
-		"pants": [[0.26, 0.07], [0.74, 0.07], [0.8, 0.94], [0.58, 0.94], [0.5, 0.42], [0.42, 0.94], [0.2, 0.94], [0.26, 0.07]],
-		"dress": [[0.36, 0.07], [0.5, 0.14], [0.64, 0.07], [0.66, 0.38], [0.6, 0.46], [0.88, 0.94], [0.12, 0.94], [0.4, 0.46], [0.34, 0.38], [0.36, 0.07]],
-		"aodai": [[0.38, 0.05], [0.5, 0.1], [0.62, 0.05], [0.86, 0.18], [0.8, 0.3], [0.66, 0.24], [0.64, 0.5], [0.72, 0.96], [0.56, 0.96], [0.5, 0.6], [0.44, 0.96], [0.28, 0.96], [0.36, 0.5], [0.34, 0.24], [0.2, 0.3], [0.14, 0.18], [0.38, 0.05]],
-		"school": [[0.32, 0.1], [0.4, 0.21], [0.5, 0.14], [0.6, 0.21], [0.68, 0.1], [0.92, 0.25], [0.84, 0.4], [0.74, 0.35], [0.74, 0.88], [0.26, 0.88], [0.26, 0.35], [0.16, 0.4], [0.08, 0.25], [0.32, 0.1]]
+		"shirt": [
+			[
+				0.32,
+				0.1
+			],
+			[
+				0.42,
+				0.15
+			],
+			[
+				0.5,
+				0.17
+			],
+			[
+				0.58,
+				0.15
+			],
+			[
+				0.68,
+				0.1
+			],
+			[
+				0.92,
+				0.25
+			],
+			[
+				0.84,
+				0.4
+			],
+			[
+				0.74,
+				0.35
+			],
+			[
+				0.74,
+				0.92
+			],
+			[
+				0.26,
+				0.92
+			],
+			[
+				0.26,
+				0.35
+			],
+			[
+				0.16,
+				0.4
+			],
+			[
+				0.08,
+				0.25
+			],
+			[
+				0.32,
+				0.1
+			]
+		],
+		"jacket": [
+			[
+				0.3,
+				0.08
+			],
+			[
+				0.5,
+				0.34
+			],
+			[
+				0.7,
+				0.08
+			],
+			[
+				0.93,
+				0.26
+			],
+			[
+				0.85,
+				0.42
+			],
+			[
+				0.76,
+				0.37
+			],
+			[
+				0.78,
+				0.94
+			],
+			[
+				0.22,
+				0.94
+			],
+			[
+				0.24,
+				0.37
+			],
+			[
+				0.15,
+				0.42
+			],
+			[
+				0.07,
+				0.26
+			],
+			[
+				0.3,
+				0.08
+			]
+		],
+		"pants": [
+			[
+				0.26,
+				0.07
+			],
+			[
+				0.74,
+				0.07
+			],
+			[
+				0.8,
+				0.94
+			],
+			[
+				0.58,
+				0.94
+			],
+			[
+				0.5,
+				0.42
+			],
+			[
+				0.42,
+				0.94
+			],
+			[
+				0.2,
+				0.94
+			],
+			[
+				0.26,
+				0.07
+			]
+		],
+		"dress": [
+			[
+				0.36,
+				0.07
+			],
+			[
+				0.5,
+				0.14
+			],
+			[
+				0.64,
+				0.07
+			],
+			[
+				0.66,
+				0.38
+			],
+			[
+				0.6,
+				0.46
+			],
+			[
+				0.88,
+				0.94
+			],
+			[
+				0.12,
+				0.94
+			],
+			[
+				0.4,
+				0.46
+			],
+			[
+				0.34,
+				0.38
+			],
+			[
+				0.36,
+				0.07
+			]
+		],
+		"aodai": [
+			[
+				0.38,
+				0.05
+			],
+			[
+				0.5,
+				0.1
+			],
+			[
+				0.62,
+				0.05
+			],
+			[
+				0.86,
+				0.18
+			],
+			[
+				0.8,
+				0.3
+			],
+			[
+				0.66,
+				0.24
+			],
+			[
+				0.64,
+				0.5
+			],
+			[
+				0.72,
+				0.96
+			],
+			[
+				0.56,
+				0.96
+			],
+			[
+				0.5,
+				0.6
+			],
+			[
+				0.44,
+				0.96
+			],
+			[
+				0.28,
+				0.96
+			],
+			[
+				0.36,
+				0.5
+			],
+			[
+				0.34,
+				0.24
+			],
+			[
+				0.2,
+				0.3
+			],
+			[
+				0.14,
+				0.18
+			],
+			[
+				0.38,
+				0.05
+			]
+		],
+		"school": [
+			[
+				0.32,
+				0.1
+			],
+			[
+				0.4,
+				0.21
+			],
+			[
+				0.5,
+				0.14
+			],
+			[
+				0.6,
+				0.21
+			],
+			[
+				0.68,
+				0.1
+			],
+			[
+				0.92,
+				0.25
+			],
+			[
+				0.84,
+				0.4
+			],
+			[
+				0.74,
+				0.35
+			],
+			[
+				0.74,
+				0.88
+			],
+			[
+				0.26,
+				0.88
+			],
+			[
+				0.26,
+				0.35
+			],
+			[
+				0.16,
+				0.4
+			],
+			[
+				0.08,
+				0.25
+			],
+			[
+				0.32,
+				0.1
+			]
+		]
+	},
+	"_ghi_chu_rare": "Màu hiếm (rare: true): khoá cho tới khi thắng Kệ chỉ đủ spools cuộn chỉ màu đó (mỗi màn thắng được 1 cuộn của màu hiếm kế tiếp chưa mở). Màu đã mở thì khách thỉnh thoảng (chance) đặt đơn màu hiếm, từ 2 sao trở lên thưởng thêm bonus xu. requests: color = id màu hiếm, garment/fabric như customers.json.",
+	"rare_colors": {
+		"spools": 4,
+		"chance": 0.25,
+		"bonus": 25,
+		"requests": [
+			{
+				"color": "bac_ha",
+				"garment": "dam_tiec",
+				"fabric": "lua",
+				"level": 1,
+				"text": "Cháu muốn một chiếc đầm tiệc lụa màu xanh bạc hà, nhìn cho mát mắt ạ."
+			},
+			{
+				"color": "bac_ha",
+				"garment": "ao_dai",
+				"fabric": "*",
+				"level": 1,
+				"text": "May giúp tôi bộ áo dài màu xanh bạc hà, chất gì ông chọn cho đẹp."
+			},
+			{
+				"color": "tim",
+				"garment": "ao_dai",
+				"fabric": "lua",
+				"level": 1,
+				"text": "Áo dài lụa màu tím, như hoa sim ngoài đồi ấy ông."
+			},
+			{
+				"color": "tim",
+				"garment": "vest",
+				"fabric": "len",
+				"level": 1,
+				"text": "Một bộ vest len màu tím, cháu muốn nổi bật ở tiệc cuối năm."
+			},
+			{
+				"color": "cam_dat",
+				"garment": "quan_tay",
+				"fabric": "kaki",
+				"level": 1,
+				"text": "Cho cháu cái quần tây kaki màu cam đất, mặc đi làm cho trẻ trung."
+			},
+			{
+				"color": "cam_dat",
+				"garment": "dam_tiec",
+				"fabric": "*",
+				"level": 1,
+				"text": "Ông may giúp cái đầm màu cam đất, chất vải ông thấy hợp là được."
+			}
+		]
 	}
 }

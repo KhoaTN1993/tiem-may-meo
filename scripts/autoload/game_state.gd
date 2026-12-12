@@ -46,6 +46,8 @@ var corner_state: Dictionary = {}
 var story_state: Dictionary = {}
 ## Việc hôm nay, do autoload Daily đọc/ghi (xem scripts/autoload/daily.gd).
 var daily_state: Dictionary = {}
+## Cuộn chỉ màu hiếm từ Kệ chỉ: { id màu: số cuộn }.
+var rare_spools_state: Dictionary = {}
 ## Sổ khách quen, do autoload Friends đọc/ghi (xem scripts/autoload/friends.gd).
 var friends_state: Dictionary = {}
 ## Đồ trang trí: owned (đã mua), shown (đang bày). Xem data/decor.json.
@@ -120,6 +122,8 @@ func load_game() -> void:
 	story_state = saved_story if saved_story is Dictionary else {}
 	var saved_daily: Variant = d.get("daily", {})
 	daily_state = saved_daily if saved_daily is Dictionary else {}
+	var saved_rare: Variant = d.get("rare_spools", {})
+	rare_spools_state = saved_rare if saved_rare is Dictionary else {}
 	var saved_friends: Variant = d.get("friends", {})
 	friends_state = saved_friends if saved_friends is Dictionary else {}
 	var saved_decor: Variant = d.get("decor", {})
@@ -147,7 +151,7 @@ func _to_dict() -> Dictionary:
 		"coupon_unlocked": coupon_unlocked, "coupon_popup_pending": coupon_popup_pending,
 		"music_on": music_on, "sfx_on": sfx_on,
 		"tutorial_done": tutorial_done,
-		"story": story_state, "daily": daily_state, "friends": friends_state,
+		"story": story_state, "daily": daily_state, "friends": friends_state, "rare_spools": rare_spools_state,
 		"decor": decor_state, "event": event_state,
 		"relaxed": relaxed, "haptics_on": haptics_on, "combo": combo,
 		"retries_used": retries_used, "retry_day": retry_day, "doubled_day": doubled_day,
@@ -194,6 +198,7 @@ func reset_all() -> void:
 	story_state = {}
 	daily_state = {}
 	friends_state = {}
+	rare_spools_state = {}
 	decor_state = {}
 	event_state = {}
 	SaveGame.reset_progress()
@@ -438,6 +443,62 @@ func change_coins(delta: int) -> void:
 	_commit()
 
 
+# ---------- Màu hiếm (cuộn chỉ từ Kệ chỉ) ----------
+
+func rare_cfg() -> Dictionary:
+	return Data.rare_colors
+
+
+func rare_need() -> int:
+	return int(rare_cfg().get("spools", 4))
+
+
+func rare_spools(color_id: String) -> int:
+	return int(rare_spools_state.get(color_id, 0))
+
+
+func color_unlocked(color_id: String) -> bool:
+	var c: Dictionary = Data.color(color_id)
+	return not bool(c.get("rare", false)) or rare_spools(color_id) >= rare_need()
+
+
+## Thắng một màn Kệ chỉ: thêm một cuộn cho màu hiếm đầu tiên chưa mở.
+## Trả {id, name, count, need, opened (vừa mở màu)}, hoặc {} nếu đã mở hết. Tự lưu.
+func add_rare_spool() -> Dictionary:
+	for c: Dictionary in Data.colors:
+		var cid := str(c.get("id", ""))
+		if not bool(c.get("rare", false)) or color_unlocked(cid):
+			continue
+		rare_spools_state[cid] = rare_spools(cid) + 1
+		save()
+		return {"id": cid, "name": str(c.get("name", cid)), "count": rare_spools(cid), "need": rare_need(), "opened": color_unlocked(cid)}
+	return {}
+
+
+## Màu hiếm đang gom (chưa thêm cuộn): {id, name, count, need}, hoặc {} nếu đã mở hết.
+func rare_in_progress() -> Dictionary:
+	for c: Dictionary in Data.colors:
+		var cid := str(c.get("id", ""))
+		if bool(c.get("rare", false)) and not color_unlocked(cid):
+			return {"id": cid, "name": str(c.get("name", cid)), "count": rare_spools(cid), "need": rare_need()}
+	return {}
+
+
+## Đơn màu hiếm (khi đã mở ít nhất một màu hiếm), hoặc {}.
+func pick_rare_request() -> Dictionary:
+	var cfg := rare_cfg()
+	if randf() >= float(cfg.get("chance", 0.0)):
+		return {}
+	var list: Array = (cfg.get("requests", []) as Array).filter(func(r: Dictionary) -> bool:
+		return color_unlocked(str(r.get("color", ""))) and request_fabric_ok(r))
+	if list.is_empty():
+		return {}
+	var req: Dictionary = (list.pick_random() as Dictionary).duplicate()
+	req["rare"] = true
+	req["bonus"] = int(cfg.get("bonus", 25))
+	return req
+
+
 func fabric_unlocked(fabric_id: String) -> bool:
 	var need: String = str(Data.fabric(fabric_id).get("unlock_upgrade", ""))
 	return need == "" or upgrade_level(need) > 0
@@ -588,6 +649,12 @@ func new_order() -> Dictionary:
 		_last_customer = str(cust.get("id", ""))
 		order = {"customer": _last_customer, "request": event_req, "choice": {}, "scores": {}}
 		return order
+	# Đã mở màu hiếm thì khách thỉnh thoảng đặt đồ màu đó (data/garments.json, rare_colors).
+	var rare_req := pick_rare_request()
+	if not rare_req.is_empty():
+		_last_customer = str(cust.get("id", ""))
+		order = {"customer": _last_customer, "request": rare_req, "choice": {}, "scores": {}}
+		return order
 	var requests: Array = cust.get("requests", [])
 	var max_lv := max_request_level()
 	var ok_requests: Array = requests.filter(func(r: Dictionary) -> bool: return int(r.get("level", 1)) <= max_lv and request_fabric_ok(r))
@@ -705,7 +772,7 @@ func finish_order() -> Dictionary:
 		rush_bonus = roundi(price * float(diff_group("rush").get("bonus", 0.5)))
 	earned += rush_bonus
 	# Đơn đặc biệt của khách quen và đơn Tết: thưởng thêm khi được từ 2 sao.
-	var has_bonus := bool(req.get("special", false)) or bool(req.get("event", false))
+	var has_bonus := bool(req.get("special", false)) or bool(req.get("event", false)) or bool(req.get("rare", false))
 	var special_bonus := int(req.get("bonus", 0)) if has_bonus and got >= 2 else 0
 	earned += special_bonus
 	# Đồ phẳng phiu (ủi ở Góc trò chơi): khách trả thêm một phần tiền công.
@@ -743,7 +810,7 @@ func finish_order() -> Dictionary:
 		coupon_unlocked = true
 		coupon_popup_pending = true
 
-	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus, "event": bool(req.get("event", false)), "left": false, "rush_bonus": rush_bonus, "combo": combo, "combo_bonus": streak_bonus, "flat_bonus": flat_bonus}
+	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus, "event": bool(req.get("event", false)), "rare": bool(req.get("rare", false)), "left": false, "rush_bonus": rush_bonus, "combo": combo, "combo_bonus": streak_bonus, "flat_bonus": flat_bonus}
 	order["result"] = result
 	order_finished.emit({
 		"customer": cid, "garment": gid, "stars": got, "coins": earned,

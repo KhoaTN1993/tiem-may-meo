@@ -62,6 +62,7 @@ func _run() -> void:
 	await _test_shared_coins()
 	await _test_ke_chi_menu()
 	await _test_ke_chi_game()
+	await _test_rare_colors()
 	_test_difficulty()
 	await _test_retry_dialog()
 	await _test_left_customer()
@@ -211,6 +212,7 @@ func _test_ke_chi_game() -> void:
 		await get_tree().create_timer(0.2).timeout
 		await _frames()
 	check(SaveGame.level == 8, "đã lưu màn 8 của Kệ chỉ")
+	check(GameState.color_unlocked("bac_ha") and GameState.rare_spools("tim") == 3, "thắng 7 màn Kệ chỉ: mở màu bạc hà, tím được 3/4 cuộn")
 	check(Ads.calls.has("rewarded:win_x3"), "nhận x3 gọi quảng cáo có thưởng")
 	check(Ads.calls.has("interstitial:6"), "quảng cáo chuyển màn đầu tiên ở màn 6")
 	check(Daily.is_done(Daily.tasks()[0]), "thắng Kệ chỉ tính vào việc hôm nay")
@@ -561,6 +563,41 @@ func _test_memory() -> void:
 	g = await _open("res://scenes/corner/nho_so_do.tscn")
 	check(_tuts(g).is_empty() and g.running, "lần sau vào không hướng dẫn lại")
 	await _close(g)
+
+
+## Cuộn chỉ màu hiếm từ Kệ chỉ mở màu mới ở tiệm.
+func _test_rare_colors() -> void:
+	check(not GameState.color_unlocked("tim") and GameState.color_unlocked("do"), "màu hiếm chưa đủ cuộn thì khoá, màu thường luôn mở")
+	GameState.ensure_demo_order()
+	var sel := await _open("res://scenes/order_select.tscn")
+	var tim_locked := false
+	var bac_ha_open := false
+	for b: Node in sel.find_children("*", "Button", true, false):
+		var t := (b as Button).text
+		if t.begins_with("Tím"):
+			tim_locked = (b as Button).disabled and t.contains("3/4")
+		if t.begins_with("Xanh bạc hà"):
+			bac_ha_open = not (b as Button).disabled
+	check(tim_locked and bac_ha_open, "chọn màu: tím khoá (Kệ chỉ 3/4), bạc hà chọn được")
+	await _close(sel)
+	var keep := float(Data.rare_colors.get("chance", 0.25))
+	Data.rare_colors["chance"] = 1.0
+	var req: Dictionary = {}
+	for _i in 30:
+		GameState.new_order()
+		req = GameState.order.get("request", {})
+		if bool(req.get("rare", false)):
+			break
+	Data.rare_colors["chance"] = keep
+	check(bool(req.get("rare", false)) and str(req.get("color", "")) == "bac_ha", "đã mở bạc hà: khách đặt đơn màu bạc hà")
+	var fab := str(req.get("fabric", "*"))
+	GameState.set_choice(str(req["garment"]), "cotton" if fab == "*" else fab, "bac_ha")
+	for id: String in GameState.MINIGAMES:
+		GameState.set_minigame_score(id, 95)
+	var r := GameState.finish_order()
+	check(bool(r.get("rare", false)) and int(r.get("special_bonus", 0)) == int(Data.rare_colors["bonus"]), "may đúng đơn màu hiếm được thưởng thêm xu")
+	var info := GameState.rare_in_progress()
+	check(str(info.get("id", "")) == "tim" and int(info.get("count", 0)) == 3, "Góc trò chơi biết đang gom cuộn tím")
 
 
 ## Màn Cách chơi, nút ? khi may, và các lời nhắc một lần.

@@ -73,7 +73,13 @@ func _ready() -> void:
 	var c_group := ButtonGroup.new()
 	for c: Dictionary in Data.colors:
 		var col := Color(str(c.get("hex", "#ffffff")))
-		var b := UI.choice_card(str(c.get("name", "")), col, 40)
+		var cid := str(c.get("id", ""))
+		var label := str(c.get("name", ""))
+		var open := GameState.color_unlocked(cid)
+		if not open:
+			label += "\n(Kệ chỉ %d/%d)" % [GameState.rare_spools(cid), GameState.rare_need()]
+		var b := UI.choice_card(label, col if open else col.lerp(Color("#d9d2d6"), 0.6), 40)
+		b.disabled = not open
 		b.button_group = c_group
 		b.pressed.connect(_pick.bind("color", str(c.get("id", ""))))
 		c_grid.add_child(b)

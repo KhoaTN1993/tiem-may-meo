@@ -221,6 +221,7 @@ func _on_solved() -> void:
 	SaveGame.level = lv + 1
 	SaveGame.coins += reward
 	var daily_done: Array = Daily.note_ke_chi_win()
+	var rare: Dictionary = GameState.add_rare_spool()
 	Ads.gameplay(false)
 	Sfx.play("win")
 	if tutorial:
@@ -244,6 +245,11 @@ func _on_solved() -> void:
 		body += "\n" + Lang.t("tet_bonus", [tet_bonus])
 	if tet_got:
 		body += "\n" + Lang.t("tet_got")
+	if not rare.is_empty():
+		if bool(rare["opened"]):
+			body += "\n" + Lang.t("rare_open", [rare["name"]])
+		else:
+			body += "\n" + Lang.t("rare_spool", [rare["name"], int(rare["count"]), int(rare["need"])])
 	for task_text: String in daily_done:
 		body += "\n" + Lang.t("daily_done", [task_text])
 	var opts := [ad_option("x3", "claim_x3"), ["next", Lang.t("next"), UiKit.ACCENT]]

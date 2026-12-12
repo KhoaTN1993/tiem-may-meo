@@ -170,6 +170,8 @@ func _customer_enters() -> void:
 		said = "Đơn đặc biệt (+%d xu)\n%s" % [int(req.get("bonus", 0)), said]
 	elif bool(req.get("event", false)):
 		said = "Đơn Tết (+%d xu)\n%s" % [int(req.get("bonus", 0)), said]
+	elif bool(req.get("rare", false)):
+		said = "Đơn màu hiếm (+%d xu)\n%s" % [int(req.get("bonus", 0)), said]
 	elif GameState.is_rush():
 		said = "Đơn gấp: ít thời gian hơn, được 2 sao trở lên thì thưởng thêm xu\n%s" % said
 	t.tween_callback(_say.bind(said))

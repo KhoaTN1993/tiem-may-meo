@@ -23,7 +23,10 @@
 				{"who": "bin", "text": "Bộ đồ đẹp quá ông ơi! Mai cháu khoe cả phòng luôn.", "mood": "happy"},
 				{"who": "ong_chu", "text": "Ngày đầu mà bạn làm khéo lắm. Năm khách rồi đấy!", "mood": "happy"},
 				{"who": "", "text": "Trang đầu tiên của Sổ mẫu đã được ghép lại: “Đường kim thẳng bắt đầu từ cái tâm thẳng.”"},
-				{"who": "ong_chu", "text": "Mai chắc sẽ đông hơn. Cố lên nhé, thợ phụ!"}
+				{"who": "ong_chu", "text": "Mai chắc sẽ đông hơn. Cố lên nhé, thợ phụ!"},
+				{"who": "", "text": "Lúc đóng cửa, cái kệ chỉ trên tường bỗng đổ ào. Cuộn nào cuộn nấy rối tung, lẫn hết màu."},
+				{"who": "ong_chu", "text": "Ôi, kệ chỉ của tôi! Rảnh lúc nào thì vào Góc trò chơi, xếp lại giúp tôi từng màu nhé.", "mood": "surprised"},
+				{"who": "ong_chu", "text": "Dưới đáy kệ còn mấy cuộn chỉ màu hiếm: bạc hà, tím, cam đất. Gom đủ cuộn màu nào thì tiệm nhận may màu đó.", "mood": "happy"}
 			]
 		},
 		{
