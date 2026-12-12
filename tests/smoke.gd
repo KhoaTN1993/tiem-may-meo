@@ -43,6 +43,14 @@ func _open(path: String) -> Control:
 	return node
 
 
+func _tuts(node: Node) -> Array:
+	return node.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Tutorial)
+
+
+func _dialogs(node: Node) -> Array:
+	return node.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Dialog)
+
+
 func _close(node: Node) -> void:
 	node.queue_free()
 	await _frames()
@@ -80,13 +88,39 @@ func _test_all_scenes() -> void:
 
 
 func _test_corner() -> void:
+	var keep_served := GameState.total_served
+	var keep_done := GameState.tutorial_done
+	GameState.total_served = 0
+	GameState.tutorial_done = false
 	var menu := await _open("res://scenes/main_menu.tscn")
-	var found := false
-	for b in menu.find_children("*", "Button", true, false):
-		if (b as Button).text.begins_with("Góc trò chơi"):
-			found = true
-	check(found, "menu chính có nút Góc trò chơi")
+	check(menu.tiles.keys() == ["settings"], "lần đầu mở: màn đầu chỉ có nút Chơi và Cài đặt")
+	check(menu._play.text == "Bắt đầu", "lần đầu mở: nút lớn là Bắt đầu")
+	check(_tuts(menu).is_empty(), "lần đầu mở: chưa chỉ dẫn biểu tượng")
 	await _close(menu)
+	GameState.total_served = 3
+	GameState.tutorial_done = true
+	GameState.guide_seen = []
+	menu = await _open("res://scenes/main_menu.tscn")
+	check(menu.tiles.has("corner") and menu.tiles.has("daily") and menu.tiles.has("book"), "chơi được 3 đơn: mở Việc hôm nay, Trò chơi, Sổ tay")
+	await get_tree().process_frame
+	check(_tuts(menu).size() == 1, "biểu tượng mới mở: ông chủ chỉ vào")
+	check(not GameState.guide_wants("menu_daily"), "chỉ dẫn Việc hôm nay đã đánh dấu xem")
+	for t: Node in _tuts(menu):
+		(t as Tutorial)._close()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not GameState.guide_wants("menu_book"), "xong cái này thì chỉ tiếp cái sau")
+	await _close(menu)
+	for id: String in ["menu_daily", "menu_book", "menu_corner"]:
+		GameState.guide_mark_seen(id)
+	menu = await _open("res://scenes/main_menu.tscn")
+	await get_tree().process_frame
+	check(_tuts(menu).is_empty(), "đã xem hết thì không chỉ lại")
+	menu.open_book()
+	check(_dialogs(menu).size() == 1, "Sổ tay mở hộp chọn")
+	await _close(menu)
+	GameState.total_served = keep_served
+	GameState.tutorial_done = keep_done
 	var corner := await _open("res://scenes/game_corner.tscn")
 	check(corner.buttons.size() == corner.GAMES.size(), "Góc trò chơi có đủ thẻ trò")
 	check(not corner.buttons["shop"].disabled and not corner.buttons["ke_chi"].disabled, "Tiệm may và Kệ chỉ bấm được")

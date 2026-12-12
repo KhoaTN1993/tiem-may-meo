@@ -33,6 +33,33 @@ static func run(parent: Control, step_id: String, targets: Dictionary = {}, on_d
 			on_done.call()
 		return
 	GameState.tutorial_mark_seen(step_id)
+	_show(parent, lines, targets, on_done)
+
+
+## Lời chỉ dẫn một lần, không phụ thuộc hướng dẫn lượt đầu: khi mở tính năng mới, lần đầu vào một trò...
+## Đã xem rồi thì gọi on_done ngay. Trả true nếu có hiện.
+static func once(parent: Control, step_id: String, targets: Dictionary = {}, on_done: Callable = Callable()) -> bool:
+	var lines: Array = Data.tutorial.get(step_id, [])
+	if lines.is_empty() or not GameState.guide_wants(step_id):
+		if on_done.is_valid():
+			on_done.call()
+		return false
+	GameState.guide_mark_seen(step_id)
+	_show(parent, lines, targets, on_done)
+	return true
+
+
+## Hiện lời của một bước bất kỳ, kể cả đã xem (nút "Cách chơi" trong từng trò).
+static func replay(parent: Control, step_id: String, targets: Dictionary = {}, on_done: Callable = Callable()) -> void:
+	var lines: Array = Data.tutorial.get(step_id, [])
+	if lines.is_empty():
+		if on_done.is_valid():
+			on_done.call()
+		return
+	_show(parent, lines, targets, on_done)
+
+
+static func _show(parent: Control, lines: Array, targets: Dictionary, on_done: Callable) -> void:
 	var t := Tutorial.new()
 	t._lines = lines
 	t._targets = targets

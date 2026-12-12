@@ -1,12 +1,16 @@
 extends Control
-## Menu chính.
+## Màn đầu: một nút Chơi lớn, bên dưới một hàng biểu tượng mở dần theo tiến trình
+## (data/shop_info.json, menu_unlock). Biểu tượng mới mở thì ông chủ chỉ vào một lần (Tutorial.once).
 
-var _daily: Button
+var _play: Button
+## id -> Button của hàng biểu tượng (chỉ các mục đã mở), để kiểm tra và để chỉ dẫn.
+var tiles: Dictionary = {}
+var _daily_badge: Control
 
 
 func _ready() -> void:
 	UI.background(self, UI.BG)
-	var box := UI.screen_box(self, 60, 24)
+	var box := UI.screen_box(self, 60, 28)
 	box.add_child(UI.spacer())
 	box.add_child(UI.label("Tiệm May Mèo", 110, UI.TEXT))
 	box.add_child(UI.label("Ngọc Linh", 88, UI.ROSE))
@@ -17,60 +21,121 @@ func _ready() -> void:
 	boss.wear("", Color.WHITE)
 	boss.garment_shape = "apron"
 	boss.garment_color = UI.PINK
-	boss.custom_minimum_size = Vector2(300, 480)
+	boss.custom_minimum_size = Vector2(340, 540)
 	cat_holder.add_child(boss)
 	box.add_child(cat_holder)
 	box.add_child(UI.spacer())
 
-	var play := UI.button("Vào tiệm", UI.ROSE, 60, 150)
-	play.pressed.connect(func() -> void: SceneRouter.go("res://scenes/shop.tscn"))
-	box.add_child(play)
-	var corner := UI.button("Góc trò chơi · Kệ chỉ", UI.GOLD, 50)
-	corner.pressed.connect(func() -> void: SceneRouter.go("res://scenes/game_corner.tscn"))
-	box.add_child(corner)
-	_daily = UI.button("", UI.BLUE)
-	_daily.pressed.connect(func() -> void: DailyPanel.open(self))
-	box.add_child(_daily)
-	Daily.updated.connect(_refresh_daily)
-	_refresh_daily()
-	var row2 := UI.hbox(16)
-	var book := UI.button("Sổ truyện", UI.GOLD, 46)
-	book.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	book.pressed.connect(func() -> void: SceneRouter.go("res://scenes/story_book.tscn"))
-	row2.add_child(book)
-	var regulars := UI.button("Khách quen", UI.ROSE, 46)
-	regulars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	regulars.pressed.connect(func() -> void: SceneRouter.go("res://scenes/regulars.tscn"))
-	row2.add_child(regulars)
-	var tryon := UI.button("Thử đồ", UI.PINK, 46)
-	tryon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tryon.pressed.connect(func() -> void: SceneRouter.go("res://scenes/free_tryon.tscn"))
-	row2.add_child(tryon)
-	box.add_child(row2)
-	var visit := UI.button("Ghé tiệm thật", UI.GREEN)
+	var first := GameState.total_served == 0 and not GameState.tutorial_done
+	_play = UI.button("Bắt đầu" if first else "Vào tiệm · Ngày %d" % GameState.day, UI.ROSE, 68, 190)
+	_play.pressed.connect(func() -> void: SceneRouter.go("res://scenes/shop.tscn"))
+	box.add_child(_play)
+
+	var row := UI.hbox(20)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(row)
+	if unlocked("daily"):
+		var daily := _tile(row, "daily", "list", "Việc hôm nay", UI.BLUE)
+		daily.pressed.connect(func() -> void: DailyPanel.open(self))
+		_daily_badge = _badge(daily)
+		Daily.updated.connect(_refresh_daily)
+		_refresh_daily()
+	if unlocked("corner"):
+		var corner := _tile(row, "corner", "spool", "Trò chơi", UI.GOLD)
+		corner.pressed.connect(func() -> void: SceneRouter.go("res://scenes/game_corner.tscn"))
+	if unlocked("book"):
+		var book := _tile(row, "book", "book", "Sổ tay", UI.PINK)
+		book.pressed.connect(open_book)
+	var settings := _tile(row, "settings", "gear", "Cài đặt", UI.GREY)
+	settings.pressed.connect(func() -> void: UI.open_settings(self))
+
+	var visit := UI.button("Ghé tiệm thật Ngọc Linh ›", UI.BG, 40, 96)
+	visit.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	visit.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+	visit.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
+	visit.add_theme_stylebox_override("hover_pressed", StyleBoxEmpty.new())
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		visit.add_theme_color_override(state, UI.GREEN.darkened(0.15))
 	visit.pressed.connect(func() -> void: SceneRouter.go("res://scenes/visit_shop.tscn"))
 	box.add_child(visit)
+	_guide_new_tiles.call_deferred()
 
-	var row := UI.hbox(24)
-	var settings := UI.button("Cài đặt", UI.GREY, 46)
-	settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	settings.pressed.connect(func() -> void: UI.open_settings(self))
-	row.add_child(settings)
-	var about := UI.button("Giới thiệu", UI.GREY, 46)
-	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	about.pressed.connect(func() -> void: SceneRouter.go("res://scenes/about.tscn"))
-	row.add_child(about)
-	box.add_child(row)
+
+## Mục id đã mở chưa (theo số đơn đã may xong).
+static func unlocked(id: String) -> bool:
+	var need: Dictionary = Data.shop_info.get("menu_unlock", {})
+	return GameState.total_served >= int(need.get(id, 0))
+
+
+## Biểu tượng tròn có chữ ở dưới.
+func _tile(row: HBoxContainer, id: String, icon: String, caption: String, color: Color) -> Button:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	col.alignment = BoxContainer.ALIGNMENT_BEGIN
+	row.add_child(col)
+	var b := UI.button("", color, 40, 176)
+	b.custom_minimum_size = Vector2(176, 176)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var s := (b.get_theme_stylebox(state) as StyleBoxFlat).duplicate() as StyleBoxFlat
+		s.set_corner_radius_all(88)
+		b.add_theme_stylebox_override(state, s)
+	var ic := Icon.new(icon, 104)
+	ic.position = Vector2(36, 30)
+	b.add_child(ic)
+	var holder := CenterContainer.new()
+	holder.add_child(b)
+	col.add_child(holder)
+	var l := UI.label(caption, 34, UI.TEXT)
+	l.custom_minimum_size = Vector2(200, 0)
+	col.add_child(l)
+	tiles[id] = b
+	return b
+
+
+## Chấm đỏ góc trên (có quà chờ nhận).
+func _badge(b: Button) -> Control:
+	var dot := Control.new()
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.size = Vector2(44, 44)
+	dot.position = Vector2(132, 0)
+	dot.draw.connect(func() -> void:
+		dot.draw_circle(Vector2(22, 22), 22, Color.WHITE)
+		dot.draw_circle(Vector2(22, 22), 17, UI.ROSE))
+	b.add_child(dot)
+	return dot
 
 
 func _refresh_daily() -> void:
-	var waiting := Daily.ready_count()
-	var done := Daily.claimed_count()
-	var total := Daily.tasks().size()
-	if waiting > 0:
-		_daily.text = "Việc hôm nay · %d phần quà chờ nhận" % waiting
-	else:
-		_daily.text = "Việc hôm nay · %d/%d" % [done, total]
+	if _daily_badge:
+		_daily_badge.visible = Daily.ready_count() > 0
+
+
+## Sổ tay: truyện, khách quen, thử đồ, giới thiệu (gom vào một chỗ cho màn đầu gọn).
+func open_book() -> void:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 22)
+	var items := [
+		["Sổ truyện", "res://scenes/story_book.tscn", UI.GOLD],
+		["Khách quen", "res://scenes/regulars.tscn", UI.ROSE],
+		["Thử đồ", "res://scenes/free_tryon.tscn", UI.PINK],
+		["Giới thiệu", "res://scenes/about.tscn", UI.GREY],
+	]
+	for it: Array in items:
+		var b := UI.button(str(it[0]), it[2], 48)
+		var path := str(it[1])
+		b.pressed.connect(func() -> void: SceneRouter.go(path))
+		box.add_child(b)
+	Dialog.open(self, "Sổ tay", "", [{"text": "Đóng", "color": UI.GREY}], box)
+
+
+## Biểu tượng vừa mở mà chưa xem chỉ dẫn: ông chủ chỉ vào từng cái một.
+func _guide_new_tiles() -> void:
+	if not GameState.tutorial_done and GameState.total_served == 0:
+		return
+	for id: String in ["daily", "book", "corner"]:
+		if tiles.has(id) and GameState.guide_wants("menu_" + id):
+			Tutorial.once(self, "menu_" + id, {id: tiles[id]}, _guide_new_tiles)
+			return
 
 
 func go_back() -> void:
