@@ -29,9 +29,17 @@ func _ready() -> void:
 	scroll.add_child(list)
 	for g: Dictionary in GAMES:
 		list.add_child(_card(g))
+	var row := UI.hbox(20)
 	var back := UI.button("Quay lại", UI.GREY)
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.pressed.connect(go_back)
-	box.add_child(back)
+	row.add_child(back)
+	var how := UI.button("Cách chơi", UI.BLUE)
+	how.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	how.pressed.connect(func() -> void: HelpScreen.open("res://scenes/game_corner.tscn"))
+	row.add_child(how)
+	box.add_child(row)
+	Tutorial.once.call_deferred(self, "corner", {"list": scroll})
 
 
 func _card(g: Dictionary) -> Control:

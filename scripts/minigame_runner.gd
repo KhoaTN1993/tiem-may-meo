@@ -15,6 +15,8 @@ var _host: Control
 var _title: Label
 var _game: Minigame
 var _skip_button: Button
+## Nút ?: dừng bước đang chơi, ông chủ nhắc lại cách chơi bước này.
+var help_button: Button
 
 
 func _ready() -> void:
@@ -36,6 +38,13 @@ func _ready() -> void:
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.add_child(_title)
+	help_button = UI.button("", UI.BLUE, 40, 120)
+	help_button.custom_minimum_size = Vector2(120, 120)
+	var q := Icon.new("help", 80)
+	q.position = Vector2(20, 18)
+	help_button.add_child(q)
+	help_button.pressed.connect(show_help)
+	bar.add_child(help_button)
 	_skip_button = UI.button("Bỏ qua", UI.GREY, 44, 120)
 	_skip_button.custom_minimum_size = Vector2(240, 120)
 	_skip_button.pressed.connect(_skip)
@@ -69,6 +78,13 @@ func _start_step() -> void:
 	_game.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if explain:
 		Tutorial.run(self, str(step["id"]), {"skip": _skip_button}, _resume_game)
+
+
+func show_help() -> void:
+	if not is_instance_valid(_game) or _game.process_mode == Node.PROCESS_MODE_DISABLED:
+		return
+	_game.process_mode = Node.PROCESS_MODE_DISABLED
+	Tutorial.replay(self, str(STEPS[_step]["id"]), {"skip": _skip_button}, _resume_game)
 
 
 func _resume_game() -> void:

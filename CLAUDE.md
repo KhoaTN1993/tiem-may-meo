@@ -54,3 +54,5 @@
 - Bản web: preset "Web" xuất ra export/web/, nén thành export/tiem-may-meo-web.zip để tải lên itch.io (khung game đặt 540x960, khổ dọc). Bản web chạy được trên Chrome (08/12/2026), đã đăng công khai ngày 09/12/2026: https://khoatn1993.itch.io/tiem-may-meo (ảnh bìa vẽ từ mèo trong game, khai báo có dùng AI). Sửa game thì xuất lại, nén zip và tải lên thay bản cũ.
 - Commit đầu tiên "Bản đầu chạy được" trên nhánh main.
 - 12/12/2026: kế hoạch nâng cấp (cốt truyện, giữ chân người chơi, hình ảnh) ở KE-HOACH.md mục 11. Đã làm M1 (khung kể chuyện, chương 1–4, Sổ truyện, mèo có biểu cảm) và M2 (Việc hôm nay + chuỗi ngày liên tiếp), đã gộp vào main. M3 (Sổ khách quen: tim thân thiết, 15 chuyện riêng, đơn đặc biệt, quà) trên nhánh claude/so-khach-quen.
+
+- Màn Cách chơi đọc data/help.json. Thêm luật hay trò mới thì thêm dòng ở đó, và lời nhắc một lần ở data/tutorial.json (Tutorial.once).

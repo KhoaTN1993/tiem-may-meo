@@ -25,6 +25,8 @@ var decor: Array = []
 var events: Array = []
 ## Độ khó: trượt bước, khách bỏ về, đơn gấp, chuỗi 3 sao, chế độ Thư thả (data/difficulty.json).
 var difficulty: Dictionary = {}
+## Màn Cách chơi (data/help.json).
+var help: Dictionary = {}
 ## Trò nhỏ ở Góc trò chơi: Ủi đồ, Xâu kim (data/corner.json).
 var corner: Dictionary = {}
 ## Đường phấn ở bước Cắt theo kiểu đồ (cut_shapes trong data/garments.json).
@@ -53,6 +55,7 @@ func _ready() -> void:
 	events = _load("res://data/events.json").get("events", [])
 	difficulty = _load("res://data/difficulty.json")
 	corner = _load("res://data/corner.json")
+	help = _load("res://data/help.json")
 
 
 func decor_item(id: String) -> Dictionary:
