@@ -27,7 +27,12 @@
 - Âm thanh: `Audio.play("click" | "ting" | "oops" | "star" | "coin" | "bell" | "confetti")`, `Audio.loop_start("sew")`. Chưa có file thì game tự tạo tiếng bíp đơn giản; thả `assets/audio/<tên>.ogg` vào là dùng file thật. Nhạc nền: `assets/audio/music.ogg`, nhạc Tết `music_tet.ogg` (bật bằng `Audio.use_music("music_tet")`). Các file .ogg hiện có do `tools/audio/make_audio.py` tự tổng hợp (chạy lại script để làm lại).
 - Ảnh dự kiến: `assets/characters/<id khách>.png` (id trong data/customers.json, ông chủ là `ong_chu`), `assets/garments/<id đồ>.png` (ảnh trắng/xám, game tô màu), `assets/ui/tiem_that.jpg`.
 
-## Tiến độ (cập nhật 08/12/2026)
+## Tiến độ (cập nhật 12/12/2026)
+
+- Kế hoạch nâng cấp ở KE-HOACH.md mục 11. Đã làm M1–M6: 6 chương truyện (kết ở Đêm hội Áo dài), việc hôm nay, Sổ khách quen (6 khách, có Mướp), hình mèo và tiệm vẽ lại, nhạc tự tổng hợp, sự kiện Tết 23/01–21/02/2027, trang trí tiệm.
+- M7: đã có icon, màn chờ, ảnh trang Play (store/). Các bước ký, xuất AAB và nộp Play: HUONG-DAN-LEN-PLAY.md.
+
+### Ghi chú cũ (08/12/2026)
 
 - Đã viết code cho mốc 0–5, mốc 7 và một phần mốc 8 (nút Back, màn Giới thiệu). Ảnh và tiếng đều là bản tạm.
 - Đã chạy bằng Godot 4.7.2 (08/12/2026): khởi động không lỗi, cả 12 màn mở được và hiện đúng khổ dọc. Chưa chơi thử trọn một lượt (nhận đơn → đo → cắt → may → thử đồ).

@@ -415,7 +415,7 @@ Bản đầy đủ là tài liệu "Tiệm May Mèo: kế hoạch nâng cấp" (
 | M4 (đã làm) | Hình mới vẽ bằng code: mỗi mèo một nét riêng, vẽ lại tiệm và quầy may, nền menu có hoa văn; nhạc nền, nhạc Tết và tiếng động tự tổng hợp |
 | M5 (đã làm) | Chương 5 Áo dài mừng thọ, chương 6 Đêm hội Áo dài (kết truyện, Biển Vàng), khách mới Mướp mở ở chương 5 với 3 chuyện riêng |
 | M6 (đã làm) | Sự kiện Tết 23/01–21/02/2027: đơn Tết +20 xu, lì xì 50 xu mỗi ngày, nhạc Tết, đèn lồng và câu đối; màn Trang trí tiệm với 8 món mua bằng xu |
-| M7 | Lên Google Play (A4, mốc 8) |
+| M7 (đã chuẩn bị) | Icon, màn chờ, ảnh cho trang Play (store/), preset Android có icon; hướng dẫn ký và nộp ở HUONG-DAN-LEN-PLAY.md. Còn chờ: khóa ký, Gradle/AAB, A4 chia sẻ ảnh (cần thử máy thật) |
 
 ---
 
