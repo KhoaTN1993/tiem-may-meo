@@ -70,6 +70,7 @@ func _run() -> void:
 	await _test_needle()
 	await _test_memory()
 	await _test_challenge()
+	await _test_patchwork()
 	await _test_help()
 	_test_corner_perks()
 	_test_reset()
@@ -80,7 +81,7 @@ func _test_all_scenes() -> void:
 	GameState.ensure_demo_order()
 	var scenes := [
 		"res://scenes/main_menu.tscn", "res://scenes/game_corner.tscn", "res://scenes/shop.tscn",
-		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn",
+		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn", "res://scenes/corner/ghep_vai.tscn",
 		"res://scenes/order_select.tscn", "res://scenes/minigame_runner.tscn", "res://scenes/fitting_room.tscn",
 		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn",
 		"res://scenes/story_book.tscn", "res://scenes/free_tryon.tscn", "res://scenes/visit_shop.tscn",
@@ -173,6 +174,8 @@ func _test_ke_chi_game() -> void:
 	var tasks: Array = Daily.tasks()
 	tasks[0] = {"type": "ke_chi", "n": 2, "param": "", "min_score": 90, "reward": 30,
 		"text": "Thắng 2 màn Kệ chỉ", "progress": 0, "claimed": false}
+	# Việc khác trong ngày (đổi theo ngày) có thể đã xong ở kiểm tra trước; chỉ xét việc xong trong Kệ chỉ.
+	Daily.just_completed.clear()
 	var game := await _open("res://ke_chi/game.tscn")
 	var board: Board = game.board
 	board.animate = false
@@ -599,6 +602,88 @@ func _test_challenge() -> void:
 	check(GameState.golds("scissors") == 0 and GameState.golds("needle") == 0, "mỗi đơn dùng một món")
 	var p2 := GameState.minigame_params()
 	check(float(p2.get("cut_slack", 0.0)) > 0.0, "cả đơn đó vẫn được kéo vàng")
+	GameState.order = {}
+
+
+## Ghép mảnh vải: ghép kín tấm chăn, được mảnh vải hiếm, đủ mảnh mở họa tiết cho đơn ở tiệm.
+func _test_patchwork() -> void:
+	GameState.guide_seen = []
+	var g: Control = await _open("res://scenes/corner/ghep_vai.tscn")
+	check(_tuts(g).size() == 1 and not g.running, "Ghép mảnh vải lần đầu: ông chủ hướng dẫn trước khi chơi")
+	for t: Node in _tuts(g):
+		(t as Tutorial)._close()
+	await _frames(4)
+	var q: Quilt = g.quilt
+	check(g.running and q.w * q.h == 9 and not q.is_done(), "tấm đầu là khung 3x3 còn trống")
+	var v = g.view
+	# Kéo mảnh đầu ở khay vào đúng chỗ của nó trên khung bằng thao tác chạm.
+	v._layout_tray()
+	var first: Array = v._slots[0]
+	var i: int = first[0]
+	var want := Quilt.normalize(q.pieces[i]["answer"])
+	while q.pieces[i]["shape"] != want:
+		q.rotate_piece(i)
+	v.press_at((first[1] as Rect2).get_center())
+	check(v._drag == i, "chạm mảnh ở khay thì cầm được mảnh")
+	var lo := Vector2i(99, 99)
+	for c: Vector2i in q.pieces[i]["answer"]:
+		lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y))
+	var target: Vector2 = v.board_rect().position + (Vector2(lo) + v._grab) * v.cell() + Vector2(0, v.LIFT)
+	v._moved = true
+	v.release_at(target)
+	check(q.is_placed(i) and q.pieces[i]["at"] == lo, "kéo thả mảnh vào khung thì mảnh nằm đúng chỗ")
+	v.press_at(v.board_rect().position + (Vector2(lo) + Vector2(q.pieces[i]["shape"][0]) + Vector2(0.5, 0.5)) * v.cell())
+	v.release_at(v._press_pos)
+	check(not q.is_placed(i), "chạm mảnh trên khung thì nhấc về khay")
+	var keep_scraps := GameState.scraps("cham_bi")
+	q.solve()
+	g.on_quilt_done()
+	check(g.done == 1 and GameState.scraps("cham_bi") == keep_scraps + 1, "ghép kín tấm chăn: được 1 mảnh vải hiếm cho Chấm bi")
+	await get_tree().create_timer(1.1).timeout
+	await _frames()
+	check(g.quilt != q and g.quilt.w * g.quilt.h == 12, "tấm sau to hơn")
+	check(GameState.quilt_params(4)["seconds"] / (5 * 5) < GameState.quilt_params(0)["seconds"] / 9.0 and bool(GameState.quilt_params(3)["rotate"]), "tấm sau ít giờ hơn mỗi ô và mảnh đổi hướng")
+	g.time_left = 0.01
+	await _frames(3)
+	check(_dialogs(g).size() == 1, "hết giờ: hỏi xem quảng cáo thêm giờ")
+	_press(g, "Thôi")
+	await _frames(3)
+	check(GameState.corner_best("ghep_vai") == 1, "hết lượt: ghi kỷ lục 1 tấm")
+	await _close(g)
+	# Đủ mảnh thì mở Chấm bi: đơn có họa tiết được trả thêm.
+	check(not GameState.pattern_unlocked("cham_bi") and GameState.pattern_unlocked("tron"), "chưa đủ mảnh thì Chấm bi còn khoá")
+	while not GameState.pattern_unlocked("cham_bi"):
+		GameState.add_scrap()
+	check(GameState.pattern_in_progress().get("id", "") == "ke_soc", "mở Chấm bi xong thì tới Kẻ sọc")
+	GameState.order = {}
+	GameState.ensure_demo_order()
+	var sel := await _open("res://scenes/order_select.tscn")
+	var dots_open := false
+	var stripes_locked := false
+	for b: Node in sel.find_children("*", "Button", true, false):
+		var t := (b as Button).text
+		if t.begins_with("Chấm bi"):
+			dots_open = not (b as Button).disabled
+		if t.begins_with("Kẻ sọc"):
+			stripes_locked = (b as Button).disabled and t.contains("0/3")
+	check(dots_open and stripes_locked, "chọn họa tiết: Chấm bi chọn được, Kẻ sọc khoá (Ghép vải 0/3)")
+	await _close(sel)
+	var req: Dictionary = GameState.order.get("request", {})
+	var gid := str(req.get("garment", "ao_so_mi"))
+	if gid == "*" or gid.begins_with("["):
+		gid = str(Data.garments[0]["id"])
+	GameState.set_choice(gid, "cotton", "do", "cham_bi")
+	for id: String in GameState.MINIGAMES:
+		GameState.set_minigame_score(id, 95)
+	var r := GameState.finish_order()
+	check(int(r.get("stars", 0)) < 2 or int(r.get("pattern_bonus", 0)) > 0, "đơn có họa tiết (từ 2 sao) được trả thêm")
+	var fig := CatFigure.new()
+	fig.size = Vector2(300, 500)
+	add_child(fig)
+	fig.wear(gid, Color.RED, "hoa_nhi")
+	await _frames(2)
+	check(fig._capture.size() > 0, "vẽ được đồ có họa tiết")
+	fig.queue_free()
 	GameState.order = {}
 
 

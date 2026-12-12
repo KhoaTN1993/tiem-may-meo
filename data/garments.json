@@ -472,6 +472,14 @@
 		]
 	},
 	"_ghi_chu_rare": "Màu hiếm (rare: true): khoá cho tới khi thắng Kệ chỉ đủ spools cuộn chỉ màu đó (mỗi màn thắng được 1 cuộn của màu hiếm kế tiếp chưa mở). Màu đã mở thì khách thỉnh thoảng (chance) đặt đơn màu hiếm, từ 2 sao trở lên thưởng thêm bonus xu. requests: color = id màu hiếm, garment/fabric như customers.json.",
+	"_ghi_chu_patterns": "Họa tiết vải: \"tron\" luôn có. Họa tiết khác khoá tới khi ghép đủ scraps mảnh vải hiếm ở trò Ghép mảnh vải (mỗi tấm chăn ghép xong được 1 mảnh cho họa tiết kế tiếp chưa mở). Đơn may có họa tiết (không phải trơn) và được từ 2 sao thì khách trả thêm pattern_bonus phần tiền công. Hình họa tiết vẽ trong CatFigure (scripts/ui/cat_figure.gd).",
+	"patterns": [
+		{"id": "tron", "name": "Trơn"},
+		{"id": "cham_bi", "name": "Chấm bi", "scraps": 3},
+		{"id": "ke_soc", "name": "Kẻ sọc", "scraps": 3},
+		{"id": "hoa_nhi", "name": "Hoa nhí", "scraps": 4}
+	],
+	"pattern_bonus": 0.15,
 	"rare_colors": {
 		"spools": 4,
 		"chance": 0.25,

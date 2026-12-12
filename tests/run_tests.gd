@@ -1,5 +1,5 @@
 extends SceneTree
-## Kiểm tra lõi trò Kệ chỉ (ke_chi/core), chạy không màn hình:
+## Kiểm tra lõi trò Kệ chỉ (ke_chi/core) và trò Ghép mảnh vải (scripts/corner/quilt.gd), chạy không màn hình:
 ## godot --headless --path . -s res://tests/run_tests.gd
 
 var failures := 0
@@ -13,6 +13,7 @@ func _initialize() -> void:
 	_test_solver()
 	_test_generator()
 	_test_progress()
+	_test_quilt()
 	print("--- %d checks, %d failures, %d ms ---" % [checks, failures, Time.get_ticks_msec() - t0])
 	quit(1 if failures > 0 else 0)
 
@@ -119,3 +120,53 @@ func _test_progress() -> void:
 	check(Progress.next_streak(99, 7, 100) == 1, "qua ngày 7 thì quay lại ngày 1")
 	check(not Progress.daily_available(100, 100) and Progress.daily_available(99, 100), "mỗi ngày nhận một lần")
 	check(Progress.daily_reward(1) == 20 and Progress.daily_reward(7) == 150, "quà ngày 1 và ngày 7")
+
+
+func _connected(cells: Array) -> bool:
+	var seen: Array = [cells[0]]
+	var i := 0
+	while i < seen.size():
+		var c: Vector2i = seen[i]
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if cells.has(c + d) and not seen.has(c + d):
+				seen.append(c + d)
+		i += 1
+	return seen.size() == cells.size()
+
+
+func _test_quilt() -> void:
+	var r := Quilt.rotated([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(2, 1)])
+	check(r == Quilt.normalize([Vector2i(1, 0), Vector2i(1, 1), Vector2i(1, 2), Vector2i(0, 2)]), "xoay chữ L 90 độ")
+	check(Quilt.rotated(Quilt.rotated(Quilt.rotated(Quilt.rotated(r)))) == r, "xoay 4 lần về như cũ")
+	var sizes := [[3, 3], [4, 3], [4, 4], [5, 4], [5, 5], [6, 5], [6, 6]]
+	for k in 40:
+		var wh: Array = sizes[k % sizes.size()]
+		var big := mini(5, maxi(3, ceili(int(wh[0]) * int(wh[1]) / 8.0)) + k % 2)
+		var q := Quilt.generate(wh[0], wh[1], 1000 + k, 2, big, 10, k % 2 == 1)
+		var total := 0
+		var ok_shape := true
+		for i in q.pieces.size():
+			var cells: Array = q.pieces[i]["answer"]
+			total += cells.size()
+			if cells.size() < 2 or not _connected(cells):
+				ok_shape = false
+		check(total == q.w * q.h, "mảnh phủ đúng %dx%d ô (seed %d)" % [q.w, q.h, k])
+		check(ok_shape, "mỗi mảnh liền nhau, từ 2 ô (seed %d)" % k)
+		check(q.pieces.size() <= 10, "không quá 10 mảnh (seed %d)" % k)
+		check(q.solve(), "khung %dx%d ghép kín được (seed %d)" % [q.w, q.h, k])
+	var a := Quilt.generate(5, 5, 77, 2, 4, 10, true)
+	var b := Quilt.generate(5, 5, 77, 2, 4, 10, true)
+	check(str(a.pieces) == str(b.pieces), "cùng seed ra cùng màn")
+	var q2 := Quilt.generate(3, 2, 5, 2, 3, 10, false)
+	var s0: Array = q2.pieces[0]["shape"]
+	check(q2.can_place(0, Vector2i(0, 0)) or q2.can_place(0, Vector2i(1, 0)) or q2.can_place(0, Vector2i(0, 1)), "đặt được mảnh vào khung trống")
+	check(not q2.can_place(0, Vector2i(5, 5)), "không đặt ra ngoài khung")
+	var spot := Vector2i(0, 0)
+	q2.place(0, spot)
+	check(q2.is_placed(0) and q2.filled() == s0.size(), "đặt mảnh tô đúng số ô")
+	check(not q2.rotate_piece(0), "mảnh đã đặt không xoay")
+	if q2.pieces.size() > 1:
+		check(not q2.can_place(1, spot), "không đè lên mảnh khác")
+	q2.remove(0)
+	check(q2.filled() == 0 and not q2.is_placed(0), "nhấc mảnh ra trả ô trống")
+	check(not q2.is_done(), "khung trống chưa xong")

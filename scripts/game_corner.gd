@@ -9,6 +9,7 @@ const GAMES: Array[Dictionary] = [
 	{"id": "xau_kim", "name": "Xâu kim", "desc": "Chạm đúng lúc để xâu chỉ qua lỗ kim", "scene": "res://scenes/corner/xau_kim.tscn", "color": UI.PINK},
 	{"id": "nho_so_do", "name": "Nhớ số đo", "desc": "Nhớ số khách đọc rồi chọn đúng thật nhanh", "scene": "res://scenes/corner/nho_so_do.tscn", "color": UI.GOLD},
 	{"id": "thu_thach", "name": "Thử thách May và Cắt", "desc": "Cắt rồi may từng mảnh, càng lúc càng nhanh", "scene": "res://scenes/corner/thu_thach.tscn", "color": UI.ROSE},
+	{"id": "ghep_vai", "name": "Ghép mảnh vải", "desc": "Ghép mảnh vải vụn kín tấm chăn trước khi hết giờ", "scene": "res://scenes/corner/ghep_vai.tscn", "color": UI.GREEN},
 	{"id": "sap_co", "name": "Trò mới", "desc": "Sắp có", "scene": "", "color": UI.GREY},
 ]
 
@@ -78,6 +79,11 @@ func _desc(g: Dictionary) -> String:
 			return "%s\nKỷ lục %d kim · Cuộn chỉ mới: %d (bước May dễ hơn)" % [g["desc"], GameState.corner_best("xau_kim"), GameState.spools()]
 		"thu_thach":
 			return "%s\nKỷ lục %d mảnh · Kéo vàng: %d · Kim vàng: %d" % [g["desc"], GameState.corner_best("thu_thach"), GameState.golds("scissors"), GameState.golds("needle")]
+		"ghep_vai":
+			var pat := GameState.pattern_in_progress()
+			if pat.is_empty():
+				return "%s\nKỷ lục %d tấm · Đã mở hết họa tiết" % [g["desc"], GameState.corner_best("ghep_vai")]
+			return "%s\nKỷ lục %d tấm · Họa tiết %s: %d/%d mảnh" % [g["desc"], GameState.corner_best("ghep_vai"), pat["name"], int(pat["count"]), int(pat["need"])]
 		"nho_so_do":
 			return "%s\nKỷ lục %d khách · Thêm điểm thân thiết với khách quen" % [g["desc"], GameState.corner_best("nho_so_do")]
 	return str(g["desc"])
