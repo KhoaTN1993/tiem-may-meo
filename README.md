@@ -1,0 +1,91 @@
+<p align="center">
+  <img src="store/feature-1024x500.png" alt="Tiệm May Mèo Ngọc Linh – Đo, cắt, may cho khách mèo" width="720">
+</p>
+
+<h1 align="center">Tiệm May Mèo Ngọc Linh</h1>
+
+<p align="center">
+  Game quản lý tiệm may nhẹ nhàng: đo, cắt, may đồ cho khách mèo, chơi một tay, mỗi lượt 3–5 phút.<br>
+  <i>A cozy portrait tailor-shop game: measure, cut and sew outfits for cat customers. Vietnamese only.</i>
+</p>
+
+<p align="center">
+  <a href="https://khoatn1993.itch.io/tiem-may-meo"><img alt="Chơi trên itch.io" src="https://img.shields.io/badge/itch.io-Ch%C6%A1i_th%E1%BB%AD_tr%C3%AAn_web-FA5C5C?logo=itchdotio&logoColor=white"></a>
+  <img alt="Godot" src="https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white">
+  <img alt="Android" src="https://img.shields.io/badge/Android-AAB-3DDC84?logo=android&logoColor=white">
+  <img alt="Không quảng cáo" src="https://img.shields.io/badge/kh%C3%B4ng_qu%E1%BA%A3ng_c%C3%A1o-kh%C3%B4ng_mua_trong_app-ff8fab">
+</p>
+
+<p align="center">
+  <img src="store/screenshot-1.png" width="150" alt="Màn chính">
+  <img src="store/screenshot-2.png" width="150" alt="Khách mèo đặt đơn trong tiệm">
+  <img src="store/screenshot-3.png" width="150" alt="Cảnh kể chuyện chương 5">
+  <img src="store/screenshot-4.png" width="150" alt="Sổ khách quen">
+  <img src="store/screenshot-5.png" width="150" alt="Đơn Tết">
+  <img src="store/screenshot-6.png" width="150" alt="Trang trí tiệm">
+</p>
+
+---
+
+## Cách chơi
+
+1. Khách mèo bước vào tiệm và nói yêu cầu (ví dụ Bin: "Cháu cần bộ vest xanh navy đi làm!").
+2. Chọn đúng **loại đồ, vải và màu**.
+3. Chơi 3 mini-game: **Đo** (bấm đúng lúc thước dừng), **Cắt** (kéo theo đường phấn), **May** (giữ ngón theo đường chỉ).
+4. Khách **thử đồ trước gương**, chấm 1–3 sao và trả xu.
+5. Dùng xu **nâng cấp tiệm**, mua đồ trang trí, mở khoá khách mới.
+
+## Có gì trong game
+
+- **Cốt truyện 6 chương**, kết ở Đêm hội Áo dài; xem lại trong Sổ truyện.
+- **Việc hôm nay:** 3 việc mới mỗi ngày, có chuỗi ngày liên tiếp.
+- **Sổ khách quen:** 6 khách (Bin, Mi, Bố Tôm, Bông, Bà Ngoại, Mướp), mỗi khách lên tới 3 tim, mở chuyện riêng, đơn đặc biệt và quà.
+- **30 đơn** theo đúng dịch vụ tiệm thật: vest, sửa đồ, đầm tiệc, áo dài, đồng phục.
+- **Sự kiện Tết** 23/01–21/02/2027: đơn Tết, lì xì, nhạc Tết, đồ treo miễn phí.
+- **Trang trí tiệm:** chậu cây, đèn nháy, giấy dán tường…
+- **Ghé tiệm thật:** địa chỉ, giờ mở cửa, mở bản đồ, Zalo, gọi điện; xong chương được tặng mã giảm giá dùng ở tiệm.
+- Không quảng cáo, không mua trong app, không đăng nhập, không cần mạng.
+
+Game làm để quảng bá cho tiệm may Ngọc Linh ngoài đời, dùng chung dàn nhân vật mèo với các clip của tiệm.
+
+## Chạy và xuất bản
+
+Cần **Godot 4.7.x** (bản Standard, không cần .NET).
+
+1. Mở Godot, **Import** file `project.godot`.
+2. Bấm **F5** để chơi trên máy. Mỗi mini-game chạy riêng được bằng **F6** khi đang mở scene của nó.
+3. Xuất bản:
+   - **Android:** preset "Android" trong `export_presets.cfg`. Các bước ký, xuất AAB và nộp Google Play ở [HUONG-DAN-LEN-PLAY.md](HUONG-DAN-LEN-PLAY.md).
+   - **Web (itch.io):** preset "Web" xuất ra `export/web/`, nén thành zip rồi tải lên itch.io.
+
+Tạo lại nhạc và tiếng động: `python3 tools/audio/make_audio.py`.
+
+## Cấu trúc thư mục
+
+```
+scenes/        # mỗi màn một .tscn rất mỏng, giao diện dựng bằng code
+scripts/       # GDScript: autoload, màn hình, mini-game, ui/ dùng chung
+data/          # khách, đồ, nâng cấp, cốt truyện, việc hôm nay, sự kiện… (JSON)
+assets/        # font Itim, âm thanh, icon, màn chờ
+store/         # icon, ảnh bìa và ảnh chụp cho Google Play
+tools/         # script tổng hợp nhạc và vẽ ảnh store
+```
+
+Autoload theo thứ tự: `Data` → `GameState` → `Story` → `Daily` → `Friends` → `Audio` → `Events` → `SceneRouter`.
+Tiến trình lưu ở `user://save.json`.
+
+## Thông số
+
+| | |
+|---|---|
+| Engine | Godot 4.7, GDScript có khai báo kiểu |
+| Màn hình | Dọc 1080×1920, chạm một ngón |
+| Ngôn ngữ | Tiếng Việt (font Itim) |
+| Nền tảng | Android, Web |
+
+## Tài liệu
+
+- [KE-HOACH.md](KE-HOACH.md): kế hoạch làm game, các mốc và kế hoạch nâng cấp (mục 11)
+- [HUONG-DAN-LEN-PLAY.md](HUONG-DAN-LEN-PLAY.md): lên Google Play và itch.io
+- [CLAUDE.md](CLAUDE.md): luật dự án và cách code được tổ chức
+- [CREDITS.md](CREDITS.md): ghi công font, engine; hình và nhạc đều do dự án tự làm
