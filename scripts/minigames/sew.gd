@@ -36,7 +36,10 @@ func _ready() -> void:
 	_phase = randf() * TAU
 	_title = UI.label("May", 64, UI.ROSE)
 	add_child(_title)
-	_hint = UI.label("Giữ ngón tay để máy chạy, đưa kim theo đường chỉ", 42)
+	var hint_text := "Giữ ngón tay để máy chạy, đưa kim theo đường chỉ"
+	if bool(param("fresh_thread", false)):
+		hint_text += "\nChỉ mới từ Xâu kim: may êm tay hơn"
+	_hint = UI.label(hint_text, 42)
 	add_child(_hint)
 	resized.connect(_layout)
 	_layout()

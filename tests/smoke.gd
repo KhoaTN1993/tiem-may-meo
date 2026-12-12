@@ -65,6 +65,9 @@ func _run() -> void:
 	_test_difficulty()
 	await _test_retry_dialog()
 	await _test_left_customer()
+	await _test_iron()
+	await _test_needle()
+	_test_corner_perks()
 	_test_reset()
 
 
@@ -73,6 +76,7 @@ func _test_all_scenes() -> void:
 	GameState.ensure_demo_order()
 	var scenes := [
 		"res://scenes/main_menu.tscn", "res://scenes/game_corner.tscn", "res://scenes/shop.tscn",
+		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn",
 		"res://scenes/order_select.tscn", "res://scenes/minigame_runner.tscn", "res://scenes/fitting_room.tscn",
 		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn",
 		"res://scenes/story_book.tscn", "res://scenes/free_tryon.tscn", "res://scenes/visit_shop.tscn",
@@ -124,7 +128,8 @@ func _test_corner() -> void:
 	var corner := await _open("res://scenes/game_corner.tscn")
 	check(corner.buttons.size() == corner.GAMES.size(), "Góc trò chơi có đủ thẻ trò")
 	check(not corner.buttons["shop"].disabled and not corner.buttons["ke_chi"].disabled, "Tiệm may và Kệ chỉ bấm được")
-	check(corner.buttons["ui_do"].disabled, "trò sắp có thì chưa bấm được")
+	check(not corner.buttons["ui_do"].disabled and not corner.buttons["xau_kim"].disabled, "Ủi đồ và Xâu kim bấm được")
+	check(corner.buttons["nho_so_do"].disabled, "trò sắp có thì chưa bấm được")
 	await _close(corner)
 
 
@@ -400,3 +405,133 @@ func _test_left_customer() -> void:
 		check(Ads.calls.has("rewarded:redo_order") and GameState.has_open_order(), "xem quảng cáo xong thì đơn được may lại")
 	await _close(room)
 	GameState.clear_order()
+
+
+## Bấm nút trong node có chữ bắt đầu bằng prefix. Trả true nếu có nút đó.
+func _press(node: Node, prefix: String) -> bool:
+	for btn in node.find_children("*", "Button", true, false):
+		if (btn as Button).text.begins_with(prefix) and (btn as Button).is_visible_in_tree():
+			(btn as Button).pressed.emit()
+			return true
+	return false
+
+
+## Trò Ủi đồ: hướng dẫn lần đầu, ủi phẳng, cháy vải, nguội thì xem quảng cáo hâm nóng, hết lượt có thưởng.
+func _test_iron() -> void:
+	GameState.reset_all()
+	var g: Control = await _open("res://scenes/corner/ui_do.tscn")
+	await _frames(3)
+	check(_tuts(g).size() == 1 and not g.running, "Ủi đồ lần đầu: ông chủ hướng dẫn trước khi chơi")
+	for t: Node in _tuts(g):
+		(t as Tutorial)._close()
+	await _frames(4)
+	check(g.running and g.level == 1, "xem hướng dẫn xong thì bắt đầu bộ 1")
+	check(g.wrinkles.size() == 3, "bộ 1 có 3 nếp nhăn")
+	check(absf(g.heat - g.heat_max) < 0.5, "bàn ủi nóng đầy lúc đầu")
+	for w: Dictionary in g.wrinkles:
+		var k := 0
+		while float(w["hp"]) > 0.0 and k < 40:
+			g.apply_iron((w["pos"] as Vector2) + Vector2(8.0 * (k % 2), 0), 0.1)
+			k += 1
+	check(g.rounds_done == 1, "ủi phẳng hết nếp thì xong bộ")
+	await get_tree().create_timer(1.2).timeout
+	check(g.level == 2 and g.wrinkles.size() == 4, "bộ 2 nhiều nếp hơn")
+	check(g.heat_max < float(Data.corner["ui_do"]["heat_seconds"]), "bộ 2 bàn ủi nguội nhanh hơn")
+	var spot: Vector2 = g.wrinkles[0]["pos"]
+	for k in 6:
+		g.apply_iron(spot, 0.3)
+	check(g.scorches.size() >= 1, "giữ bàn ủi đứng yên thì cháy vải")
+	g.ironing = false
+	Ads.stub_delay = 0.05
+	g.heat = 0.01
+	g.step(0.05)
+	check(not g.running, "bàn ủi nguội thì dừng")
+	check(_press(g, "Xem quảng cáo: hâm nóng"), "nguội lần đầu: mời xem quảng cáo để hâm nóng")
+	await get_tree().create_timer(0.3).timeout
+	check(Ads.calls.has("rewarded:ui_do_heat") and g.running and g.heat > 5.0, "xem quảng cáo xong: bàn ủi nóng lại, chơi tiếp")
+	g.heat = 0.01
+	g.step(0.05)
+	await _frames(2)
+	check(not _press(g, "Xem quảng cáo: hâm nóng"), "mỗi lượt chỉ hâm nóng bằng quảng cáo một lần")
+	check(GameState.corner_best("ui_do") == 1 and GameState.flat_items() == 1, "hết lượt: ghi kỷ lục và được đồ phẳng phiu")
+	check(GameState.coins > 0, "hết lượt: được xu")
+	check(_press(g, "Chơi lại"), "có nút Chơi lại")
+	await _frames(2)
+	check(g.running and g.level == 1 and g.rounds_done == 0, "chơi lại từ bộ 1")
+	await _close(g)
+	g = await _open("res://scenes/corner/ui_do.tscn")
+	await _frames(4)
+	check(_tuts(g).is_empty() and g.running, "lần sau vào không hướng dẫn lại")
+	g.show_help()
+	await _frames(2)
+	check(_tuts(g).size() == 1 and g.paused, "nút ? mở lại cách chơi và tạm dừng")
+	await _close(g)
+
+
+## Trò Xâu kim: xâu trúng, trượt, hết mạng thì xem quảng cáo thêm mạng, thưởng cuộn chỉ.
+func _test_needle() -> void:
+	GameState.reset_all()
+	GameState.guide_mark_seen("xau_kim")
+	var g: Control = await _open("res://scenes/corner/xau_kim.tscn")
+	await _frames(4)
+	check(g.running and g.lives == 3, "Xâu kim: bắt đầu với 3 mạng")
+	g.speed = 0.0
+	var w0: float = g.eye_w
+	for k in 5:
+		g._phase = 0.0
+		g.eye_x = 0.5
+		g._wait = 0.0
+		g.tap()
+	check(g.threaded == 5, "chạm đúng lúc lỗ kim trên sợi chỉ thì xâu được")
+	check(g.eye_w < w0 and g.speed > 0.0, "xâu càng nhiều thì lỗ nhỏ lại, kim nhanh hơn")
+	g.speed = 0.0
+	for k in 3:
+		g._phase = PI / 2.0
+		g.eye_x = 0.9
+		g._wait = 0.0
+		g.tap()
+	check(g.lives == 0 and not g.running, "trượt 3 lần thì hết mạng")
+	Ads.stub_delay = 0.05
+	check(_press(g, "Xem quảng cáo: thêm 1 mạng"), "hết mạng: mời xem quảng cáo thêm mạng")
+	await get_tree().create_timer(0.3).timeout
+	check(g.running and g.lives == 1, "xem xong được thêm 1 mạng")
+	g.speed = 0.0
+	g._phase = PI / 2.0
+	g.eye_x = 0.9
+	g._wait = 0.0
+	g.tap()
+	await _frames(2)
+	check(not _press(g, "Xem quảng cáo: thêm 1 mạng"), "mỗi lượt chỉ thêm mạng một lần")
+	check(GameState.spools() == 1 and GameState.corner_best("xau_kim") == 5, "5 kim: được 1 cuộn chỉ, ghi kỷ lục")
+	await _close(g)
+
+
+## Phần thưởng của Góc trò chơi dùng được trong tiệm; việc hôm nay đếm đúng.
+func _test_corner_perks() -> void:
+	GameState.reset_all()
+	GameState.day = 3
+	GameState.add_spools(2)
+	_plain_order(true, 95)
+	var p := GameState.minigame_params()
+	check(bool(p["fresh_thread"]) and GameState.spools() == 1, "có cuộn chỉ: bước May dùng một cuộn")
+	var p2 := GameState.minigame_params()
+	check(bool(p2["fresh_thread"]) and GameState.spools() == 1, "cả đơn chỉ dùng một cuộn")
+	GameState.add_flat(1)
+	var r := GameState.finish_order()
+	check(int(r.get("flat_bonus", 0)) > 0 and GameState.flat_items() == 0, "đồ phẳng phiu: khách trả thêm, dùng hết một món")
+	GameState.clear_order()
+	check(GameState.add_flat(50) == int(Data.corner["ui_do"]["flat_cap"]), "đồ phẳng phiu giữ tối đa theo data")
+	var list := Daily.tasks()
+	list.append({"type": "xau_kim", "n": 6, "progress": 0, "claimed": false, "text": "thử xâu", "reward": 1})
+	list.append({"type": "ui_do", "n": 2, "progress": 0, "claimed": false, "text": "thử ủi", "reward": 1})
+	Daily.note_corner("xau_kim", 4)
+	Daily.note_corner("xau_kim", 3)
+	check(int(list[-2]["progress"]) == 4, "Xâu kim: việc hôm nay lấy số kim cao nhất một lượt")
+	var done := Daily.note_corner("xau_kim", 7)
+	check(done.has("thử xâu"), "đủ kim thì xong việc")
+	Daily.note_corner("ui_do", 1)
+	Daily.note_corner("ui_do", 1)
+	check(Daily.is_done(list[-1]), "Ủi đồ: việc hôm nay cộng dồn số bộ")
+	list.pop_back()
+	list.pop_back()
+	GameState.reset_all()
