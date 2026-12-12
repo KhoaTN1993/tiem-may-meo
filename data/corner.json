@@ -1,19 +1,98 @@
 {
 	"_ghi_chu": "Trò nhỏ trong Góc trò chơi. Được sửa số. Ủi đồ: mỗi bộ có nếp nhăn (base_wrinkles + wrinkles_per_level mỗi bộ, tối đa max_wrinkles), bàn ủi nóng heat_seconds giây (giảm heat_drop_per_level mỗi bộ, thấp nhất heat_min). Từ bộ stubborn_from_level có nếp cứng (cần ủi gấp đôi). Giữ bàn ủi đứng yên quá scorch_seconds giây thì cháy vải. Hết nóng thì xem quảng cáo để hâm nóng thêm continue_seconds giây (một lần mỗi lượt). Mỗi bộ ủi xong cho thêm 1 'đồ phẳng phiu' (giữ tối đa flat_cap): đơn may sau đó khách trả thêm flat_bonus (0.2 = 20%). Xâu kim: lives mạng, kim lắc nhanh dần (speed_step mỗi kim), lỗ kim hẹp dần; cứ needles_per_spool kim thì được 1 cuộn chỉ (giữ tối đa spool_cap): bước May sau đó nới độ lệch cho phép spool_tolerance lần.",
 	"ui_do": {
-		"base_wrinkles": 3, "wrinkles_per_level": 1, "max_wrinkles": 10,
-		"heat_seconds": 14.0, "heat_drop_per_level": 0.6, "heat_min": 8.0,
-		"stubborn_from_level": 3, "stubborn_chance": 0.35,
-		"iron_radius": 120, "press_rate": 1.7,
-		"scorch_seconds": 1.4, "scorch_penalty": 15,
+		"base_wrinkles": 3,
+		"wrinkles_per_level": 1,
+		"max_wrinkles": 10,
+		"heat_seconds": 14.0,
+		"heat_drop_per_level": 0.6,
+		"heat_min": 8.0,
+		"stubborn_from_level": 3,
+		"stubborn_chance": 0.35,
+		"iron_radius": 120,
+		"press_rate": 1.7,
+		"scorch_seconds": 1.4,
+		"scorch_penalty": 15,
 		"continue_seconds": 6.0,
-		"coins_per_round": 6, "coins_per_level": 2,
-		"flat_cap": 10, "flat_bonus": 0.2
+		"coins_per_round": 6,
+		"coins_per_level": 2,
+		"flat_cap": 10,
+		"flat_bonus": 0.2
 	},
 	"xau_kim": {
-		"lives": 3, "start_speed": 0.85, "speed_step": 0.05, "max_speed": 3.0,
-		"eye_width": 0.12, "eye_shrink": 0.003, "eye_min": 0.055, "perfect": 0.35,
+		"lives": 3,
+		"start_speed": 0.85,
+		"speed_step": 0.05,
+		"max_speed": 3.0,
+		"eye_width": 0.12,
+		"eye_shrink": 0.003,
+		"eye_min": 0.055,
+		"perfect": 0.35,
 		"wobble_from": 10,
-		"coins_per_needle": 2, "needles_per_spool": 5, "spool_cap": 10, "spool_tolerance": 1.15
+		"coins_per_needle": 2,
+		"needles_per_spool": 5,
+		"spool_cap": 10,
+		"spool_tolerance": 1.15
+	},
+	"nho_so_do": {
+		"_ghi_chu": "Nhớ số đo: khách đọc số đo (show_seconds giây), rồi chọn đúng từng số trong answer_seconds giây. Mỗi khách nhớ đúng hết: được xu và friend_points điểm thân thiết với khách đó (tối đa friend_cap điểm mỗi lượt). Số chỗ đo tăng 1 sau mỗi items_every khách. spread = các đáp án sai lệch số thật tối đa bao nhiêu cm, hẹp dần.",
+		"lives": 3,
+		"start_items": 2,
+		"max_items": 5,
+		"items_every": 2,
+		"show_seconds": 4.5,
+		"show_per_item": 0.6,
+		"show_drop": 0.3,
+		"show_min": 1.8,
+		"answer_seconds": 6.0,
+		"answer_drop": 0.3,
+		"answer_min": 2.8,
+		"choices": 3,
+		"four_choices_from": 4,
+		"spread_start": 6,
+		"spread_min": 1,
+		"spread_every": 2,
+		"coins_per_customer": 4,
+		"coins_per_level": 1,
+		"friend_points": 1,
+		"friend_cap": 3,
+		"measures": [
+			{
+				"key": "vai",
+				"name": "Vai",
+				"min": 36,
+				"max": 46
+			},
+			{
+				"key": "nguc",
+				"name": "Ngực",
+				"min": 80,
+				"max": 100
+			},
+			{
+				"key": "eo",
+				"name": "Eo",
+				"min": 60,
+				"max": 86
+			},
+			{
+				"key": "mong",
+				"name": "Mông",
+				"min": 84,
+				"max": 104
+			},
+			{
+				"key": "dai_ao",
+				"name": "Dài áo",
+				"min": 60,
+				"max": 110
+			},
+			{
+				"key": "dai_tay",
+				"name": "Dài tay",
+				"min": 52,
+				"max": 64
+			}
+		]
 	}
 }

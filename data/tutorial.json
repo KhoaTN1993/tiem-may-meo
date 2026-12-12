@@ -11,6 +11,11 @@
 			{"text": "Xâu được càng nhiều kim, kim lắc càng nhanh và lỗ càng nhỏ. Trượt 3 lần là hết lượt."},
 			{"text": "Cứ 5 kim được 1 cuộn chỉ mới. Có cuộn chỉ thì bước May ở tiệm êm tay hơn."}
 		],
+		"nho_so_do": [
+			{"text": "Khách sẽ đọc số đo của mình trong vài giây. Nhìn kỹ và nhớ nhé.", "target": "card"},
+			{"text": "Sau đó số đo bị che đi. Tôi hỏi từng chỗ, cậu chọn đúng số trước khi hết giờ.", "target": "answers"},
+			{"text": "Nhớ đúng hết thì khách vui, thêm điểm thân thiết. Chọn sai hay hết giờ là mất một tim."}
+		],
 		"corner": [
 			{"text": "Đây là Góc trò chơi. Mỗi trò cho xu dùng chung với tiệm, và quà riêng giúp may đơn dễ hơn.", "target": "list"},
 			{"text": "Lần đầu vào trò nào tôi cũng chỉ cách chơi. Quên thì bấm nút ? trong trò, hoặc nút Cách chơi ở dưới."}

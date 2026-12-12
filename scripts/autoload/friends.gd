@@ -129,11 +129,19 @@ func scene_for(customer_id: String, lv: int) -> Dictionary:
 
 func _on_order_finished(info: Dictionary) -> void:
 	var cid := str(info.get("customer", ""))
-	if cid == "" or _info(cid).is_empty():
-		return
 	var add := clampi(int(info.get("stars", 0)), 0, 3)
-	if add <= 0:
+	if cid == "" or _info(cid).is_empty() or add <= 0:
 		return
+	var up := add_points(cid, add)
+	just_gained.append({"customer": cid, "add": add, "level_up": up})
+	updated.emit()
+
+
+## Cộng điểm thân thiết (đơn may xong, hoặc trò Nhớ số đo). Lên tim thì xếp chuyện riêng chờ chiếu ở tiệm.
+## Trả cấp tim mới nếu vừa lên tim, không thì 0. Không tự lưu file.
+func add_points(cid: String, add: int) -> int:
+	if cid == "" or _info(cid).is_empty() or add <= 0:
+		return 0
 	var st := _st()
 	var old_lv := level(cid)
 	(st["points"] as Dictionary)[cid] = points(cid) + add
@@ -144,5 +152,4 @@ func _on_order_finished(info: Dictionary) -> void:
 			(st["special_next"] as Dictionary)[cid] = true
 		if lv == max_level():
 			GameState.add_reward_coins(int(_info(cid).get("gift_coins", 0)))
-	just_gained.append({"customer": cid, "add": add, "level_up": new_lv if new_lv > old_lv else 0})
-	updated.emit()
+	return new_lv if new_lv > old_lv else 0

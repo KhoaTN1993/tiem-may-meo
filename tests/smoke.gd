@@ -67,6 +67,7 @@ func _run() -> void:
 	await _test_left_customer()
 	await _test_iron()
 	await _test_needle()
+	await _test_memory()
 	await _test_help()
 	_test_corner_perks()
 	_test_reset()
@@ -77,7 +78,7 @@ func _test_all_scenes() -> void:
 	GameState.ensure_demo_order()
 	var scenes := [
 		"res://scenes/main_menu.tscn", "res://scenes/game_corner.tscn", "res://scenes/shop.tscn",
-		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn",
+		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn",
 		"res://scenes/order_select.tscn", "res://scenes/minigame_runner.tscn", "res://scenes/fitting_room.tscn",
 		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn",
 		"res://scenes/story_book.tscn", "res://scenes/free_tryon.tscn", "res://scenes/visit_shop.tscn",
@@ -130,7 +131,7 @@ func _test_corner() -> void:
 	check(corner.buttons.size() == corner.GAMES.size(), "Góc trò chơi có đủ thẻ trò")
 	check(not corner.buttons["shop"].disabled and not corner.buttons["ke_chi"].disabled, "Tiệm may và Kệ chỉ bấm được")
 	check(not corner.buttons["ui_do"].disabled and not corner.buttons["xau_kim"].disabled, "Ủi đồ và Xâu kim bấm được")
-	check(corner.buttons["nho_so_do"].disabled, "trò sắp có thì chưa bấm được")
+	check(not corner.buttons["nho_so_do"].disabled and corner.buttons["sap_co"].disabled, "Nhớ số đo bấm được, ô sắp có thì chưa")
 	await _close(corner)
 
 
@@ -508,6 +509,60 @@ func _test_needle() -> void:
 
 
 ## Phần thưởng của Góc trò chơi dùng được trong tiệm; việc hôm nay đếm đúng.
+func _test_memory() -> void:
+	GameState.guide_seen = []
+	var keep_coins := GameState.coins
+	var g: Control = await _open("res://scenes/corner/nho_so_do.tscn")
+	check(_tuts(g).size() == 1 and not g.running, "Nhớ số đo lần đầu: ông chủ hướng dẫn trước khi chơi")
+	for t: Node in _tuts(g):
+		(t as Tutorial)._close()
+	await _frames(4)
+	check(g.running and g.phase == "show" and g.items.size() == 2, "khách đầu đọc 2 số đo")
+	check(g.customer_id != "", "có khách đọc số")
+	g.timer = 0.0
+	await _frames(2)
+	check(g.phase == "ask" and g.choices.has(int(g.items[0]["value"])), "hết giờ đọc thì hỏi, có số đúng trong các lựa chọn")
+	check(g.choices.size() == 3, "khách đầu có 3 lựa chọn")
+	var cid: String = g.customer_id
+	var pts := Friends.points(cid)
+	check(g.answer(int(g.items[0]["value"])) and g.current == 1, "chọn đúng thì hỏi chỗ tiếp")
+	g.answer(int(g.items[1]["value"]))
+	check(g.served == 1 and g.phase == "wait", "nhớ đúng hết: xong một khách")
+	g.timer = 0.0
+	await _frames(2)
+	check(g.phase == "show", "rồi khách sau vào")
+	g.served = 4
+	check(g.item_count() == 4 and g.spread() < 6, "khách sau đọc nhiều số hơn, số gần nhau hơn")
+	g.served = 1
+	g.timer = 0.0
+	await _frames(2)
+	var wrong := int(g.items[0]["value"]) + 1
+	check(not g.answer(wrong) and g.lives == 2, "chọn sai mất một tim")
+	g.timer = 0.0
+	await _frames(2)
+	g.timer = 0.0
+	await _frames(2)
+	g.timer = 0.0
+	await _frames(2)
+	check(g.lives == 1, "hết giờ trả lời cũng mất tim")
+	g.lives = 1
+	var calls := Ads.calls.size()
+	g.phase = "ask"
+	g.answer(-5)
+	await _frames()
+	check(_dialogs(g).size() == 1, "hết tim: hỏi xem quảng cáo chơi tiếp")
+	_press(g, "Thôi")
+	await _frames(3)
+	check(Ads.calls.size() == calls, "không ép xem quảng cáo")
+	check(GameState.corner_best("nho_so_do") == 1, "ghi kỷ lục số khách")
+	check(Friends.points(cid) == pts + 1, "khách nhớ đúng được thêm điểm thân thiết")
+	check(GameState.coins > keep_coins, "được xu")
+	await _close(g)
+	g = await _open("res://scenes/corner/nho_so_do.tscn")
+	check(_tuts(g).is_empty() and g.running, "lần sau vào không hướng dẫn lại")
+	await _close(g)
+
+
 ## Màn Cách chơi, nút ? khi may, và các lời nhắc một lần.
 func _test_help() -> void:
 	var help := await _open("res://scenes/help.tscn")
