@@ -16,6 +16,8 @@ var _music: AudioStreamPlayer
 var _loop: AudioStreamPlayer
 ## Bài nhạc nền đang dùng ("music", hoặc "music_tet" trong dịp Tết).
 var _music_name := "music"
+## true khi mini-game đang phát nhạc riêng (Kệ chỉ dùng autoload Music): tạm tắt nhạc tiệm.
+var _suspended := false
 
 
 func _ready() -> void:
@@ -78,7 +80,7 @@ func loop_stop() -> void:
 
 func refresh_music() -> void:
 	var name := _music_name if _streams.has(_music_name) else "music"
-	if GameState.music_on and _streams.has(name):
+	if GameState.music_on and not _suspended and _streams.has(name):
 		if not _music.playing or _music.stream != _streams[name]:
 			_music.stream = _streams[name]
 			_music.play()
@@ -94,8 +96,14 @@ func use_music(name: String) -> void:
 	refresh_music()
 
 
+## Tạm tắt (true) hoặc bật lại (false) nhạc nền của tiệm.
+func suspend_music(on: bool) -> void:
+	_suspended = on
+	refresh_music()
+
+
 func _on_music_finished() -> void:
-	if GameState.music_on:
+	if GameState.music_on and not _suspended:
 		_music.play()
 
 

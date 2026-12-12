@@ -30,6 +30,13 @@ Friends="*res://scripts/autoload/friends.gd"
 Audio="*res://scripts/autoload/audio.gd"
 Events="*res://scripts/autoload/events.gd"
 SceneRouter="*res://scripts/autoload/scene_router.gd"
+SaveGame="*res://ke_chi/autoload/save_game.gd"
+Portal="*res://ke_chi/autoload/portal.gd"
+Lang="*res://ke_chi/autoload/lang.gd"
+Sfx="*res://ke_chi/autoload/sfx.gd"
+Music="*res://ke_chi/autoload/music.gd"
+Ads="*res://scripts/autoload/ads.gd"
+Store="*res://scripts/autoload/store.gd"
 
 [display]
 
@@ -47,5 +54,6 @@ theme/custom="res://assets/ui/theme.tres"
 
 [rendering]
 
-renderer/rendering_method="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true

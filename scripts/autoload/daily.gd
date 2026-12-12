@@ -204,6 +204,23 @@ func _garments_in_season() -> Array:
 
 # ---------- Tính tiến độ ----------
 
+## Thắng một màn ở mini-game Kệ chỉ (Góc trò chơi). Tính cho việc loại "ke_chi".
+## Trả các việc vừa xong để Kệ chỉ tự báo (không dồn vào just_completed của phòng thử đồ).
+func note_ke_chi_win() -> Array:
+	refresh()
+	var done: Array = []
+	for t: Dictionary in tasks():
+		if is_done(t) or str(t.get("type", "")) != "ke_chi":
+			continue
+		t["progress"] = mini(int(t.get("progress", 0)) + 1, int(t.get("n", 1)))
+		if is_done(t):
+			done.append(str(t.get("text", "")))
+			task_completed.emit(str(t.get("text", "")))
+	GameState.save()
+	updated.emit()
+	return done
+
+
 func _on_order_finished(info: Dictionary) -> void:
 	refresh()
 	var stars := int(info.get("stars", 0))

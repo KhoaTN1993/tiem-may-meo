@@ -182,7 +182,7 @@ static func open_settings(parent: Control) -> void:
 		GameState.reset_all()
 		SceneRouter.go("res://scenes/main_menu.tscn")
 	var ask_reset := func() -> void:
-		Dialog.open(parent, "Chơi lại từ đầu?", "Toàn bộ xu, sao và nâng cấp sẽ mất.", [
+		Dialog.open(parent, "Chơi lại từ đầu?", "Toàn bộ xu, sao, nâng cấp và màn Kệ chỉ sẽ mất.", [
 			{"text": "Xoá và chơi lại", "color": ROSE, "action": do_reset},
 			{"text": "Thôi", "color": GREY},
 		])

@@ -9,7 +9,8 @@ signal order_finished(info: Dictionary)
 ## Vừa mua một cấp nâng cấp.
 signal upgrade_bought(id: String)
 
-const SAVE_PATH := "user://save.json"
+## Đường dẫn file lưu (bản kiểm tra đổi sang file riêng để không đụng tiến trình thật).
+var save_path := "user://save.json"
 const CUSTOMERS_PER_DAY := 5
 ## Điểm tính cho một mini-game bị bỏ qua.
 const SKIPPED_SCORE := 75
@@ -65,7 +66,7 @@ func _notification(what: int) -> void:
 # ---------- Lưu / đọc ----------
 
 func save() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
 		push_error("Không lưu được tiến trình: %s" % error_string(FileAccess.get_open_error()))
 		return
@@ -73,9 +74,9 @@ func save() -> void:
 
 
 func load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if not (parsed is Dictionary):
 		push_warning("File lưu bị hỏng, bắt đầu lại từ đầu.")
 		return
@@ -157,6 +158,7 @@ func reset_all() -> void:
 	friends_state = {}
 	decor_state = {}
 	event_state = {}
+	SaveGame.reset_progress()
 	Story.ensure_started()
 	Daily.refresh()
 	_commit()
@@ -242,6 +244,12 @@ func buy_upgrade(id: String) -> bool:
 ## Cộng xu thưởng (chương truyện, việc hôm nay). Không tính vào xu kiếm được trong ngày.
 func add_reward_coins(amount: int) -> void:
 	coins += amount
+	_commit()
+
+
+## Cộng (số dương) hoặc trừ (số âm) xu từ các mini-game ngoài tiệm, ví dụ Kệ chỉ. Không xuống dưới 0.
+func change_coins(delta: int) -> void:
+	coins = maxi(coins + delta, 0)
 	_commit()
 
 

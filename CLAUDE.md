@@ -5,17 +5,25 @@
 - Điều khiển bằng chạm (một ngón). Nút bấm tối thiểu 120x120 px.
 - Toàn bộ chữ trong game là tiếng Việt có dấu, font assets/fonts/Itim-Regular.ttf, đặt trong Theme chung.
 - Dữ liệu (khách, đồ, nâng cấp) để trong data/*.json, không viết cứng trong code.
-- Trạng thái game nằm ở autoload GameState; lưu bằng FileAccess vào user://save.json.
+- Trạng thái game nằm ở autoload GameState; lưu bằng FileAccess vào user://save.json (Kệ chỉ lưu riêng ở user://ke_chi.json).
 - Khi chưa có ảnh thật: dùng ColorRect/hình tròn màu + Label tên làm ảnh tạm, đặt tên file ảnh dự kiến trong code để sau này chỉ cần thả PNG vào.
 - Người làm dự án không phải lập trình viên chuyên: giải thích ngắn gọn bằng tiếng Việt sau mỗi thay đổi, ghi rõ cần bấm gì trong Godot để xem kết quả.
-- Mỗi lần chỉ làm phần được yêu cầu. Không thêm quảng cáo, mua trong app, đăng nhập hay kết nối mạng.
+- Mỗi lần chỉ làm phần được yêu cầu. Không thêm đăng nhập. Quảng cáo và mua trong app chỉ theo kế hoạch 12/12/2026 (Khoa chọn): quảng cáo có thưởng do người chơi tự chọn, quảng cáo xen giữa chỉ ở Kệ chỉ, một gói `no_ads`; không bán gói xu.
+- Quảng cáo chỉ gọi qua `Ads.rewarded(chỗ)` và `Ads.after_level(màn)`. Không chen quảng cáo khi đang chơi, không đặt quảng cáo ở trang Ghé tiệm thật hay mã giảm giá.
+- Renderer gl_compatibility (chạy được web và Android đời thấp).
+- Kệ chỉ: đổi `ke_chi/core/level_gen.gd` (seed, GEN_BUDGET, params) sẽ đổi toàn bộ màn. Chỉ thêm, đừng đổi.
+- Trước khi mở PR: chạy `--import`, `-s res://tests/run_tests.gd` và `res://tests/smoke.tscn` (luôn kèm `< /dev/null`), không được có lỗi.
 - Nếu tạo scene .tscn bằng tay, phải đúng định dạng Godot 4 (format=3). Ưu tiên dựng UI bằng code trong _ready() nếu scene phức tạp.
 - Sau mỗi mốc, nhắc người dùng commit git.
 
 ## Cách code đang được tổ chức
 
 - Mỗi màn hình là một `scenes/*.tscn` rất mỏng (chỉ một node gốc `Control` gắn script); giao diện dựng bằng code trong `scripts/*.gd`.
-- Autoload (thứ tự quan trọng): `Data` (đọc data/*.json) → `GameState` (tiến trình, lưu file) → `Story` (cốt truyện theo chương) → `Daily` (việc hôm nay) → `Friends` (khách quen) → `Audio` (tiếng động) → `Events` (sự kiện theo ngày, hiện có Tết) → `SceneRouter` (chuyển màn, nút Back).
+- Autoload (thứ tự quan trọng): `Data` (đọc data/*.json) → `GameState` (tiến trình, lưu file) → `Story` (cốt truyện theo chương) → `Daily` (việc hôm nay) → `Friends` (khách quen) → `Audio` (tiếng động) → `Events` (sự kiện theo ngày, hiện có Tết) → `SceneRouter` (chuyển màn, nút Back) → các autoload của Kệ chỉ và quảng cáo: `SaveGame`, `Portal`, `Lang`, `Sfx`, `Music` (ở `ke_chi/autoload/`), `Ads`, `Store` (ở `scripts/autoload/`).
+- Góc trò chơi (`scenes/game_corner.tscn`, danh sách trò ở `GAMES` trong `scripts/game_corner.gd`): chọn Tiệm may hay mini-game. Mỗi mini-game một thư mục riêng; mọi trò dùng chung xu (`GameState.coins`, mini-game gọi `GameState.change_coins`), việc hôm nay và sự kiện.
+- Kệ chỉ (`ke_chi/`, gộp từ repo meo-xep-chi ngày 12/12/2026): luật ở `ke_chi/core` (không phụ thuộc giao diện), màn ở `ke_chi/menu.tscn` và `ke_chi/game.tscn`. `SaveGame` lưu màn, tủ đồ, áo dài Tết và cờ `no_ads` ở `user://ke_chi.json`; `SaveGame.coins` đọc/ghi thẳng ví của tiệm. Hộp thoại riêng là `KcDialog` (tránh trùng `Dialog` của tiệm). Chữ của Kệ chỉ ở `Lang.TEXT` (đủ vi và en, game gộp luôn dùng tiếng Việt). Vào Kệ chỉ thì `Audio.suspend_music(true)` và Kệ chỉ phát nhạc riêng qua `Music`; ra thì `Music.stop()` + `Audio.suspend_music(false)`. Thắng màn gọi `Daily.note_ke_chi_win()` (việc loại `ke_chi` trong data/daily.json).
+- Quảng cáo: `Ads` chọn AdMob (Android có plugin), CrazyGames (web trên CrazyGames) hoặc giả lập. Mã AdMob ở `scripts/platform/ad_ids.gd` (đang là mã thử). `Store` bán `no_ads` qua plugin GodotGooglePlayBilling. Các bước cài plugin và tài khoản: HUONG-DAN-LEN-PLAY.md.
+- Kiểm tra: `tests/run_tests.gd` (lõi Kệ chỉ) và `tests/smoke.tscn` (mở mọi màn, chơi Kệ chỉ, xu chung, chơi lại từ đầu). Smoke dùng file lưu riêng `smoke_*.json` qua `GameState.save_path` và `SaveGame.path`.
 - Cốt truyện: lời thoại và mục tiêu từng chương ở data/story.json. `Story` tính tiến độ qua tín hiệu `GameState.order_finished` / `upgrade_bought`, trạng thái lưu trong `GameState.story_state`. Màn tiệm chiếu đoạn kết chương trước, đoạn mở đầu ngay trước khi khách chính của chương bước vào (`StoryScene.play(màn, Story.pop_pending("intro"), khi_xong)`). Sổ truyện (scenes/story_book.tscn) để xem lại. Có 6 chương; xong chương 6 thì tiệm treo Biển Vàng (decor `bien_vang`). Thêm chương mới vào cuối data/story.json là đủ: `Story.ensure_started()` tự xếp đoạn mở đầu cho người đã xong hết chương cũ (nhờ `intro_for` trong story_state). Khách có `unlock_chapter` chỉ ghé khi người chơi đã tới chương đó (Mướp: chương 5).
 - Việc hôm nay: mẫu việc ở data/daily.json, `Daily` ra 3 việc theo ngày trên máy (cùng ngày ra cùng bộ việc), lưu trong `GameState.daily_state`; hộp thoại `DailyPanel.open(màn)`.
 - Khách quen: data/friends.json. Mỗi đơn khách được điểm thân thiết bằng số sao; đủ điểm ở `hearts` thì lên tim (tối đa 3) và kể chuyện riêng (màn tiệm chiếu qua `Friends.pop_pending()`). Tim 2 mở đơn đặc biệt (`special`, thưởng thêm `bonus` xu khi được từ 2 sao), tim 3 khách tặng `gift_coins`. Trạng thái lưu trong `GameState.friends_state`. Sổ khách quen: scenes/regulars.tscn.

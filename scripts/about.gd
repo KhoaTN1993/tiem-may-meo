@@ -28,7 +28,7 @@ func _ready() -> void:
 
 
 func _credits_text() -> String:
-	var text := "Game của Nhà may Ngọc Linh. Game không thu thập dữ liệu cá nhân, tiến trình chỉ lưu trên máy."
+	var text := "Game của Nhà may Ngọc Linh. Tiến trình chỉ lưu trên máy. Bản Android có quảng cáo của Google AdMob (Google có thể dùng mã thiết bị để hiện quảng cáo), xem chính sách quyền riêng tư bên dưới."
 	if FileAccess.file_exists("res://CREDITS.md"):
 		text += "\n\n" + FileAccess.get_file_as_string("res://CREDITS.md")
 	return text
