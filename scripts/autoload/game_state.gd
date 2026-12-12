@@ -391,6 +391,43 @@ func add_spools(n: int) -> int:
 	return spools() - before
 
 
+## Kéo vàng ("scissors") / kim vàng ("needle") từ Thử thách May và Cắt.
+func golds(kind: String) -> int:
+	return int(corner_state.get("gold_" + kind, 0))
+
+
+func add_gold(kind: String, n: int) -> int:
+	var cap := int(corner_cfg("thu_thach").get("gold_cap", 5))
+	var before := golds(kind)
+	corner_state["gold_" + kind] = clampi(before + n, 0, cap)
+	_commit()
+	return golds(kind) - before
+
+
+## Thông số một mảnh thứ piece (0, 1, 2...) của Thử thách May và Cắt.
+func challenge_params(piece: int) -> Dictionary:
+	var c := corner_cfg("thu_thach")
+	var g: Dictionary = Data.garments.pick_random()
+	var colors: Array = Data.colors.filter(func(x: Dictionary) -> bool: return color_unlocked(str(x.get("id", ""))))
+	var col: Dictionary = colors.pick_random()
+	var speed := minf(float(c.get("speed_start", 1.0)) + float(c.get("speed_step", 0.06)) * piece, float(c.get("speed_max", 1.9)))
+	var time_factor := maxf(float(c.get("time_start", 1.0)) - float(c.get("time_step", 0.04)) * piece, float(c.get("time_min", 0.6)))
+	var tol := maxf(float(c.get("tolerance_start", 55.0)) - float(c.get("tolerance_step", 1.5)) * piece, float(c.get("tolerance_min", 34.0)))
+	return {
+		"fabric_color": "#" + Color(str(col.get("hex", "#f29bb8"))).to_html(false),
+		"sew_speed": speed,
+		"sew_tolerance": tol,
+		"time_factor": time_factor,
+		"cut_shape": Data.cut_shapes.get(str(g.get("shape", "shirt")), []),
+	}
+
+
+## Điểm cần đạt ở mảnh thứ piece.
+func challenge_pass(piece: int) -> int:
+	var c := corner_cfg("thu_thach")
+	return mini(int(c.get("pass_score", 60)) + int(c.get("pass_step", 2)) * piece, int(c.get("pass_max", 80)))
+
+
 # ---------- Nâng cấp ----------
 
 func upgrade_level(id: String) -> int:
@@ -868,6 +905,16 @@ func minigame_params() -> Dictionary:
 	var fresh_thread := bool(order.get("spool_used", false))
 	if fresh_thread:
 		tolerance *= float(corner_cfg("xau_kim").get("spool_tolerance", 1.15))
+	# Kéo vàng, kim vàng (từ Thử thách May và Cắt): mỗi món dùng cho một đơn.
+	for kind: String in ["scissors", "needle"]:
+		if not order.is_empty() and not order.has("gold_" + kind) and golds(kind) > 0:
+			order["gold_" + kind] = true
+			corner_state["gold_" + kind] = golds(kind) - 1
+			save()
+	var gold_scissors := bool(order.get("gold_scissors", false))
+	var gold_needle := bool(order.get("gold_needle", false))
+	if gold_needle:
+		tolerance *= float(corner_cfg("thu_thach").get("needle_tolerance", 1.2))
 	var time_factor := 1.0
 	if is_rush():
 		time_factor *= float(diff_group("rush").get("time_factor", 0.75))
@@ -890,6 +937,8 @@ func minigame_params() -> Dictionary:
 		"cut_shape": Data.cut_shapes.get(str(g.get("shape", "shirt")), []),
 		"measure_parts": g.get("measure", []),
 		"fresh_thread": fresh_thread,
+		"gold_needle": gold_needle,
+		"cut_slack": float(corner_cfg("thu_thach").get("cut_slack", 12.0)) if gold_scissors else 0.0,
 	}
 
 

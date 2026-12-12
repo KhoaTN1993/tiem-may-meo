@@ -1,5 +1,5 @@
 {
-	"_ghi_chu": "Việc hôm nay: mỗi ngày (theo lịch trên máy) game chọn ngẫu nhiên 3 việc khác loại từ danh sách dưới. type: serve (phục vụ n khách), three_star (được 3 sao n lần), perfect_choice (chọn đúng cả loại đồ, vải, màu n lần), coins (kiếm n xu), garment (may đúng loại đồ khách muốn n lần, game tự chọn loại đồ khách đang hay đặt), minigame (được từ min_score điểm ở một mini-game n lần, game tự chọn mini-game), ke_chi (thắng n màn Kệ chỉ ở Góc trò chơi), ui_do (ủi xong n bộ ở trò Ủi đồ), xau_kim (xâu được n kim trong một lượt Xâu kim), nho_so_do (nhớ đúng số đo cho n khách, cộng dồn). counts: các số n có thể ra. {n}, {garment}, {minigame} trong text được thay bằng giá trị thật. all_bonus = thưởng thêm khi xong cả 3 việc, cộng streak_bonus xu cho mỗi ngày trong chuỗi ngày liên tiếp (tối đa streak_cap ngày).",
+	"_ghi_chu": "Việc hôm nay: mỗi ngày (theo lịch trên máy) game chọn ngẫu nhiên 3 việc khác loại từ danh sách dưới. type: serve (phục vụ n khách), three_star (được 3 sao n lần), perfect_choice (chọn đúng cả loại đồ, vải, màu n lần), coins (kiếm n xu), garment (may đúng loại đồ khách muốn n lần, game tự chọn loại đồ khách đang hay đặt), minigame (được từ min_score điểm ở một mini-game n lần, game tự chọn mini-game), ke_chi (thắng n màn Kệ chỉ ở Góc trò chơi), ui_do (ủi xong n bộ ở trò Ủi đồ), xau_kim (xâu được n kim trong một lượt Xâu kim), nho_so_do (nhớ đúng số đo cho n khách, cộng dồn), thu_thach (qua n mảnh trong một lượt Thử thách). counts: các số n có thể ra. {n}, {garment}, {minigame} trong text được thay bằng giá trị thật. all_bonus = thưởng thêm khi xong cả 3 việc, cộng streak_bonus xu cho mỗi ngày trong chuỗi ngày liên tiếp (tối đa streak_cap ngày).",
 	"tasks": [
 		{"type": "serve", "counts": [3, 5, 8], "reward": 30, "text": "Phục vụ {n} khách"},
 		{"type": "three_star", "counts": [1, 2, 3], "reward": 40, "text": "Được 3 sao {n} lần"},
@@ -10,6 +10,7 @@
 		{"type": "ke_chi", "counts": [2, 3, 5], "reward": 30, "text": "Thắng {n} màn Kệ chỉ"},
 		{"type": "ui_do", "counts": [2, 3, 4], "reward": 30, "text": "Ủi phẳng {n} bộ đồ"},
 		{"type": "xau_kim", "counts": [6, 10, 14], "reward": 30, "text": "Xâu liền {n} kim trong một lượt"},
+		{"type": "thu_thach", "counts": [4, 6, 8], "reward": 30, "text": "Qua {n} mảnh trong một lượt Thử thách May và Cắt"},
 		{"type": "nho_so_do", "counts": [3, 5, 7], "reward": 30, "text": "Nhớ đúng số đo cho {n} khách"}
 	],
 	"minigame_names": {"measure": "Đo người", "cut": "Cắt vải", "sew": "May"},

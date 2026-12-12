@@ -39,6 +39,8 @@ func _ready() -> void:
 	var hint_text := "Giữ ngón tay để máy chạy, đưa kim theo đường chỉ"
 	if bool(param("fresh_thread", false)):
 		hint_text += "\nChỉ mới từ Xâu kim: may êm tay hơn"
+	if bool(param("gold_needle", false)):
+		hint_text += "\nKim vàng: đường chỉ dễ giữ hơn"
 	_hint = UI.label(hint_text, 42)
 	add_child(_hint)
 	resized.connect(_layout)

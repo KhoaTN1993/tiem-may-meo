@@ -69,6 +69,7 @@ func _run() -> void:
 	await _test_iron()
 	await _test_needle()
 	await _test_memory()
+	await _test_challenge()
 	await _test_help()
 	_test_corner_perks()
 	_test_reset()
@@ -79,7 +80,7 @@ func _test_all_scenes() -> void:
 	GameState.ensure_demo_order()
 	var scenes := [
 		"res://scenes/main_menu.tscn", "res://scenes/game_corner.tscn", "res://scenes/shop.tscn",
-		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn",
+		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn",
 		"res://scenes/order_select.tscn", "res://scenes/minigame_runner.tscn", "res://scenes/fitting_room.tscn",
 		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn",
 		"res://scenes/story_book.tscn", "res://scenes/free_tryon.tscn", "res://scenes/visit_shop.tscn",
@@ -563,6 +564,42 @@ func _test_memory() -> void:
 	g = await _open("res://scenes/corner/nho_so_do.tscn")
 	check(_tuts(g).is_empty() and g.running, "lần sau vào không hướng dẫn lại")
 	await _close(g)
+
+
+func _test_challenge() -> void:
+	GameState.guide_seen = []
+	var g: Control = await _open("res://scenes/corner/thu_thach.tscn")
+	check(_tuts(g).size() == 1 and not g.running, "Thử thách lần đầu: ông chủ hướng dẫn trước khi chơi")
+	for t: Node in _tuts(g):
+		(t as Tutorial)._close()
+	await _frames(4)
+	check(g.running and g.kind() == "cut" and is_instance_valid(g.game), "mảnh đầu là Cắt")
+	g.on_piece(95)
+	check(g.piece == 1 and int(g.gained["scissors"]) == 1, "cắt từ 90 điểm: qua mảnh, được kéo vàng")
+	await get_tree().create_timer(1.1).timeout
+	await _frames()
+	check(g.kind() == "sew" and g.game.get_script().resource_path.ends_with("sew.gd"), "mảnh sau là May")
+	check(GameState.challenge_pass(5) > GameState.challenge_pass(0), "mảnh sau cần điểm cao hơn")
+	g.on_piece(10)
+	check(g.lives == 2 and g.piece == 1, "dưới điểm cần đạt: mất một tim")
+	g.lives = 1
+	await get_tree().create_timer(1.3).timeout
+	g.on_piece(5)
+	await _frames()
+	check(_dialogs(g).size() == 1, "hết tim: hỏi xem quảng cáo chơi tiếp")
+	_press(g, "Thôi")
+	await _frames(3)
+	check(GameState.golds("scissors") == 1 and GameState.corner_best("thu_thach") == 1, "hết lượt: giữ kéo vàng, ghi kỷ lục")
+	await _close(g)
+	GameState.add_gold("needle", 1)
+	GameState.order = {}
+	GameState.ensure_demo_order()
+	var p := GameState.minigame_params()
+	check(float(p.get("cut_slack", 0.0)) > 0.0 and bool(p.get("gold_needle", false)), "đơn ở tiệm dùng kéo vàng và kim vàng")
+	check(GameState.golds("scissors") == 0 and GameState.golds("needle") == 0, "mỗi đơn dùng một món")
+	var p2 := GameState.minigame_params()
+	check(float(p2.get("cut_slack", 0.0)) > 0.0, "cả đơn đó vẫn được kéo vàng")
+	GameState.order = {}
 
 
 ## Cuộn chỉ màu hiếm từ Kệ chỉ mở màu mới ở tiệm.

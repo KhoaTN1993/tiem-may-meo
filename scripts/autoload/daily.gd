@@ -211,7 +211,7 @@ func note_ke_chi_win() -> Array:
 
 
 ## Tiến độ ở một trò của Góc trò chơi. type: "ke_chi", "ui_do" (cộng dồn số bộ ủi xong),
-## "xau_kim" (lấy số kim cao nhất trong một lượt), "nho_so_do" (cộng dồn số khách nhớ đúng). Trả các việc vừa xong.
+## "xau_kim" (lấy số kim cao nhất trong một lượt), "nho_so_do" (cộng dồn số khách nhớ đúng), "thu_thach" (số mảnh cao nhất trong một lượt). Trả các việc vừa xong.
 func note_corner(type: String, value: int) -> Array:
 	refresh()
 	var done: Array = []
@@ -220,7 +220,7 @@ func note_corner(type: String, value: int) -> Array:
 			continue
 		var n := int(t.get("n", 1))
 		var now := int(t.get("progress", 0))
-		var next := maxi(now, value) if type == "xau_kim" else now + value
+		var next := maxi(now, value) if type in ["xau_kim", "thu_thach"] else now + value
 		t["progress"] = mini(next, n)
 		if is_done(t):
 			done.append(str(t.get("text", "")))

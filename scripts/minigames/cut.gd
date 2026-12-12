@@ -1,6 +1,7 @@
 extends Minigame
 ## Mini-game CẮT: giữ ngón tay kéo theo đường phấn nét đứt trong 10 giây.
-## Đường phấn theo kiểu đồ (params "cut_shape", mặc định thân áo); "time_factor" đổi thời gian (đơn gấp ít hơn).
+## Đường phấn theo kiểu đồ (params "cut_shape", mặc định thân áo); "time_factor" đổi thời gian (đơn gấp ít hơn);
+## "cut_slack" (kéo vàng) nới thêm vài px trước khi trừ điểm lệch.
 ## Điểm = phần đường đã cắt qua × độ chính xác (khoảng cách trung bình tới đường phấn).
 
 const DURATION := 10.0
@@ -47,7 +48,10 @@ func _ready() -> void:
 	_chalk = Color("#3f63c9") if _color.get_luminance() > 0.65 else Color.WHITE
 	_title = UI.label("Cắt vải", 64, UI.ROSE)
 	add_child(_title)
-	_hint = UI.label("Đặt ngón tay vào chấm tròn, giữ và kéo theo nét đứt", 42)
+	var hint_text := "Đặt ngón tay vào chấm tròn, giữ và kéo theo nét đứt"
+	if float(param("cut_slack", 0.0)) > 0.0:
+		hint_text += "\nKéo vàng: lệch một chút vẫn được điểm cao"
+	_hint = UI.label(hint_text, 42)
 	add_child(_hint)
 	resized.connect(_layout)
 	_layout()
@@ -56,8 +60,8 @@ func _ready() -> void:
 func _layout() -> void:
 	_title.position = Vector2(0, 30)
 	_title.size = Vector2(size.x, 90)
-	_hint.position = Vector2(60, size.y - 200)
-	_hint.size = Vector2(size.x - 120, 140)
+	_hint.position = Vector2(60, size.y - 170)
+	_hint.size = Vector2(size.x - 120, 150)
 	_fabric = Rect2(60, 210, size.x - 120, size.y - 210 - 240)
 	var side := minf(_fabric.size.x, _fabric.size.y) * 0.96
 	var origin := _fabric.get_center() - Vector2(side, side) / 2.0
@@ -134,7 +138,8 @@ func _end() -> void:
 		return
 	_cutting = false
 	var avg := _dist_sum / maxf(1.0, _dist_n)
-	var accuracy := clampf(1.0 - (avg - 12.0) / 70.0, 0.0, 1.0)
+	var slack := float(param("cut_slack", 0.0))
+	var accuracy := clampf(1.0 - (avg - 12.0 - slack) / 70.0, 0.0, 1.0)
 	var coverage := _coverage()
 	UI.buzz(coverage > 0.9 and accuracy > 0.7)
 	if coverage > 0.9 and accuracy > 0.7 and not _path.is_empty():
@@ -185,4 +190,4 @@ func _draw() -> void:
 		draw_circle(_path[0], 26.0 + sin(_anim * 6.0) * 8.0, Color(UI.ROSE, 0.8))
 	# Phần trăm
 	var font := get_theme_default_font()
-	draw_string(font, Vector2(0, _fabric.end.y + 20), "Đã cắt %d%%" % roundi(_coverage() * 100.0), HORIZONTAL_ALIGNMENT_CENTER, size.x, 40, UI.TEXT)
+	draw_string(font, Vector2(0, _fabric.end.y + 52), "Đã cắt %d%%" % roundi(_coverage() * 100.0), HORIZONTAL_ALIGNMENT_CENTER, size.x, 40, UI.TEXT)
