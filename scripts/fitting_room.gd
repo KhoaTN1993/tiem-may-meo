@@ -160,6 +160,9 @@ func _drop_star(i: int) -> void:
 	star.position = target - Vector2(0, 220)
 	star.modulate.a = 1.0
 	Audio.play("star")
+	get_tree().create_timer(0.3).timeout.connect(func() -> void:
+		if is_instance_valid(star):
+			UI.sparkle(self, target + star.size / 2.0, Color("#ffd54a"), 18))
 	create_tween().tween_property(star, "position", target, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 
 
@@ -300,12 +303,19 @@ func _draw() -> void:
 			draw_line(Vector2(x0 + 20 + i * 33, 0), Vector2(x0 + 20 + i * 33, size.y * 0.75), Color("#c95a80"), 4.0)
 	# Sàn
 	draw_rect(Rect2(0, size.y * 0.75, size.x, size.y * 0.25), Color("#f3d5c0"))
+	_ellipse(Vector2(size.x / 2.0, size.y * 0.75), Vector2(size.x * 0.42, 60), Color(1, 1, 0.9, 0.35))
 	# Gương oval viền vàng
 	var mc := _mirror_center()
 	var mr := _mirror_radius()
 	_ellipse(mc, mr + Vector2(34, 34), UI.GOLD.darkened(0.15))
 	_ellipse(mc, mr + Vector2(20, 20), Color("#ffd54a"))
 	_ellipse(mc, mr, Color("#dff1f7"))
+	# Ánh đèn rọi từ trên xuống và vệt sáng trên mặt gương
+	draw_polygon(PackedVector2Array([Vector2(mc.x - 90, 0), Vector2(mc.x + 90, 0), Vector2(mc.x + mr.x, mc.y + mr.y), Vector2(mc.x - mr.x, mc.y + mr.y)]),
+		PackedColorArray([Color(1, 1, 0.9, 0.22), Color(1, 1, 0.9, 0.22), Color(1, 1, 0.9, 0.0), Color(1, 1, 0.9, 0.0)]))
+	for k: float in [0.0, 1.0]:
+		var a := mc + Vector2(-mr.x * (0.55 - k * 0.15), -mr.y * (0.55 - k * 0.1))
+		draw_line(a, a + Vector2(mr.x * 0.35, -mr.y * 0.25) * (1.0 - k * 0.4), Color(1, 1, 1, 0.65 - k * 0.25), 14.0 - k * 6.0, true)
 	# Dải chữ dưới gương (để ảnh chụp có tên tiệm)
 	var ribbon := Rect2(mc.x - 300, mc.y + mr.y - 10, 600, 90)
 	UI.style(UI.ROSE, 30, 5, UI.GOLD).draw(get_canvas_item(), ribbon)

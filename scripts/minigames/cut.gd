@@ -137,6 +137,8 @@ func _end() -> void:
 	var accuracy := clampf(1.0 - (avg - 12.0) / 70.0, 0.0, 1.0)
 	var coverage := _coverage()
 	UI.buzz(coverage > 0.9 and accuracy > 0.7)
+	if coverage > 0.9 and accuracy > 0.7 and not _path.is_empty():
+		UI.sparkle(self, _fabric.get_center(), Color("#ffd54a"), 40)
 	Audio.play("ting" if coverage > 0.9 and accuracy > 0.7 else "star")
 	finish(roundi(100.0 * coverage * (0.4 + 0.6 * accuracy)))
 
@@ -153,8 +155,14 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#e9c39b"))
-	# Tấm vải
+	# Bàn cắt: vân gỗ
+	for i in 9:
+		draw_line(Vector2(0, 60 + i * 230), Vector2(size.x, 90 + i * 230), Color("#d8ac80"), 4.0)
+	# Tấm vải: bóng đổ, vân sợi, mép sáng
+	draw_rect(Rect2(_fabric.position + Vector2(10, 14), _fabric.size), Color(0.35, 0.18, 0.1, 0.22))
 	draw_rect(_fabric, _color)
+	UI.draw_weave(self, _fabric, _color)
+	draw_line(_fabric.position + Vector2(8, 8), Vector2(_fabric.end.x - 8, _fabric.position.y + 8), Color(1, 1, 1, 0.35), 5.0)
 	draw_rect(_fabric, _color.darkened(0.25), false, 6.0)
 	# Thanh thời gian
 	var bar := Rect2(60, 140, size.x - 120, 36)

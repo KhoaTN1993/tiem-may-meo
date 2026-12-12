@@ -25,6 +25,21 @@ static func style(color: Color, radius: int = 36, border: int = 0, border_color:
 	return s
 
 
+## Kiểu nút "kẹo": viền dưới đậm như khối nổi, bóng mờ phía dưới. pressed = bị ấn xuống.
+static func sticker(color: Color, radius: int = 36, pressed: bool = false) -> StyleBoxFlat:
+	var s := style(color, radius)
+	var lip := 3 if pressed else 10
+	s.border_width_bottom = lip
+	s.border_color = color.darkened(0.28)
+	s.content_margin_top = 24.0 + (7.0 if pressed else 0.0)
+	s.content_margin_bottom = 24.0 - (7.0 if pressed else 0.0)
+	s.shadow_color = Color(0.35, 0.12, 0.2, 0.0 if pressed else 0.16)
+	s.shadow_size = 10
+	s.shadow_offset = Vector2(0, 6)
+	s.anti_aliasing = true
+	return s
+
+
 ## Nút to dễ bấm (cao tối thiểu 120 px), có tiếng "click".
 static func button(text: String, color: Color = ROSE, font_size: int = 52, min_height: int = 136) -> Button:
 	var b := Button.new()
@@ -37,11 +52,11 @@ static func button(text: String, color: Color = ROSE, font_size: int = 52, min_h
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(state, fg)
 	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.85))
-	b.add_theme_stylebox_override("normal", style(color))
-	b.add_theme_stylebox_override("hover", style(color.lightened(0.08)))
-	b.add_theme_stylebox_override("pressed", style(color.darkened(0.12)))
-	b.add_theme_stylebox_override("hover_pressed", style(color.darkened(0.12)))
-	b.add_theme_stylebox_override("disabled", style(GREY))
+	b.add_theme_stylebox_override("normal", sticker(color))
+	b.add_theme_stylebox_override("hover", sticker(color.lightened(0.08)))
+	b.add_theme_stylebox_override("pressed", sticker(color.darkened(0.08), 36, true))
+	b.add_theme_stylebox_override("hover_pressed", sticker(color.darkened(0.08), 36, true))
+	b.add_theme_stylebox_override("disabled", sticker(GREY))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.pressed.connect(func() -> void: Audio.play("click"))
 	return b
@@ -75,7 +90,13 @@ static func label(text: String, font_size: int = 48, color: Color = TEXT, align:
 
 static func panel(color: Color = CREAM, radius: int = 40, border: int = 0, border_color: Color = Color.TRANSPARENT) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", style(color, radius, border, border_color))
+	var s := style(color, radius, border, border_color)
+	# Bóng mờ cho khung nổi lên khỏi nền (khung trong suốt thì thôi).
+	if color.a > 0.8:
+		s.shadow_color = Color(0.35, 0.12, 0.2, 0.14)
+		s.shadow_size = 14
+		s.shadow_offset = Vector2(0, 8)
+	p.add_theme_stylebox_override("panel", s)
 	return p
 
 
@@ -92,6 +113,11 @@ static func background(parent: Control, color: Color = BG) -> ColorRect:
 	r.add_child(dots)
 	dots.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dots.draw.connect(func() -> void:
+		# Nền chuyển màu nhẹ: sáng ở trên, đậm dần xuống dưới.
+		var top := color.lightened(0.22)
+		var bottom := color.darkened(0.05)
+		dots.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(dots.size.x, 0), dots.size, Vector2(0, dots.size.y)]),
+			PackedColorArray([top, top, bottom, bottom]))
 		var light := color.lightened(0.35)
 		light.a = 0.55
 		var row := 0
@@ -143,6 +169,50 @@ static func score_word(score: int) -> String:
 	if score >= 60:
 		return "Tạm được"
 	return "Ối!"
+
+
+## Vân vải (sợi ngang dọc mờ) phủ lên một vùng, cho tấm vải trông như vải thật.
+static func draw_weave(ci: CanvasItem, r: Rect2, base: Color, step: float = 16.0) -> void:
+	var dark := Color(base.darkened(0.35), 0.10)
+	var light := Color(base.lightened(0.5), 0.12)
+	var x := r.position.x + step / 2.0
+	while x < r.end.x:
+		ci.draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), dark, 2.0)
+		x += step
+	var y := r.position.y + step / 2.0
+	while y < r.end.y:
+		ci.draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), light, 2.0)
+		y += step
+
+
+## Chùm lấp lánh nhỏ bung ra tại một điểm (khi được điểm cao, sao rơi…).
+static func sparkle(parent: Node, at: Vector2, color: Color = Color("#ffd54a"), amount: int = 26) -> void:
+	var p := CPUParticles2D.new()
+	p.position = at
+	p.amount = amount
+	p.lifetime = 0.8
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.direction = Vector2(0, -1)
+	p.spread = 180.0
+	p.initial_velocity_min = 180.0
+	p.initial_velocity_max = 420.0
+	p.gravity = Vector2(0, 260)
+	p.damping_min = 60.0
+	p.damping_max = 120.0
+	p.angular_velocity_min = -540.0
+	p.angular_velocity_max = 540.0
+	p.scale_amount_min = 7.0
+	p.scale_amount_max = 15.0
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color.WHITE)
+	ramp.set_color(1, Color(color, 0.0))
+	ramp.add_point(0.3, color)
+	p.color_ramp = ramp
+	p.z_index = 50
+	parent.add_child(p)
+	p.emitting = true
+	p.finished.connect(p.queue_free)
 
 
 ## Dòng chữ nhỏ hiện ở dưới màn hình rồi tự mờ đi.

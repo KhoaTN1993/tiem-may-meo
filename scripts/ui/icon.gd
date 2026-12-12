@@ -19,15 +19,19 @@ func _draw() -> void:
 		"star":
 			draw_colored_polygon(star_points(c, r, r * 0.45), UI.GOLD.darkened(0.25))
 			draw_colored_polygon(star_points(c, r * 0.82, r * 0.37), Color("#ffd54a"))
+			draw_colored_polygon(star_points(c + Vector2(-r * 0.08, -r * 0.1), r * 0.42, r * 0.19), Color("#fff1a8"))
+			draw_circle(c + Vector2(-r * 0.2, -r * 0.28), r * 0.09, Color(1, 1, 1, 0.85))
 		"star_empty":
 			draw_colored_polygon(star_points(c, r, r * 0.45), Color(0.6, 0.5, 0.55, 0.5))
 		"coin":
 			draw_circle(c, r, UI.GOLD.darkened(0.25))
 			draw_circle(c, r * 0.8, Color("#ffd54a"))
 			draw_rect(Rect2(c - Vector2(r * 0.12, r * 0.4), Vector2(r * 0.24, r * 0.8)), UI.GOLD.darkened(0.2))
+			draw_arc(c, r * 0.62, PI * 1.05, PI * 1.45, 10, Color(1, 1, 1, 0.7), maxf(2.0, r * 0.1), true)
 		"heart":
 			draw_colored_polygon(heart_points(c, r), UI.ROSE.darkened(0.2))
 			draw_colored_polygon(heart_points(c + Vector2(0, -r * 0.04), r * 0.8), UI.PINK)
+			draw_circle(c + Vector2(-r * 0.32, -r * 0.3), r * 0.12, Color(1, 1, 1, 0.75))
 		"heart_empty":
 			draw_colored_polygon(heart_points(c, r), Color(0.6, 0.5, 0.55, 0.45))
 		"gear":

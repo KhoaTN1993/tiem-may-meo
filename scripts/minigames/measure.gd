@@ -97,6 +97,8 @@ func _stop() -> void:
 	if score >= 90:
 		_feedback.add_theme_color_override("font_color", UI.GREEN)
 		Audio.play("ting")
+		var r := _ruler_rect()
+		UI.sparkle(self, Vector2(r.position.x + r.size.x * _pos, r.position.y - 60))
 	elif score >= 60:
 		_feedback.add_theme_color_override("font_color", UI.GOLD)
 		Audio.play("star")
@@ -129,8 +131,10 @@ func _draw() -> void:
 	# Vùng xanh
 	var zone := Rect2(r.position.x + r.size.x * (_zone_center - _zone_w / 2.0), r.position.y - 20, r.size.x * _zone_w, r.size.y + 40)
 	draw_rect(zone, Color(0.3, 0.75, 0.42, 0.6))
-	# Thước dây
+	# Thước dây: bóng đổ, thân, vệt sáng
+	draw_rect(Rect2(r.position + Vector2(6, 10), r.size), Color(0.35, 0.18, 0.1, 0.18))
 	draw_rect(r, Color("#f5d76e"))
+	draw_rect(Rect2(r.position + Vector2(0, 6), Vector2(r.size.x, 10)), Color(1, 1, 1, 0.35))
 	draw_rect(r, UI.BROWN, false, 4.0)
 	var font := get_theme_default_font()
 	for i in 41:
