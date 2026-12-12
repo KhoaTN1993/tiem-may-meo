@@ -246,6 +246,17 @@ func _draw_accessory(line: Color) -> void:
 			_poly([k, k + Vector2(-0.1, -0.07), k + Vector2(-0.1, 0.07)], c)
 			_poly([k, k + Vector2(0.1, -0.07), k + Vector2(0.1, 0.07)], c)
 			_blob(_p(k.x, k.y), 0.03, 0.03, c.lightened(0.2))
+		"cap":
+			# Mũ lưỡi trai của Mướp
+			var cc := Color("#e0603a")
+			var dome: PackedVector2Array = []
+			for i in 13:
+				var a := PI + PI * i / 12.0
+				dome.append(Vector2(cos(a) * 0.19, 0.205 + sin(a) * 0.1))
+			_poly(dome, cc)
+			_poly([Vector2(0.12, 0.2), Vector2(0.31, 0.215), Vector2(0.3, 0.245), Vector2(0.12, 0.235)], cc.darkened(0.2))
+			draw_line(_p(-0.18, 0.2), _p(0.18, 0.2), Color("#fff3e0"), maxf(3.0, _u * 0.02), true)
+			draw_circle(_p(0.0, 0.105), _u * 0.018, cc.lightened(0.25))
 		"flower":
 			var fc := _p(-0.2, 0.16)
 			for i in 5:

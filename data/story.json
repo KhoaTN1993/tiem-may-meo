@@ -91,8 +91,62 @@
 				{"who": "bong", "text": "Cháu đứng trước gương thấy mình lớn hẳn luôn! Cháu cảm ơn ông, cảm ơn thợ phụ!", "mood": "happy"},
 				{"who": "ong_chu", "text": "Nhìn đứa nhỏ cười là thấy nghề này đáng làm.", "mood": "happy"},
 				{"who": "", "text": "Trang thứ tư của Sổ mẫu: “Một bộ đồ vừa vặn cho ta thêm can đảm.”"},
-				{"who": "ong_chu", "text": "Sắp tới là chuyện khó nhất. Bà Ngoại sắp mừng thọ 80, mà bà chính là người dạy tôi cầm kim ngày xưa…", "mood": "surprised"},
-				{"who": "", "text": "Chương 5 sẽ có trong bản cập nhật tới. Trong lúc chờ, tiệm vẫn mở cửa đón khách mỗi ngày."}
+				{"who": "ong_chu", "text": "Sắp tới là chuyện khó nhất. Bà Ngoại sắp mừng thọ 80, mà chiếc áo dài đầu tiên của tiệm chính là may cho bà…", "mood": "surprised"}
+			]
+		},
+		{
+			"id": "c5",
+			"title": "Áo dài mừng thọ",
+			"featured": {"customer": "ba_ngoai", "garment": "ao_dai"},
+			"intro": [
+				{"who": "", "text": "Sáng sớm, Bà Ngoại chống gậy vào tiệm, trên tay ôm một gói giấy cũ đã ngả vàng."},
+				{"who": "ba_ngoai", "text": "Bà sắp mừng thọ tám mươi rồi. Bà muốn mặc một chiếc áo dài giống hệt chiếc ngày tiệm khai trương.", "mood": "happy"},
+				{"who": "ong_chu", "text": "Ngày đó tôi mới đứng xâu kim cho thầy. Lần này tôi phải may cho bằng được.", "mood": "surprised"},
+				{"who": "", "text": "Ngoài cửa, một cậu mèo đội mũ lưỡi trai đứng nhìn vào mãi. Áo cậu in chữ Mèo Nhanh."},
+				{"who": "muop", "text": "Cháu… cháu là Mướp, phụ việc bên kia đường. Cháu xem các anh may tay một chút được không ạ?", "mood": "sad"},
+				{"who": "ong_chu", "text": "Vào đi cháu. Hôm nay tiệm may áo mừng thọ, xem cho kỹ nhé.", "mood": "happy"}
+			],
+			"goals": [
+				{"type": "customer_star", "customer": "ba_ngoai", "stars": 3, "count": 1, "text": "May cho Bà Ngoại được 3 sao"},
+				{"type": "serve", "count": 6, "text": "Phục vụ 6 khách"}
+			],
+			"reward_coins": 150,
+			"page": "Áo mặc là để thương người mặc.",
+			"outro": [
+				{"who": "ba_ngoai", "text": "Đúng là chiếc áo ngày khai trương rồi. Mặc vào mà bà thấy mình như mới hai mươi.", "mood": "happy"},
+				{"who": "ba_ngoai", "text": "Thầy của ông chủ mà thấy chắc vui lắm. Giờ tiệm lại có thợ phụ giỏi thế này, bà yên tâm rồi."},
+				{"who": "muop", "text": "Bà ơi, bà chủ cháu nói Tết này phường có Đêm hội Áo dài. Tiệm nào may đẹp nhất được treo Biển Vàng.", "mood": "surprised"},
+				{"who": "muop", "text": "Bà chủ cháu quyết thắng bằng được. Máy bên ấy một đêm may được trăm cái."},
+				{"who": "ong_chu", "text": "Một trăm cái vội không bằng một cái vừa. Thợ phụ, mình đi thi nhé.", "mood": "happy"},
+				{"who": "", "text": "Trang thứ năm của Sổ mẫu: “Áo mặc là để thương người mặc.”"}
+			]
+		},
+		{
+			"id": "c6",
+			"title": "Đêm hội Áo dài",
+			"featured": {"customer": "mi", "garment": "ao_dai"},
+			"intro": [
+				{"who": "", "text": "Còn ít ngày nữa là Tết. Cả con phố treo đèn lồng đỏ, ai cũng nói về Đêm hội Áo dài."},
+				{"who": "mi", "text": "Ông chủ ơi, phường chọn con đi trình diễn áo dài của tiệm mình! Con hồi hộp quá trời.", "mood": "surprised"},
+				{"who": "ong_chu", "text": "Áo của tiệm thì tiệm lo. Con chỉ cần đi cho thẳng lưng và cười thật tươi.", "mood": "happy"},
+				{"who": "muop", "text": "Bà chủ cháu cho máy chạy cả đêm rồi. Nhưng mà… cháu mong tiệm mình cũng may thật đẹp.", "mood": "sad"},
+				{"who": "ong_chu", "text": "Thợ phụ, chuyến này mình may từng chiếc áo dài như may cho người nhà."}
+			],
+			"goals": [
+				{"type": "garment_star", "garment": "ao_dai", "stars": 3, "count": 2, "text": "May áo dài được 3 sao 2 lần"},
+				{"type": "three_star", "count": 3, "text": "Được 3 sao 3 lần"}
+			],
+			"reward_coins": 300,
+			"page": "Nghề may là may cho người ta mặc mà vui.",
+			"outro": [
+				{"who": "", "text": "Đêm ba mươi, sân đình sáng rực đèn. Mi bước ra trong tà áo dài của tiệm, cả phố vỗ tay rộn ràng."},
+				{"who": "mi", "text": "Con đi mà nghe ai cũng khen áo vừa như in! Con không run chút nào luôn.", "mood": "happy"},
+				{"who": "", "text": "Ban giám khảo trao Biển Vàng cho Tiệm May Mèo Ngọc Linh. Bà chủ Mèo Nhanh bước tới bắt tay ông chủ."},
+				{"who": "muop", "text": "Bà chủ cháu nói năm sau tiệm bên ấy cũng sẽ may đo, và nhờ tiệm mình chỉ thêm.", "mood": "happy"},
+				{"who": "ba_ngoai", "text": "Biển Vàng treo ở cửa là đẹp nhất rồi. Ngày xưa bà chỉ mơ tới thế thôi.", "mood": "happy"},
+				{"who": "ong_chu", "text": "Thợ phụ ơi, từ hôm nay cháu là thợ may thật rồi. Tiệm này có cháu, tôi yên lòng.", "mood": "happy"},
+				{"who": "", "text": "Trang cuối của Sổ mẫu: “Nghề may là may cho người ta mặc mà vui.”"},
+				{"who": "", "text": "Hết truyện chính. Tiệm vẫn mở cửa mỗi ngày, khách quen vẫn ghé chơi, và Biển Vàng sáng trên cửa."}
 			]
 		}
 	]

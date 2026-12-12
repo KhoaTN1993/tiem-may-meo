@@ -261,9 +261,11 @@ func _refresh_banner() -> void:
 	if _chapter_title == null:
 		return
 	if Story.all_done():
-		_chapter_title.text = "Đã xong %d chương" % Story.chapter_count()
-		_chapter_goal.text = "Chương mới sẽ có trong bản cập nhật sau. Chạm để xem lại truyện."
+		_chapter_title.text = "Tiệm đã có Biển Vàng!"
+		_chapter_goal.text = "Đã xong cả %d chương. Chạm để xem lại truyện." % Story.chapter_count()
 		_chapter_bar.visible = false
+		if _stage != null:
+			_stage.queue_redraw()
 		return
 	var ch := Story.current_chapter()
 	_chapter_title.text = "Chương %d · %s" % [Story.chapter_index() + 1, str(ch.get("title", ""))]
@@ -288,8 +290,16 @@ func _draw_stage() -> void:
 		var tex := load(bg_path) as Texture2D
 		_stage.draw_texture_rect(tex, Rect2(Vector2.ZERO, s), false)
 		return
-	ShopArt.draw_room(_stage, s, fy, get_theme_default_font())
+	ShopArt.draw_room(_stage, s, fy, get_theme_default_font(), _decor())
 
 
 func _draw_counter() -> void:
-	ShopArt.draw_counter(_counter, _floor_y(), _counter.size.y)
+	ShopArt.draw_counter(_counter, _floor_y(), _counter.size.y, _decor())
+
+
+## Đồ trang trí đang bày trong tiệm (Biển Vàng khi đã xong truyện chính).
+func _decor() -> Array:
+	var list: Array = []
+	if Story.all_done():
+		list.append("bien_vang")
+	return list

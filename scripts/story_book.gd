@@ -24,7 +24,9 @@ func _ready() -> void:
 	for i in Story.chapter_count():
 		_list.add_child(_card(i))
 	if Story.all_done():
-		_list.add_child(UI.label("Chương mới sẽ có trong bản cập nhật sau.", 38, UI.GREY.darkened(0.35)))
+		var end := UI.label("Bạn đã đi hết truyện chính cùng tiệm. Biển Vàng đã treo trên cửa!", 38, UI.ROSE)
+		end.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_list.add_child(end)
 
 
 func _card(i: int) -> PanelContainer:

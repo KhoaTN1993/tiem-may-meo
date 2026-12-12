@@ -6,6 +6,8 @@ extends Node
 ##   progress: { "chỉ số mục tiêu": số đã làm }
 ##   queue: các đoạn truyện chờ chiếu, dạng "c1:intro" / "c1:outro"
 ##   featured_next: khách tiếp theo có phải là khách chính của chương không
+##   intro_for: id chương đã được xếp đoạn mở đầu (để bản cập nhật thêm chương mới
+##     vẫn chiếu mở đầu cho người đã chơi xong hết các chương cũ)
 
 signal progressed
 
@@ -24,16 +26,43 @@ func _st() -> Dictionary:
 
 
 ## Lần đầu chơi (hoặc file lưu cũ chưa có truyện): bắt đầu chương 1, chờ chiếu đoạn mở đầu.
+## Bản cập nhật thêm chương thì người đã xong hết chương cũ được xếp đoạn mở đầu chương mới.
 func ensure_started() -> void:
 	var st := _st()
-	if st.has("chapter"):
+	if not st.has("chapter"):
+		st["chapter"] = 0
+		st["progress"] = {}
+		st["queue"] = []
+		st["featured_next"] = true
+		_queue_intro()
 		return
-	st["chapter"] = 0
-	st["progress"] = {}
-	st["queue"] = []
-	st["featured_next"] = true
-	if not Data.chapters.is_empty():
-		(st["queue"] as Array).append("%s:intro" % str(Data.chapters[0].get("id", "")))
+	if all_done():
+		return
+	var id := str(current_chapter().get("id", ""))
+	if not st.has("intro_for"):
+		# File lưu từ bản cũ (4 chương): ai đang ở chương 5 trở đi là vừa có chương mới.
+		if chapter_index() < OLD_CHAPTER_COUNT:
+			st["intro_for"] = id
+			return
+	if str(st.get("intro_for", "")) != id:
+		st["featured_next"] = true
+		_queue_intro()
+
+
+## Số chương của bản trước khi có chương 5 (dùng cho file lưu cũ).
+const OLD_CHAPTER_COUNT := 4
+
+
+func _queue_intro() -> void:
+	if all_done():
+		return
+	var st := _st()
+	var id := str(current_chapter().get("id", ""))
+	var queue: Array = st.get("queue", [])
+	if not queue.has("%s:intro" % id):
+		queue.append("%s:intro" % id)
+	st["queue"] = queue
+	st["intro_for"] = id
 
 
 func chapter_index() -> int:
@@ -204,7 +233,6 @@ func _check_complete() -> void:
 	st["chapter"] = chapter_index() + 1
 	st["progress"] = {}
 	st["featured_next"] = true
-	if not all_done():
-		queue.append("%s:intro" % str(current_chapter().get("id", "")))
 	st["queue"] = queue
+	_queue_intro()
 	progressed.emit()

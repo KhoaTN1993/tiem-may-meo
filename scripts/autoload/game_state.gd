@@ -244,16 +244,25 @@ func fabric_unlocked(fabric_id: String) -> bool:
 func unlocked_customers() -> Array:
 	var list: Array = []
 	for c: Dictionary in Data.customers:
-		if int(c.get("unlock_day", 1)) <= day:
+		if customer_unlocked(c):
 			list.append(c)
 	return list
 
 
+## Khách đã ghé tiệm được chưa: đủ ngày (unlock_day) và, nếu có unlock_chapter, đã tới chương đó.
+func customer_unlocked(c: Dictionary) -> bool:
+	if int(c.get("unlock_day", 1)) > day:
+		return false
+	var need_chapter := int(c.get("unlock_chapter", 0))
+	return need_chapter <= 0 or Story.chapter_index() + 1 >= need_chapter
+
+
 ## Khách mới sẽ mở vào ngày mai (để báo trong tổng kết ngày).
+## Khách mở theo chương thì do truyện giới thiệu, không báo ở đây.
 func customers_unlocking_on(target_day: int) -> Array:
 	var list: Array = []
 	for c: Dictionary in Data.customers:
-		if int(c.get("unlock_day", 1)) == target_day:
+		if int(c.get("unlock_day", 1)) == target_day and int(c.get("unlock_chapter", 0)) <= 0:
 			list.append(c)
 	return list
 
