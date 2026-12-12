@@ -3,6 +3,11 @@ extends Node
 ## Lưu vào user://save.json sau mỗi thay đổi và khi app bị đưa xuống nền/thoát.
 
 signal changed
+## Vừa chấm xong một đơn. info: customer, garment, stars, coins, perfect (chọn đúng cả 3), scores.
+## Story (cốt truyện) và Daily (việc hôm nay) nghe tín hiệu này để tính tiến độ.
+signal order_finished(info: Dictionary)
+## Vừa mua một cấp nâng cấp.
+signal upgrade_bought(id: String)
 
 const SAVE_PATH := "user://save.json"
 const CUSTOMERS_PER_DAY := 5
@@ -32,6 +37,10 @@ var sfx_on: bool = true
 var tutorial_done: bool = false
 ## Các bước hướng dẫn đã hiện trong lần mở game này (không lưu).
 var tutorial_seen: Array = []
+## Tiến trình cốt truyện, do autoload Story đọc/ghi (xem scripts/autoload/story.gd).
+var story_state: Dictionary = {}
+## Việc hôm nay, do autoload Daily đọc/ghi (xem scripts/autoload/daily.gd).
+var daily_state: Dictionary = {}
 
 ## Đơn đang làm (không lưu): customer, request, choice, scores, result.
 var order: Dictionary = {}
@@ -85,6 +94,10 @@ func load_game() -> void:
 	sfx_on = bool(d.get("sfx_on", true))
 	# File lưu cũ chưa có cờ này: đã phục vụ khách rồi thì coi như đã xem hướng dẫn.
 	tutorial_done = bool(d.get("tutorial_done", total_served > 0))
+	var saved_story: Variant = d.get("story", {})
+	story_state = saved_story if saved_story is Dictionary else {}
+	var saved_daily: Variant = d.get("daily", {})
+	daily_state = saved_daily if saved_daily is Dictionary else {}
 
 
 func _to_dict() -> Dictionary:
@@ -96,6 +109,7 @@ func _to_dict() -> Dictionary:
 		"coupon_unlocked": coupon_unlocked, "coupon_popup_pending": coupon_popup_pending,
 		"music_on": music_on, "sfx_on": sfx_on,
 		"tutorial_done": tutorial_done,
+		"story": story_state, "daily": daily_state,
 	}
 
 
@@ -125,6 +139,10 @@ func reset_all() -> void:
 	tutorial_done = false
 	tutorial_seen = []
 	order = {}
+	story_state = {}
+	daily_state = {}
+	Story.ensure_started()
+	Daily.refresh()
 	_commit()
 
 
@@ -200,8 +218,15 @@ func buy_upgrade(id: String) -> bool:
 		return false
 	coins -= cost
 	upgrades[id] = upgrade_level(id) + 1
+	upgrade_bought.emit(id)
 	_commit()
 	return true
+
+
+## Cộng xu thưởng (chương truyện, việc hôm nay). Không tính vào xu kiếm được trong ngày.
+func add_reward_coins(amount: int) -> void:
+	coins += amount
+	_commit()
 
 
 func fabric_unlocked(fabric_id: String) -> bool:
@@ -279,6 +304,9 @@ func _request_fabric_ok(req: Dictionary) -> bool:
 ## Tạo đơn mới: chọn ngẫu nhiên một khách đã mở và một yêu cầu hợp với ngày hôm nay
 ## (cấp gợi ý đã mở, vải đã có).
 func new_order() -> Dictionary:
+	var featured: Dictionary = Story.featured_pick()
+	if not featured.is_empty() and not Data.customer(str(featured.get("customer", ""))).is_empty():
+		return _new_featured_order(featured)
 	var pool := unlocked_customers()
 	if pool.is_empty():
 		pool = Data.customers.duplicate()
@@ -286,6 +314,32 @@ func new_order() -> Dictionary:
 		pool = pool.filter(func(c: Dictionary) -> bool: return str(c.get("id", "")) != _last_customer)
 	var cust: Dictionary = pool.pick_random()
 	var requests: Array = cust.get("requests", [])
+	var max_lv := max_request_level()
+	var ok_requests: Array = requests.filter(func(r: Dictionary) -> bool: return int(r.get("level", 1)) <= max_lv and _request_fabric_ok(r))
+	if ok_requests.is_empty():
+		ok_requests = requests.filter(func(r: Dictionary) -> bool: return _request_fabric_ok(r))
+	if ok_requests.is_empty():
+		ok_requests = requests
+	_last_customer = str(cust.get("id", ""))
+	order = {
+		"customer": _last_customer,
+		"request": ok_requests.pick_random(),
+		"choice": {},
+		"scores": {},
+	}
+	return order
+
+
+## Đơn của khách chính trong chương truyện (featured trong data/story.json).
+## Có garment thì chọn yêu cầu đặt đúng loại đồ đó.
+func _new_featured_order(featured: Dictionary) -> Dictionary:
+	var cust: Dictionary = Data.customer(str(featured.get("customer", "")))
+	var requests: Array = cust.get("requests", [])
+	var want := str(featured.get("garment", ""))
+	if want != "":
+		var same: Array = requests.filter(func(r: Dictionary) -> bool: return request_options(r, "garment").has(want))
+		if not same.is_empty():
+			requests = same
 	var max_lv := max_request_level()
 	var ok_requests: Array = requests.filter(func(r: Dictionary) -> bool: return int(r.get("level", 1)) <= max_lv and _request_fabric_ok(r))
 	if ok_requests.is_empty():
@@ -387,6 +441,11 @@ func finish_order() -> Dictionary:
 
 	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs}
 	order["result"] = result
+	order_finished.emit({
+		"customer": cid, "garment": gid, "stars": got, "coins": earned,
+		"perfect": cs >= 100, "garment_right": request_accepts(req, "garment", gid),
+		"scores": scores.duplicate(),
+	})
 	_commit()
 	return result
 

@@ -1,6 +1,8 @@
 extends Control
 ## Menu chính.
 
+var _daily: Button
+
 
 func _ready() -> void:
 	UI.background(self, UI.BG)
@@ -23,15 +25,27 @@ func _ready() -> void:
 	var play := UI.button("Vào tiệm", UI.ROSE, 60, 150)
 	play.pressed.connect(func() -> void: SceneRouter.go("res://scenes/shop.tscn"))
 	box.add_child(play)
-	var tryon := UI.button("Thử đồ tự do", UI.PINK)
+	_daily = UI.button("", UI.BLUE)
+	_daily.pressed.connect(func() -> void: DailyPanel.open(self))
+	box.add_child(_daily)
+	Daily.updated.connect(_refresh_daily)
+	_refresh_daily()
+	var row2 := UI.hbox(24)
+	var book := UI.button("Sổ truyện", UI.GOLD, 46)
+	book.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	book.pressed.connect(func() -> void: SceneRouter.go("res://scenes/story_book.tscn"))
+	row2.add_child(book)
+	var tryon := UI.button("Thử đồ tự do", UI.PINK, 46)
+	tryon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tryon.pressed.connect(func() -> void: SceneRouter.go("res://scenes/free_tryon.tscn"))
-	box.add_child(tryon)
-	var visit := UI.button("Ghé tiệm thật", UI.BLUE)
+	row2.add_child(tryon)
+	box.add_child(row2)
+	var visit := UI.button("Ghé tiệm thật", UI.GREEN)
 	visit.pressed.connect(func() -> void: SceneRouter.go("res://scenes/visit_shop.tscn"))
 	box.add_child(visit)
 
 	var row := UI.hbox(24)
-	var settings := UI.button("Cài đặt", UI.GOLD, 46)
+	var settings := UI.button("Cài đặt", UI.GREY, 46)
 	settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	settings.pressed.connect(func() -> void: UI.open_settings(self))
 	row.add_child(settings)
@@ -40,6 +54,16 @@ func _ready() -> void:
 	about.pressed.connect(func() -> void: SceneRouter.go("res://scenes/about.tscn"))
 	row.add_child(about)
 	box.add_child(row)
+
+
+func _refresh_daily() -> void:
+	var waiting := Daily.ready_count()
+	var done := Daily.claimed_count()
+	var total := Daily.tasks().size()
+	if waiting > 0:
+		_daily.text = "Việc hôm nay · %d phần quà chờ nhận" % waiting
+	else:
+		_daily.text = "Việc hôm nay · %d/%d" % [done, total]
 
 
 func go_back() -> void:

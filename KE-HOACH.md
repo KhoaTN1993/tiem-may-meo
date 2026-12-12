@@ -399,6 +399,26 @@ Viết trang chính sách quyền riêng tư ngắn bằng tiếng Việt cho ga
 
 ---
 
+## 11. Kế hoạch nâng cấp ngày 12/12/2026: cốt truyện, giữ chân người chơi, hình ảnh
+
+Bản đầy đủ là tài liệu "Tiệm May Mèo: kế hoạch nâng cấp" (Claude Doc). Tóm tắt:
+
+- **Cốt truyện "Chuyện ở phố Lụa":** người chơi là thợ phụ mới. Tiệm vắng vì tiệm đồ may sẵn Mèo Nhanh mới mở đầu phố; đêm 30 Tết có Đêm hội Áo dài, tiệm được cả phố bình chọn thì được treo Biển Vàng. Mỗi chương xong ghép lại một trang Sổ mẫu cũ. Chương 1 Bin, 2 Mi, 3 Bố Tôm (đồ may sẵn bung chỉ), 4 Bông, 5 Bà Ngoại mừng thọ (gặp Mướp, cậu trông tiệm Mèo Nhanh), 6 Đêm hội Áo dài (kết).
+- **Giữ chân người chơi (không mạng, không quảng cáo):** mục tiêu chương; Việc hôm nay + chuỗi ngày liên tiếp; Sổ khách quen (tim thân thiết mở đơn và chuyện riêng); trang trí tiệm để tiêu xu; sự kiện theo mùa (Tết trước 06/02/2027).
+- **Hình ảnh:** 2D phẳng kiểu sticker, viền nâu đậm, pastel hồng kem. Mỗi mèo 2 biểu cảm (`assets/characters/<id>_happy.png`, `<id>_sad.png`). Nền, icon: vẽ vector hoặc Kenney.nl (CC0). Nhạc: Kenney (CC0) hoặc Pixabay Music. Ghi nguồn vào CREDITS.md.
+
+| Mốc | Nội dung |
+|---|---|
+| M1 (đã làm) | Khung kể chuyện, mở đầu, chương 1–4, thanh mục tiêu chương, Sổ truyện, mèo có biểu cảm |
+| M2 (đã làm) | Việc hôm nay + chuỗi ngày liên tiếp |
+| M3 | Sổ khách quen |
+| M4 | Đợt ảnh mới: nền tiệm SVG, ảnh mèo có biểu cảm, nhạc CC0 |
+| M5 | Chương 5–6, Mướp, Đêm hội Áo dài |
+| M6 | Sự kiện Tết + trang trí tiệm |
+| M7 | Lên Google Play (A4, mốc 8) |
+
+---
+
 **Nguồn kiểm tra quy định:**
 - Yêu cầu chạy thử cho tài khoản cá nhân mới: https://support.google.com/googleplay/android-developer/answer/14151465
 - Yêu cầu target API: https://developer.android.com/google/play/requirements/target-sdk

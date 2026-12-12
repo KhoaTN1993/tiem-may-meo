@@ -10,6 +10,10 @@ var _bubble: PanelContainer
 var _bubble_label: Label
 var _take: Button
 var _progress: Label
+var _chapter_title: Label
+var _chapter_goal: Label
+var _chapter_bar: ProgressBar
+var _daily_button: Button
 
 
 func _ready() -> void:
@@ -22,7 +26,11 @@ func _ready() -> void:
 	var top := MarginContainer.new()
 	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
 		top.add_theme_constant_override(side, 24)
-	top.add_child(Hud.new())
+	var top_box := VBoxContainer.new()
+	top_box.add_theme_constant_override("separation", 14)
+	top.add_child(top_box)
+	top_box.add_child(Hud.new())
+	top_box.add_child(_build_chapter_banner())
 	col.add_child(top)
 
 	_stage = Control.new()
@@ -34,7 +42,7 @@ func _ready() -> void:
 	col.add_child(_stage)
 
 	_boss = CatFigure.new()
-	_boss.setup_cat(str(Data.owner_cat.get("id", "ong_chu")), true)
+	_boss.setup_cat(str(Data.owner_cat.get("id", "ong_chu")), false)
 	_boss.garment_shape = "apron"
 	_boss.garment_color = UI.PINK
 	_stage.add_child(_boss)
@@ -64,16 +72,25 @@ func _ready() -> void:
 	_take.disabled = true
 	_take.pressed.connect(_on_take)
 	bottom.add_child(_take)
-	var row := UI.hbox(24)
-	var up := UI.button("Nâng cấp tiệm", UI.GOLD, 46)
+	var row := UI.hbox(20)
+	_daily_button = UI.button("Việc hôm nay", UI.BLUE, 42)
+	_daily_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_daily_button.size_flags_stretch_ratio = 1.4
+	_daily_button.pressed.connect(func() -> void: DailyPanel.open(self))
+	row.add_child(_daily_button)
+	var up := UI.button("Nâng cấp", UI.GOLD, 42)
 	up.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	up.pressed.connect(func() -> void: SceneRouter.go("res://scenes/upgrades.tscn"))
 	row.add_child(up)
-	var menu := UI.button("Về menu", UI.GREY, 46)
+	var menu := UI.button("Menu", UI.GREY, 42)
 	menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu.size_flags_stretch_ratio = 0.8
 	menu.pressed.connect(go_back)
 	row.add_child(menu)
 	bottom.add_child(row)
+	Daily.updated.connect(_refresh_daily_button)
+	Story.progressed.connect(_refresh_banner)
+	_refresh_daily_button()
 
 	await get_tree().process_frame
 	_layout()
@@ -88,7 +105,7 @@ func _layout() -> void:
 	var fy := _floor_y()
 	var h := minf(_stage.size.y * 0.62, 720.0)
 	_boss.size = Vector2(h * 0.55, h)
-	_boss.position = Vector2(60, fy - h * 0.62)
+	_boss.position = Vector2(60, fy - h * 0.62 - 130.0)
 	_counter.position = Vector2.ZERO
 	_counter.size = _stage.size
 	_customer.size = Vector2(h * 0.58, h)
@@ -106,12 +123,21 @@ func _customer_target_x() -> float:
 
 
 func _next() -> void:
+	_refresh_banner()
 	_progress.text = "Ngày %d · Khách %d/%d" % [GameState.day, mini(GameState.served_today + 1, GameState.CUSTOMERS_PER_DAY), GameState.CUSTOMERS_PER_DAY]
+	# Xong chương: chiếu đoạn kết trước (kể cả khi vừa hết ngày).
+	if Story.has_pending("outro"):
+		StoryScene.play(self, Story.pop_pending("outro"), _next)
+		return
 	if GameState.day_finished():
 		_show_day_summary()
 		return
 	if GameState.coupon_popup_pending:
 		_show_coupon_popup()
+		return
+	# Chương mới: chiếu đoạn mở đầu ngay trước khi khách chính của chương bước vào.
+	if Story.has_pending("intro") and not GameState.has_open_order():
+		StoryScene.play(self, Story.pop_pending("intro"), _next)
 		return
 	if not GameState.has_open_order():
 		GameState.new_order()
@@ -185,6 +211,65 @@ func go_back() -> void:
 	SceneRouter.go("res://scenes/main_menu.tscn")
 
 
+# ---------- Thanh chương truyện & nút việc hôm nay ----------
+
+## Khung nhỏ dưới thanh xu/sao: tên chương, mục tiêu, thanh tiến độ. Chạm để mở Sổ truyện.
+func _build_chapter_banner() -> PanelContainer:
+	var p := UI.panel(Color(1, 1, 1, 0.8), 32, 4, UI.GOLD)
+	var st := p.get_theme_stylebox("panel") as StyleBoxFlat
+	st.content_margin_top = 14.0
+	st.content_margin_bottom = 16.0
+	p.gui_input.connect(func(e: InputEvent) -> void:
+		if Minigame.pointer_pressed(e):
+			SceneRouter.go("res://scenes/story_book.tscn"))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(v)
+	_chapter_title = UI.label("", 38, UI.ROSE, HORIZONTAL_ALIGNMENT_LEFT)
+	_chapter_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(_chapter_title)
+	_chapter_goal = UI.label("", 36, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	_chapter_goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(_chapter_goal)
+	_chapter_bar = ProgressBar.new()
+	_chapter_bar.show_percentage = false
+	_chapter_bar.max_value = 1.0
+	_chapter_bar.custom_minimum_size = Vector2(0, 22)
+	_chapter_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chapter_bar.add_theme_stylebox_override("background", _bar_style(UI.BG_DEEP))
+	_chapter_bar.add_theme_stylebox_override("fill", _bar_style(UI.GREEN))
+	v.add_child(_chapter_bar)
+	return p
+
+
+static func _bar_style(color: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = color
+	s.set_corner_radius_all(11)
+	return s
+
+
+func _refresh_banner() -> void:
+	if _chapter_title == null:
+		return
+	if Story.all_done():
+		_chapter_title.text = "Đã xong %d chương" % Story.chapter_count()
+		_chapter_goal.text = "Chương mới sẽ có trong bản cập nhật sau. Chạm để xem lại truyện."
+		_chapter_bar.visible = false
+		return
+	var ch := Story.current_chapter()
+	_chapter_title.text = "Chương %d · %s" % [Story.chapter_index() + 1, str(ch.get("title", ""))]
+	_chapter_goal.text = " · ".join(Story.goal_lines())
+	_chapter_bar.visible = true
+	_chapter_bar.value = Story.chapter_ratio()
+
+
+func _refresh_daily_button() -> void:
+	var waiting := Daily.ready_count()
+	_daily_button.text = "Việc hôm nay (%d)" % waiting if waiting > 0 else "Việc hôm nay"
+
+
 # ---------- Vẽ khung cảnh tiệm (ảnh tạm) ----------
 # Có ảnh assets/backgrounds/shop.png thì vẽ ảnh đó thay cho hình vẽ tạm.
 
@@ -232,7 +317,8 @@ func _draw_stage() -> void:
 func _draw_counter() -> void:
 	var fy := _floor_y()
 	var top := Rect2(20, fy - 250, 520, 40)
-	var front := Rect2(40, fy - 215, 480, 300)
+	# Mặt quầy kéo xuống tới đáy khung cảnh để che chân ông chủ đứng sau quầy.
+	var front := Rect2(40, fy - 215, 480, _counter.size.y - fy + 215)
 	_counter.draw_rect(front, Color("#c98b5e"))
 	_counter.draw_rect(front, Color("#8d5a3a"), false, 5.0)
 	_counter.draw_rect(top, UI.CREAM)

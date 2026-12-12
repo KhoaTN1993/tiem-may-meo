@@ -13,6 +13,10 @@ var upgrades: Array = []
 var shop_info: Dictionary = {}
 ## Lời hướng dẫn lượt đầu: tên bước -> danh sách {text, target}.
 var tutorial: Dictionary = {}
+## Cốt truyện: danh sách chương (data/story.json).
+var chapters: Array = []
+## Việc hôm nay (data/daily.json).
+var daily: Dictionary = {}
 
 
 func _ready() -> void:
@@ -29,6 +33,8 @@ func _ready() -> void:
 	upgrades = u.get("upgrades", [])
 	shop_info = _load("res://data/shop_info.json")
 	tutorial = _load("res://data/tutorial.json").get("steps", {})
+	chapters = _load("res://data/story.json").get("chapters", [])
+	daily = _load("res://data/daily.json")
 
 
 func customer(id: String) -> Dictionary:
