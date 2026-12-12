@@ -1,0 +1,39 @@
+{
+	"_ghi_chu": "Màn Cách chơi (mở từ Sổ tay, Cài đặt và Góc trò chơi). Mỗi mục có tiêu đề, màu (rose, gold, blue, green, pink) và các dòng. Được sửa câu chữ, thêm mục.",
+	"sections": [
+		{"title": "Một ngày ở tiệm", "color": "rose", "lines": [
+			"Mỗi ngày có 5 khách. Khách nói muốn may gì: đọc kỹ loại đồ, vải và màu.",
+			"Bấm Nhận đơn, chọn đúng ba thứ khách dặn rồi bấm Bắt đầu may.",
+			"May qua 3 bước: Đo người, Cắt vải, May. Xong thì khách thử đồ và chấm sao.",
+			"Chọn đúng và may khéo (từ 85 điểm) thì được 3 sao. Xu dùng để nâng cấp tiệm và mua đồ trang trí."
+		]},
+		{"title": "Ba bước may", "color": "pink", "lines": [
+			"Đo người: thước chạy qua lại, chạm màn hình khi mũi tên hồng ở trong vùng xanh. Áo dài đo nhiều chỗ hơn.",
+			"Cắt vải: đặt ngón tay vào chấm tròn, giữ và kéo theo nét đứt. Mỗi loại đồ có đường cắt riêng.",
+			"May: giữ ngón tay để máy chạy, kéo qua trái phải cho kim nằm trên đường chỉ. Lụa trơn khó may hơn cotton.",
+			"Đang may mà quên cách chơi thì bấm nút ? ở góc trên."
+		]},
+		{"title": "Khi làm hỏng", "color": "gold", "lines": [
+			"Từ ngày 2, bước nào dưới 50 điểm là chưa đạt. Mỗi ngày được làm lại miễn phí 2 lần, sau đó xem quảng cáo để làm lại.",
+			"Cả đơn quá ẩu (dưới 40 điểm) thì khách bỏ về, không trả xu. Xem quảng cáo để khách cho may lại một lần.",
+			"Thấy khó thì bật Chế độ Thư thả trong Cài đặt: thước chậm hơn, thêm giờ, khách không bỏ về."
+		]},
+		{"title": "Thưởng thêm", "color": "green", "lines": [
+			"Đơn gấp: ít thời gian hơn, được từ 2 sao thì thưởng thêm xu.",
+			"Chuỗi 3 sao: nhiều đơn 3 sao liên tiếp thì mỗi đơn thêm xu.",
+			"Cuối ngày có thể xem quảng cáo để nhận gấp đôi xu của ngày.",
+			"Việc hôm nay: 3 việc nhỏ mỗi ngày, xong thì nhận quà. Làm nhiều ngày liền được thưởng chuỗi."
+		]},
+		{"title": "Góc trò chơi", "color": "blue", "lines": [
+			"Kệ chỉ: xếp cuộn chỉ cùng màu lên từng trục.",
+			"Ủi đồ: kéo bàn ủi cho phẳng hết nếp trước khi nguội. Được đồ phẳng phiu: đơn may sau khách trả thêm.",
+			"Xâu kim: chạm khi lỗ kim ở ngay trên sợi chỉ. Được cuộn chỉ mới: bước May dễ hơn.",
+			"Xu kiếm ở trò nào cũng dùng chung cho tiệm."
+		]},
+		{"title": "Sổ tay và tiệm thật", "color": "rose", "lines": [
+			"Sổ truyện kể chuyện của tiệm theo từng chương. Khách quen có tim: may đẹp cho họ để mở đơn đặc biệt.",
+			"Thử đồ: mặc thử các loại đồ đã may cho mèo và chụp ảnh.",
+			"Được 3 sao đủ nhiều lần thì tiệm thật tặng mã giảm giá. Xem địa chỉ ở Ghé tiệm thật Ngọc Linh."
+		]}
+	]
+}

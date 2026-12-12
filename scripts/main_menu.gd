@@ -110,11 +110,12 @@ func _refresh_daily() -> void:
 		_daily_badge.visible = Daily.ready_count() > 0
 
 
-## Sổ tay: truyện, khách quen, thử đồ, giới thiệu (gom vào một chỗ cho màn đầu gọn).
+## Sổ tay: cách chơi, truyện, khách quen, thử đồ, giới thiệu (gom vào một chỗ cho màn đầu gọn).
 func open_book() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 22)
 	var items := [
+		["Cách chơi", "help", UI.BLUE],
 		["Sổ truyện", "res://scenes/story_book.tscn", UI.GOLD],
 		["Khách quen", "res://scenes/regulars.tscn", UI.ROSE],
 		["Thử đồ", "res://scenes/free_tryon.tscn", UI.PINK],
@@ -123,7 +124,10 @@ func open_book() -> void:
 	for it: Array in items:
 		var b := UI.button(str(it[0]), it[2], 48)
 		var path := str(it[1])
-		b.pressed.connect(func() -> void: SceneRouter.go(path))
+		if path == "help":
+			b.pressed.connect(func() -> void: HelpScreen.open("res://scenes/main_menu.tscn"))
+		else:
+			b.pressed.connect(func() -> void: SceneRouter.go(path))
 		box.add_child(b)
 	Dialog.open(self, "Sổ tay", "", [{"text": "Đóng", "color": UI.GREY}], box)
 

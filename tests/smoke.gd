@@ -67,6 +67,7 @@ func _run() -> void:
 	await _test_left_customer()
 	await _test_iron()
 	await _test_needle()
+	await _test_help()
 	_test_corner_perks()
 	_test_reset()
 
@@ -80,7 +81,7 @@ func _test_all_scenes() -> void:
 		"res://scenes/order_select.tscn", "res://scenes/minigame_runner.tscn", "res://scenes/fitting_room.tscn",
 		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn",
 		"res://scenes/story_book.tscn", "res://scenes/free_tryon.tscn", "res://scenes/visit_shop.tscn",
-		"res://scenes/about.tscn", "res://scenes/minigames/measure.tscn", "res://scenes/minigames/cut.tscn",
+		"res://scenes/about.tscn", "res://scenes/help.tscn", "res://scenes/minigames/measure.tscn", "res://scenes/minigames/cut.tscn",
 		"res://scenes/minigames/sew.tscn", "res://ke_chi/menu.tscn", "res://ke_chi/game.tscn",
 	]
 	for path: String in scenes:
@@ -507,6 +508,63 @@ func _test_needle() -> void:
 
 
 ## Phần thưởng của Góc trò chơi dùng được trong tiệm; việc hôm nay đếm đúng.
+## Màn Cách chơi, nút ? khi may, và các lời nhắc một lần.
+func _test_help() -> void:
+	var help := await _open("res://scenes/help.tscn")
+	check(help.sections.size() >= 5, "Cách chơi có đủ các mục")
+	check(help.find_children("*", "Label", true, false).size() > 20, "Cách chơi có nội dung")
+	await _close(help)
+	var menu := await _open("res://scenes/main_menu.tscn")
+	UI.open_settings(menu)
+	await _frames()
+	var has_how := false
+	for b: Node in menu.find_children("*", "Button", true, false):
+		if (b as Button).text == "Cách chơi":
+			has_how = true
+	check(has_how, "Cài đặt có nút Cách chơi")
+	await _close(menu)
+
+	GameState.guide_seen = []
+	var corner := await _open("res://scenes/game_corner.tscn")
+	await _frames()
+	check(_tuts(corner).size() == 1, "lần đầu vào Góc trò chơi: ông chủ giới thiệu")
+	await _close(corner)
+	corner = await _open("res://scenes/game_corner.tscn")
+	await _frames()
+	check(_tuts(corner).is_empty(), "lần sau vào Góc trò chơi không giới thiệu lại")
+	await _close(corner)
+
+	var keep_done := GameState.tutorial_done
+	GameState.tutorial_done = true
+	GameState.ensure_demo_order()
+	var runner := await _open("res://scenes/minigame_runner.tscn")
+	await _frames(3)
+	check(_tuts(runner).is_empty(), "đã xong hướng dẫn: vào may không bị chỉ lại")
+	runner.help_button.pressed.emit()
+	await _frames()
+	var game: Node = runner.get("_game")
+	check(_tuts(runner).size() == 1 and game.process_mode == Node.PROCESS_MODE_DISABLED, "nút ? khi may: dừng bước và nhắc cách chơi")
+	for t: Node in _tuts(runner):
+		(t as Tutorial)._close()
+	await _frames(3)
+	check(game.process_mode != Node.PROCESS_MODE_DISABLED, "đóng lời nhắc thì chơi tiếp")
+	await _close(runner)
+
+	var keep_day := GameState.day
+	var keep_relaxed := GameState.relaxed
+	GameState.day = maxi(GameState.day, int(GameState.diff("from_day", 2)))
+	GameState.relaxed = false
+	GameState.guide_seen = []
+	var shop := await _open("res://scenes/shop.tscn")
+	await get_tree().create_timer(2.5).timeout
+	var seen := not GameState.guide_wants("hard_start") or not GameState.guide_wants("rush")
+	check(seen and _tuts(shop).size() == 1, "ngày khó đầu tiên: ông chủ nhắc luật mới một lần")
+	await _close(shop)
+	GameState.day = keep_day
+	GameState.relaxed = keep_relaxed
+	GameState.tutorial_done = keep_done
+
+
 func _test_corner_perks() -> void:
 	GameState.reset_all()
 	GameState.day = 3

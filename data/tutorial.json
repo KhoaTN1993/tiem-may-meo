@@ -11,6 +11,17 @@
 			{"text": "Xâu được càng nhiều kim, kim lắc càng nhanh và lỗ càng nhỏ. Trượt 3 lần là hết lượt."},
 			{"text": "Cứ 5 kim được 1 cuộn chỉ mới. Có cuộn chỉ thì bước May ở tiệm êm tay hơn."}
 		],
+		"corner": [
+			{"text": "Đây là Góc trò chơi. Mỗi trò cho xu dùng chung với tiệm, và quà riêng giúp may đơn dễ hơn.", "target": "list"},
+			{"text": "Lần đầu vào trò nào tôi cũng chỉ cách chơi. Quên thì bấm nút ? trong trò, hoặc nút Cách chơi ở dưới."}
+		],
+		"hard_start": [
+			{"text": "Từ hôm nay khách khó tính hơn. Bước nào dưới 50 điểm là chưa đạt, mỗi ngày được làm lại miễn phí 2 lần.", "target": "bubble"},
+			{"text": "Đồ quá ẩu thì khách bỏ về, không trả xu. Thấy khó thì bật Chế độ Thư thả trong Cài đặt nhé."}
+		],
+		"rush": [
+			{"text": "Khách này đang gấp! Mỗi bước ít thời gian hơn, nhưng được từ 2 sao thì thưởng thêm xu.", "target": "bubble"}
+		],
 		"menu_daily": [
 			{"text": "Mỗi ngày tôi giao 3 việc nhỏ. Làm xong thì bấm vào đây nhận quà nhé!", "target": "daily"}
 		],

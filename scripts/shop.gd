@@ -186,6 +186,17 @@ func _say(text: String) -> void:
 	if GameState.tutorial_wants("shop"):
 		await get_tree().create_timer(0.35).timeout
 		Tutorial.run(self, "shop", {"bubble": _bubble, "take": _take})
+	elif GameState.tutorial_done:
+		# Lần đầu gặp luật mới: ông chủ nói một lần.
+		var guide := ""
+		if GameState.is_rush():
+			guide = "rush"
+		elif GameState.strict():
+			guide = "hard_start"
+		if guide != "" and GameState.guide_wants(guide):
+			await get_tree().create_timer(0.35).timeout
+			if is_inside_tree():
+				Tutorial.once(self, guide, {"bubble": _bubble, "take": _take})
 
 
 func _on_take() -> void:
