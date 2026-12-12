@@ -16,7 +16,9 @@ config/version="0.1.0"
 run/main_scene="res://scenes/main_menu.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.svg"
+config/icon="res://assets/icon/icon.png"
+boot_splash/bg_color=Color(0.99215686, 0.90588236, 0.93333334, 1)
+boot_splash/image="res://assets/ui/splash.png"
 
 [autoload]
 
