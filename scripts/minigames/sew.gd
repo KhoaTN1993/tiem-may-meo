@@ -1,7 +1,8 @@
 extends Minigame
 ## Mini-game MAY: giữ ngón tay để máy chạy (vải trượt xuống), di trái/phải để kim
 ## nằm trên đường may. Mũi đúng xanh, lệch đỏ. 12 giây. Điểm = tỉ lệ mũi đúng.
-## Độ khó: params "sew_speed" (1.0 = nhanh nhất; máy may mới làm nhỏ lại).
+## Độ khó: params "sew_speed" (máy may mới làm nhỏ lại, vải dày và ngày càng về sau làm lớn lên),
+## "sew_tolerance" (độ lệch kim cho phép, lụa khó hơn) và "time_factor" (đơn gấp ít thời gian hơn).
 
 const DURATION := 12.0
 const GAP := 36.0
@@ -9,6 +10,9 @@ const TOLERANCE := 55.0
 const BASE_SPEED := 280.0
 
 var _speed := BASE_SPEED
+var _tolerance := TOLERANCE
+var _duration := DURATION
+var _was_ok := true
 var _scroll := 0.0
 var _next_stitch := 0.0
 var _needle_x := 540.0
@@ -26,6 +30,8 @@ var _hint: Label
 
 func _ready() -> void:
 	_speed = BASE_SPEED * float(param("sew_speed", 1.0))
+	_tolerance = float(param("sew_tolerance", TOLERANCE))
+	_duration = DURATION * float(param("time_factor", 1.0))
 	_color = Color(str(param("fabric_color", "#f29bb8"))).lightened(0.15)
 	_phase = randf() * TAU
 	_title = UI.label("May", 64, UI.ROSE)
@@ -58,7 +64,7 @@ func _path_x(w: float) -> float:
 
 
 func _expected() -> float:
-	return DURATION * _speed / GAP
+	return _duration * _speed / GAP
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -85,12 +91,15 @@ func _process(delta: float) -> void:
 	if _holding:
 		_scroll += _speed * delta
 		while _scroll >= _next_stitch:
-			var ok := absf(_needle_x - _path_x(_next_stitch)) < TOLERANCE
+			var ok := absf(_needle_x - _path_x(_next_stitch)) < _tolerance
 			_stitches.append(Vector3(_next_stitch, _needle_x, 1.0 if ok else 0.0))
 			if ok:
 				_ok += 1
+			elif _was_ok:
+				UI.buzz(false)
+			_was_ok = ok
 			_next_stitch += GAP
-	if _time >= DURATION:
+	if _time >= _duration:
 		_holding = false
 		Audio.loop_stop()
 		Audio.play("ting")
@@ -125,7 +134,7 @@ func _draw() -> void:
 		draw_line(Vector2(s.y, sy - 13.0), Vector2(s.y, sy + 13.0), col, 7.0)
 	# Máy may: đầu máy và kim
 	var ny := _needle_y()
-	var on_path := absf(_needle_x - _path_x(_scroll)) < TOLERANCE
+	var on_path := absf(_needle_x - _path_x(_scroll)) < _tolerance
 	draw_rect(Rect2(_needle_x - 80, ny - 300, 160, 200), Color("#eceff1"))
 	draw_rect(Rect2(_needle_x - 80, ny - 300, 160, 200), Color("#78909c"), false, 6.0)
 	draw_line(Vector2(_needle_x, ny - 100), Vector2(_needle_x, ny), Color("#546e7a"), 8.0)
@@ -133,7 +142,7 @@ func _draw() -> void:
 	# Thanh thời gian + điểm tạm
 	var bar := Rect2(60, 140, size.x - 120, 36)
 	draw_rect(bar, Color(1, 1, 1, 0.6))
-	var frac := 1.0 - _time / DURATION
+	var frac := 1.0 - _time / _duration
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), UI.GREEN.lerp(UI.ROSE, 1.0 - frac))
 	var font := get_theme_default_font()
 	draw_string(font, Vector2(0, 240), "Mũi đúng: %d" % _ok, HORIZONTAL_ALIGNMENT_CENTER, size.x, 44, UI.TEXT)

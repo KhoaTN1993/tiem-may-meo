@@ -1,0 +1,15 @@
+{
+	"_ghi_chu": "Độ khó (đợt 1, 12/12/2026). fail_score: điểm một bước may dưới mức này là chưa đạt, được mời làm lại (free_retries_per_day lượt miễn phí mỗi ngày, hết thì xem quảng cáo). leave_score: điểm cả đơn dưới mức này thì khách bỏ về, 0 sao 0 xu (một lần xin may lại bằng quảng cáo). Cả hai chỉ áp dụng từ ngày from_day và tắt ở chế độ Thư thả. speed_per_day/speed_max_days: thước đo chạy nhanh dần theo ngày. zone_shrink_per_day/zone_min_factor: vùng xanh hẹp dần (thước dây nâng cấp vẫn nới ra). sew_speed_per_day: máy may nhanh dần. rush: đơn gấp từ from_day, cứ every khách thường có một đơn gấp, thời gian cắt/may nhân time_factor, được từ 2 sao thì thưởng thêm bonus (phần của tiền công). combo: chuỗi đơn 3 sao liên tiếp, từ đơn thứ min được thêm bonus_per xu cho mỗi đơn trong chuỗi, tối đa cap. relaxed: chế độ Thư thả (thước chậm hơn, vùng rộng hơn, thêm thời gian, không trượt bước, khách không bỏ về).",
+	"from_day": 2,
+	"fail_score": 50,
+	"free_retries_per_day": 2,
+	"leave_score": 40,
+	"speed_per_day": 0.035,
+	"speed_max_days": 20,
+	"zone_shrink_per_day": 0.0125,
+	"zone_min_factor": 0.72,
+	"sew_speed_per_day": 0.015,
+	"rush": {"from_day": 4, "every": 4, "time_factor": 0.75, "bonus": 0.5},
+	"combo": {"min": 2, "bonus_per": 5, "cap": 25},
+	"relaxed": {"speed": 0.8, "zone": 1.4, "time": 1.25}
+}

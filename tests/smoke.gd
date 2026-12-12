@@ -24,6 +24,8 @@ func _ready() -> void:
 	GameState.reset_all()
 	SaveGame.load_data()
 	Ads.stub_delay = 0.05
+	# Không cho đổi màn thật: SceneRouter.go() sẽ thay luôn màn kiểm tra này và làm nó dừng giữa chừng.
+	SceneRouter.set("_busy", true)
 	await _run()
 	print("--- smoke: %d checks, %d failures ---" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)
@@ -52,6 +54,9 @@ func _run() -> void:
 	await _test_shared_coins()
 	await _test_ke_chi_menu()
 	await _test_ke_chi_game()
+	_test_difficulty()
+	await _test_retry_dialog()
+	await _test_left_customer()
 	_test_reset()
 
 
@@ -187,3 +192,177 @@ func _test_reset() -> void:
 	GameState.reset_all()
 	check(SaveGame.level == 1 and GameState.coins == 0, "chơi lại từ đầu xoá cả tiến trình Kệ chỉ")
 	check(bool(SaveGame.data["no_ads"]), "chơi lại từ đầu vẫn giữ gói bỏ quảng cáo đã mua")
+
+
+func _plain_order(right: bool, score: int, rush: bool = false) -> void:
+	var cid := str((Data.customers[0] as Dictionary).get("id", "bin"))
+	GameState.order = {
+		"customer": cid,
+		"request": {"garment": "vest", "fabric": "cotton", "color": "navy", "text": "thử"},
+		"choice": {}, "scores": {}, "rush": rush,
+	}
+	if right:
+		GameState.set_choice("vest", "cotton", "navy")
+	else:
+		GameState.set_choice("quan_tay", "kaki", "do")
+	for id: String in GameState.MINIGAMES:
+		GameState.set_minigame_score(id, score)
+
+
+## Độ khó đợt 1: trượt bước, lượt làm lại, khách bỏ về, đơn gấp, chuỗi 3 sao, gấp đôi xu, Thư thả.
+func _test_difficulty() -> void:
+	GameState.reset_all()
+	check(not Data.difficulty.is_empty(), "đọc được data/difficulty.json")
+	check(GameState.fail_score() < 0, "ngày 1 chưa có trượt bước")
+	GameState.day = 3
+	check(GameState.fail_score() == 50, "từ ngày 2 có trượt bước dưới 50 điểm")
+	GameState.set_relaxed(true)
+	check(GameState.fail_score() < 0, "Thư thả: không trượt bước")
+	GameState.set_relaxed(false)
+	check(GameState.free_retries_left() == 2, "2 lượt làm lại miễn phí mỗi ngày")
+	check(GameState.use_free_retry() and GameState.use_free_retry(), "dùng được 2 lượt")
+	check(not GameState.use_free_retry() and GameState.free_retries_left() == 0, "hết lượt thì không dùng được")
+	GameState.start_new_day()
+	check(GameState.free_retries_left() == 2, "sang ngày mới có lại lượt làm lại")
+
+	# Tham số mini-game: khó dần theo ngày, theo kiểu đồ và loại vải.
+	_plain_order(true, 90)
+	GameState.day = 1
+	var p1 := GameState.minigame_params()
+	GameState.day = 15
+	var p15 := GameState.minigame_params()
+	check(float(p15["speed"]) > float(p1["speed"]), "thước chạy nhanh hơn ở ngày 15")
+	check(float(p15["zone_width"]) < float(p1["zone_width"]), "vùng xanh hẹp hơn ở ngày 15")
+	check(float(p15["sew_speed"]) > float(p1["sew_speed"]), "máy may nhanh hơn ở ngày 15")
+	check((p15["measure_parts"] as Array).has("ngực"), "vest đo ngực")
+	check((p15["cut_shape"] as Array).size() >= 4, "vest có đường phấn riêng")
+	GameState.set_choice("ao_dai", "lua", "do")
+	var pl := GameState.minigame_params()
+	check(float(pl["sew_tolerance"]) < float(p15["sew_tolerance"]), "lụa khó may hơn cotton")
+	check((pl["measure_parts"] as Array).has("tà áo"), "áo dài đo tà áo")
+	GameState.order["rush"] = true
+	check(float(GameState.minigame_params()["time_factor"]) < 1.0, "đơn gấp ít thời gian hơn")
+	GameState.set_relaxed(true)
+	var pr := GameState.minigame_params()
+	check(float(pr["zone_width"]) > float(pl["zone_width"]), "Thư thả: vùng xanh rộng hơn")
+	GameState.set_relaxed(false)
+	for n in 12:
+		GameState.total_served = n
+		if GameState._roll_rush():
+			check((n + 1) % 4 == 0, "đơn gấp cứ 4 khách một lần")
+	GameState.day = 2
+	GameState.total_served = 3
+	check(not GameState._roll_rush(), "chưa có đơn gấp trước ngày 4")
+
+	# Khách bỏ về và xin may lại.
+	GameState.day = 5
+	GameState.served_today = 0
+	var coins_before := GameState.coins
+	var total_before := GameState.total_served
+	_plain_order(false, 10)
+	var r := GameState.finish_order()
+	check(bool(r.get("left", false)) and int(r["stars"]) == 0 and int(r["coins"]) == 0, "may quá ẩu thì khách bỏ về, 0 sao 0 xu")
+	check(GameState.coins == coins_before and GameState.total_served == total_before, "khách bỏ về không cộng xu và không tính khách đã may")
+	check(GameState.served_today == 1, "khách bỏ về vẫn tính là một lượt trong ngày")
+	check(GameState.can_redo_order(), "được xin may lại")
+	check(GameState.redo_order() and GameState.has_open_order() and GameState.served_today == 0, "may lại: mở lại đơn, trả lại lượt")
+	for id: String in GameState.MINIGAMES:
+		GameState.set_minigame_score(id, 100)
+	r = GameState.finish_order()
+	check(not bool(r.get("left", false)), "may lại tốt thì khách nhận đồ")
+	check(not GameState.can_redo_order(), "mỗi đơn chỉ xin may lại một lần")
+	GameState.set_relaxed(true)
+	_plain_order(false, 10)
+	check(not bool(GameState.finish_order().get("left", false)), "Thư thả: khách không bỏ về")
+	GameState.set_relaxed(false)
+
+	# Chuỗi 3 sao và đơn gấp.
+	GameState.combo = 0
+	_plain_order(true, 100)
+	var a := GameState.finish_order()
+	_plain_order(true, 100, true)
+	var b := GameState.finish_order()
+	check(int(a.get("combo_bonus", 0)) == 0 and int(b.get("combo_bonus", 0)) == 10, "đơn 3 sao thứ 2 liên tiếp có thưởng chuỗi")
+	check(int(b.get("rush_bonus", 0)) > 0, "đơn gấp được 2 sao trở lên có thưởng thêm")
+	_plain_order(true, 30)
+	GameState.finish_order()
+	check(GameState.combo == 0, "đơn dưới 3 sao làm mất chuỗi")
+
+	# Gấp đôi xu cuối ngày.
+	check(GameState.can_double_day(), "có xu trong ngày thì được nhận gấp đôi")
+	var before := GameState.coins
+	var add := GameState.double_day_coins()
+	check(add == GameState.day_coins and GameState.coins == before + add, "nhận gấp đôi cộng đúng số xu trong ngày")
+	check(not GameState.can_double_day() and GameState.double_day_coins() == 0, "mỗi ngày nhận gấp đôi một lần")
+
+
+## Màn may: bước chưa đạt thì hiện hộp làm lại; bấm làm lại miễn phí thì chơi lại bước đó.
+func _test_retry_dialog() -> void:
+	GameState.reset_all()
+	GameState.day = 3
+	_plain_order(true, 90)
+	var runner := await _open("res://scenes/minigame_runner.tscn")
+	runner.call("_on_finished", 10)
+	await _frames()
+	var retry: Button = null
+	var keep: Button = null
+	for btn in runner.find_children("*", "Button", true, false):
+		if (btn as Button).text == "Làm lại (miễn phí)":
+			retry = btn
+		elif (btn as Button).text.begins_with("Giữ điểm"):
+			keep = btn
+	check(retry != null and keep != null, "bước dưới 50 điểm hiện nút làm lại và giữ điểm")
+	if retry:
+		retry.pressed.emit()
+		await _frames()
+		check(GameState.free_retries_left() == 1 and int(runner.get("_step")) == 0, "làm lại miễn phí: còn 1 lượt, vẫn ở bước Đo")
+	GameState.retries_used = 2
+	GameState.retry_day = GameState.day
+	runner.call("_on_finished", 10)
+	await _frames()
+	var ad_btn: Button = null
+	for btn in runner.find_children("*", "Button", true, false):
+		if (btn as Button).text == "Xem quảng cáo để làm lại":
+			ad_btn = btn
+	check(ad_btn != null, "hết lượt miễn phí thì mời xem quảng cáo để làm lại")
+	if ad_btn:
+		Ads.calls.clear()
+		ad_btn.pressed.emit()
+		await get_tree().create_timer(0.3).timeout
+		check(Ads.calls.has("rewarded:retry_step") and int(runner.get("_step")) == 0, "xem quảng cáo xong thì làm lại bước đó")
+	runner.call("_on_finished", 80)
+	await _frames()
+	var plain_next := false
+	for btn in runner.find_children("*", "Button", true, false):
+		if (btn as Button).text == "Tiếp":
+			plain_next = true
+	check(plain_next, "bước đạt điểm thì chỉ có nút Tiếp")
+	await _close(runner)
+	# Đường phấn theo kiểu đồ ở bước Cắt.
+	var cut: Minigame = load("res://scenes/minigames/cut.tscn").instantiate()
+	cut.setup({"cut_shape": Data.cut_shapes["pants"], "time_factor": 0.75})
+	add_child(cut)
+	await _frames()
+	check((cut.get("_shape") as Array).size() == (Data.cut_shapes["pants"] as Array).size(), "bước Cắt dùng đường phấn của quần")
+	check(is_equal_approx(float(cut.get("_duration")), 7.5), "đơn gấp: bước Cắt còn 7,5 giây")
+	await _close(cut)
+
+
+## Phòng thử đồ: khách bỏ về thì có hộp mời xem quảng cáo để may lại.
+func _test_left_customer() -> void:
+	GameState.reset_all()
+	GameState.day = 5
+	_plain_order(false, 5)
+	var room := await _open("res://scenes/fitting_room.tscn")
+	await get_tree().create_timer(2.0).timeout
+	var redo: Button = null
+	for btn in room.find_children("*", "Button", true, false):
+		if (btn as Button).text == "Xem quảng cáo, may lại":
+			redo = btn
+	check(redo != null, "khách bỏ về: có nút xem quảng cáo để may lại")
+	if redo:
+		redo.pressed.emit()
+		await get_tree().create_timer(0.3).timeout
+		check(Ads.calls.has("rewarded:redo_order") and GameState.has_open_order(), "xem quảng cáo xong thì đơn được may lại")
+	await _close(room)
+	GameState.clear_order()

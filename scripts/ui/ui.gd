@@ -160,15 +160,27 @@ static func toast(parent: Control, text: String) -> void:
 	t.tween_callback(p.queue_free)
 
 
-## Hộp thoại Cài đặt: bật/tắt nhạc, tiếng, chơi lại từ đầu.
+## Rung nhẹ khi chạm đúng (ngắn) hoặc sai (dài hơn), nếu bật Rung và máy có hỗ trợ.
+static func buzz(good: bool) -> void:
+	if not GameState.haptics_on:
+		return
+	if OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+		Input.vibrate_handheld(25 if good else 70)
+
+
+## Hộp thoại Cài đặt: bật/tắt nhạc, tiếng, rung, chế độ Thư thả, chơi lại từ đầu.
 static func open_settings(parent: Control) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 24)
 	var music := button("", PINK)
 	var sfx := button("", PINK)
+	var haptics := button("", PINK)
+	var relaxed := button("", PINK)
 	var refresh := func() -> void:
 		music.text = "Nhạc nền: " + ("Bật" if GameState.music_on else "Tắt")
 		sfx.text = "Tiếng động: " + ("Bật" if GameState.sfx_on else "Tắt")
+		haptics.text = "Rung: " + ("Bật" if GameState.haptics_on else "Tắt")
+		relaxed.text = "Chế độ Thư thả: " + ("Bật" if GameState.relaxed else "Tắt")
 	refresh.call()
 	var on_music := func() -> void:
 		GameState.set_music(not GameState.music_on)
@@ -176,8 +188,20 @@ static func open_settings(parent: Control) -> void:
 	var on_sfx := func() -> void:
 		GameState.set_sfx(not GameState.sfx_on)
 		refresh.call()
+	var on_haptics := func() -> void:
+		GameState.set_haptics(not GameState.haptics_on)
+		refresh.call()
+	var on_relaxed := func() -> void:
+		GameState.set_relaxed(not GameState.relaxed)
+		refresh.call()
+		if GameState.relaxed:
+			toast(parent, "Thư thả: thước chậm hơn, thêm giờ, khách không bỏ về")
+		else:
+			toast(parent, "Đã tắt Thư thả: tiệm đông khách và khó dần theo ngày")
 	music.pressed.connect(on_music)
 	sfx.pressed.connect(on_sfx)
+	haptics.pressed.connect(on_haptics)
+	relaxed.pressed.connect(on_relaxed)
 	var do_reset := func() -> void:
 		GameState.reset_all()
 		SceneRouter.go("res://scenes/main_menu.tscn")
@@ -195,6 +219,8 @@ static func open_settings(parent: Control) -> void:
 	reset.pressed.connect(ask_reset)
 	box.add_child(music)
 	box.add_child(sfx)
+	box.add_child(haptics)
+	box.add_child(relaxed)
 	box.add_child(tutorial)
 	box.add_child(reset)
 	Dialog.open(parent, "Cài đặt", "", [{"text": "Xong", "color": ROSE}], box)

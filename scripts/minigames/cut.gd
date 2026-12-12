@@ -1,5 +1,6 @@
 extends Minigame
-## Mini-game CẮT: giữ ngón tay kéo theo đường phấn nét đứt (thân áo) trong 10 giây.
+## Mini-game CẮT: giữ ngón tay kéo theo đường phấn nét đứt trong 10 giây.
+## Đường phấn theo kiểu đồ (params "cut_shape", mặc định thân áo); "time_factor" đổi thời gian (đơn gấp ít hơn).
 ## Điểm = phần đường đã cắt qua × độ chính xác (khoảng cách trung bình tới đường phấn).
 
 const DURATION := 10.0
@@ -22,7 +23,9 @@ var _dist_sum := 0.0
 var _dist_n := 0
 var _cutting := false
 var _started := false
+var _duration := DURATION
 var _time_left := DURATION
+var _shape: Array[Vector2] = []
 var _color := Color("#f6d6e0")
 var _chalk := Color.WHITE
 var _title: Label
@@ -32,6 +35,15 @@ var _anim := 0.0
 
 func _ready() -> void:
 	_color = Color(str(param("fabric_color", "#f29bb8")))
+	_duration = DURATION * float(param("time_factor", 1.0))
+	_time_left = _duration
+	_shape = SHAPE.duplicate()
+	var custom: Array = param("cut_shape", [])
+	if custom.size() >= 4:
+		_shape.clear()
+		for pt: Variant in custom:
+			var xy: Array = pt
+			_shape.append(Vector2(float(xy[0]), float(xy[1])))
 	_chalk = Color("#3f63c9") if _color.get_luminance() > 0.65 else Color.WHITE
 	_title = UI.label("Cắt vải", 64, UI.ROSE)
 	add_child(_title)
@@ -50,7 +62,7 @@ func _layout() -> void:
 	var side := minf(_fabric.size.x, _fabric.size.y) * 0.96
 	var origin := _fabric.get_center() - Vector2(side, side) / 2.0
 	_path = PackedVector2Array()
-	for v: Vector2 in SHAPE:
+	for v: Vector2 in _shape:
 		_path.append(origin + v * side)
 	_dense = PackedVector2Array()
 	for i in _path.size() - 1:
@@ -124,6 +136,7 @@ func _end() -> void:
 	var avg := _dist_sum / maxf(1.0, _dist_n)
 	var accuracy := clampf(1.0 - (avg - 12.0) / 70.0, 0.0, 1.0)
 	var coverage := _coverage()
+	UI.buzz(coverage > 0.9 and accuracy > 0.7)
 	Audio.play("ting" if coverage > 0.9 and accuracy > 0.7 else "star")
 	finish(roundi(100.0 * coverage * (0.4 + 0.6 * accuracy)))
 
@@ -146,7 +159,7 @@ func _draw() -> void:
 	# Thanh thời gian
 	var bar := Rect2(60, 140, size.x - 120, 36)
 	draw_rect(bar, Color(1, 1, 1, 0.6))
-	var frac := _time_left / DURATION
+	var frac := _time_left / _duration
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), UI.GREEN.lerp(UI.ROSE, 1.0 - frac))
 	# Đường phấn
 	for i in _path.size() - 1:

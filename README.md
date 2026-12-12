@@ -44,7 +44,8 @@
 - **Trang trí tiệm:** chậu cây, đèn nháy, giấy dán tường…
 - **Góc trò chơi:** chơi thêm **Kệ chỉ** (xếp cuộn chỉ cùng màu, gộp từ game Mèo Xếp Chỉ), xu dùng chung với tiệm; sắp có Ủi đồ, Xâu kim.
 - **Ghé tiệm thật:** địa chỉ, giờ mở cửa, mở bản đồ, Zalo, gọi điện; xong chương được tặng mã giảm giá dùng ở tiệm.
-- Không đăng nhập, chơi không cần mạng. Bản Android có quảng cáo tuỳ chọn để nhận thêm lượt và gói Bỏ quảng cáo.
+- Khó dần theo ngày: thước nhanh hơn, vùng xanh hẹp hơn, đơn gấp, may ẩu là khách bỏ về; chuỗi đơn 3 sao có thưởng. Ai muốn chơi nhẹ nhàng thì bật Chế độ Thư thả trong Cài đặt.
+- Không đăng nhập, chơi không cần mạng. Bản Android có quảng cáo tuỳ chọn để làm lại bước may, xin khách cho may lại, nhận gấp đôi xu cuối ngày, thêm lượt ở Kệ chỉ, và gói Bỏ quảng cáo.
 
 Game làm để quảng bá cho tiệm may Ngọc Linh ngoài đời, dùng chung dàn nhân vật mèo với các clip của tiệm.
 
