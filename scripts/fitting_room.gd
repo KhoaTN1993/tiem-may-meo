@@ -29,6 +29,7 @@ func _ready() -> void:
 	_cat = CatFigure.new()
 	_cat.setup_cat(str(order.get("customer", "bin")), true)
 	_cat.wear(str(choice.get("garment", "")), Data.color_value(str(choice.get("color", ""))), str(choice.get("pattern", "")))
+	_cat.fancy_buttons = int(_result.get("button_bonus", 0)) > 0
 	add_child(_cat)
 
 	for i in 3:
@@ -188,6 +189,8 @@ func _finish_sequence() -> void:
 		extras.append("%d xu đồ phẳng phiu" % int(_result.get("flat_bonus", 0)))
 	if int(_result.get("pattern_bonus", 0)) > 0:
 		extras.append("%d xu đồ có họa tiết" % int(_result.get("pattern_bonus", 0)))
+	if int(_result.get("button_bonus", 0)) > 0:
+		extras.append("%d xu cúc đẹp" % int(_result.get("button_bonus", 0)))
 	if not extras.is_empty():
 		_coins.text += " (có " + ", ".join(extras) + ")"
 	create_tween().tween_property(_receipt, "modulate:a", 1.0, 0.3)

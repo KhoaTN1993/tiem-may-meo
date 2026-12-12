@@ -135,5 +135,28 @@
 		"coins_per_quilt": 6,
 		"scraps_per_run": 3,
 		"max_pieces": 10
+	},
+	"ghep_cuc": {
+		"_ghi_chu": "Ghép cúc áo: đổi chỗ hai cúc cạnh nhau để có hàng 3 cúc cùng loại trở lên; hàng 4 cúc quét sạch cả hàng (hoặc cột). Bàn cols × rows ô, kinds loại cúc. Khách thứ k (đếm từ 0) dùng orders[k] = [số loại cúc cần, số cúc mỗi loại, số nước đổi]; hết danh sách thì giữ dòng cuối và mỗi khách sau cần thêm count_step cúc mỗi loại (không quá count_max). Hết nước: xem quảng cáo thêm extra_moves nước (một lần mỗi lượt). Mỗi khách xong được coins_per_order xu, cộng coins_per_move_left xu cho mỗi nước còn dư, và 1 cúc đẹp (tối đa buttons_per_run mỗi lượt, giữ tối đa fancy_cap). Đơn may sau đó dùng 1 cúc đẹp: khách trả thêm fancy_bonus (0.15 = 15%). Gom đủ need_buttons ở data/decor.json thì nhận Lọ cúc đẹp bày trên quầy.",
+		"cols": 7,
+		"rows": 8,
+		"kinds": 6,
+		"orders": [
+			[1, 10, 12],
+			[2, 8, 12],
+			[2, 10, 13],
+			[2, 12, 14],
+			[3, 10, 15],
+			[3, 12, 15],
+			[3, 14, 16]
+		],
+		"count_step": 1,
+		"count_max": 20,
+		"extra_moves": 5,
+		"coins_per_order": 5,
+		"coins_per_move_left": 1,
+		"buttons_per_run": 3,
+		"fancy_cap": 10,
+		"fancy_bonus": 0.15
 	}
 }

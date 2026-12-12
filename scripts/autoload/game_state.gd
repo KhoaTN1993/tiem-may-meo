@@ -476,6 +476,43 @@ func quilt_params(k: int) -> Dictionary:
 	}
 
 
+## Cúc đẹp (từ Ghép cúc áo) đang giữ: mỗi chiếc làm đơn may sau đó được trả thêm.
+func fancy_buttons() -> int:
+	return int(corner_state.get("fancy_buttons", 0))
+
+
+## Tổng số cúc đẹp đã từng gom (để nhận Lọ cúc đẹp ở màn Trang trí).
+func buttons_total() -> int:
+	return int(corner_state.get("buttons_total", 0))
+
+
+## Cộng cúc đẹp, không quá mức giữ tối đa. Trả số thật sự được cộng (tổng đã gom vẫn tính đủ n).
+func add_fancy_buttons(n: int) -> int:
+	var cap := int(corner_cfg("ghep_cuc").get("fancy_cap", 10))
+	var before := fancy_buttons()
+	corner_state["fancy_buttons"] = clampi(before + n, 0, cap)
+	corner_state["buttons_total"] = buttons_total() + maxi(n, 0)
+	_commit()
+	return fancy_buttons() - before
+
+
+## Khách thứ k (0, 1, 2...) của Ghép cúc áo: {"targets": {loại cúc: số cần}, "moves": số nước}.
+## Loại cúc được chọn bằng rng để mỗi lượt khác nhau.
+func button_order(k: int, rng: RandomNumberGenerator) -> Dictionary:
+	var c := corner_cfg("ghep_cuc")
+	var orders: Array = c.get("orders", [[2, 10, 14]])
+	var o: Array = orders[mini(k, orders.size() - 1)]
+	var count := int(o[1])
+	if k >= orders.size():
+		count = mini(count + int(c.get("count_step", 1)) * (k - orders.size() + 1), int(c.get("count_max", 20)))
+	var pool: Array = range(int(c.get("kinds", 6)))
+	var targets := {}
+	for i in mini(int(o[0]), pool.size()):
+		var kind: int = pool.pop_at(rng.randi_range(0, pool.size() - 1))
+		targets[kind] = count
+	return {"targets": targets, "moves": int(o[2])}
+
+
 # ---------- Nâng cấp ----------
 
 func upgrade_level(id: String) -> int:
@@ -604,11 +641,16 @@ func shown_decor() -> Array:
 	return (decor_state.get("shown", []) as Array).duplicate()
 
 
+## Đồ cần gom đủ cúc đẹp (need_buttons) thì đã đủ chưa. Đồ thường luôn true.
+func decor_ready(id: String) -> bool:
+	return buttons_total() >= int(Data.decor_item(id).get("need_buttons", 0))
+
+
 ## Mua đồ trang trí: trừ xu, bày luôn. Trả về false nếu đã có hoặc không đủ xu.
 func buy_decor(id: String) -> bool:
 	var item := Data.decor_item(id)
 	var price := int(item.get("price", 0))
-	if item.is_empty() or decor_owned(id) or coins < price:
+	if item.is_empty() or decor_owned(id) or coins < price or not decor_ready(id):
 		return false
 	coins -= price
 	var owned: Array = decor_state.get("owned", [])
@@ -871,6 +913,12 @@ func finish_order() -> Dictionary:
 	if not left and got >= 2 and not str(choice.get("pattern", "tron")) in ["", "tron"]:
 		pattern_bonus = roundi(price * mult * Data.pattern_bonus)
 	earned += pattern_bonus
+	# Cúc đẹp (gom ở Ghép cúc áo): khách trả thêm một phần tiền công.
+	var button_bonus := 0
+	if not left and fancy_buttons() > 0:
+		button_bonus = roundi(price * mult * float(corner_cfg("ghep_cuc").get("fancy_bonus", 0.15)))
+		corner_state["fancy_buttons"] = fancy_buttons() - 1
+	earned += button_bonus
 	# Chuỗi đơn 3 sao liên tiếp.
 	combo = combo + 1 if got == 3 else 0
 	var streak_bonus := combo_bonus(combo)
@@ -900,7 +948,7 @@ func finish_order() -> Dictionary:
 		coupon_unlocked = true
 		coupon_popup_pending = true
 
-	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus, "event": bool(req.get("event", false)), "rare": bool(req.get("rare", false)), "left": false, "rush_bonus": rush_bonus, "combo": combo, "combo_bonus": streak_bonus, "flat_bonus": flat_bonus, "pattern_bonus": pattern_bonus}
+	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus, "event": bool(req.get("event", false)), "rare": bool(req.get("rare", false)), "left": false, "rush_bonus": rush_bonus, "combo": combo, "combo_bonus": streak_bonus, "flat_bonus": flat_bonus, "pattern_bonus": pattern_bonus, "button_bonus": button_bonus}
 	order["result"] = result
 	order_finished.emit({
 		"customer": cid, "garment": gid, "stars": got, "coins": earned,

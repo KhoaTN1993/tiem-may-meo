@@ -190,8 +190,33 @@ static func draw_counter(ci: Control, fy: float, height: float, decor: Array = [
 	ci.draw_line(k + Vector2(4, -8), k + Vector2(70, -10), Color("#c9c5cf"), 6.0, true)
 	ci.draw_arc(k + Vector2(-8, 0), 10, 0, TAU, 16, Color("#e85d8a"), 4.0, true)
 	ci.draw_arc(k + Vector2(-6, -16), 10, 0, TAU, 16, Color("#e85d8a"), 4.0, true)
+	if decor.has("lo_cuc"):
+		_button_jar(ci, Vector2(285, fy - 250))
 	if decor.has("kitten"):
 		_kitten(ci, Vector2(470, fy - 250))
+
+
+## Lọ thủy tinh đựng cúc (đồ trang trí "lo_cuc"), đáy lọ đặt tại base.
+static func _button_jar(ci: Control, base: Vector2) -> void:
+	var glass := Rect2(base + Vector2(-26, -66), Vector2(52, 66))
+	var colors := [Color("#f27a9b"), Color("#6fc9b4"), Color("#f5c84b"), Color("#7d9be0"), Color("#b98be0"), Color("#f4a259")]
+	var n := 0
+	for row in 4:
+		for col in 3:
+			var p := base + Vector2(-15 + col * 15 + (row % 2) * 6, -9 - row * 13)
+			if p.x > glass.end.x - 9:
+				continue
+			ci.draw_circle(p, 7.5, colors[n % colors.size()])
+			ci.draw_circle(p + Vector2(-2, -1), 1.6, Color(0, 0, 0, 0.35))
+			ci.draw_circle(p + Vector2(2, 1), 1.6, Color(0, 0, 0, 0.35))
+			n += 1
+	ci.draw_rect(glass, Color(0.85, 0.95, 1.0, 0.28))
+	ci.draw_rect(glass, Color("#9fb7c4"), false, 3.0)
+	ci.draw_line(glass.position + Vector2(9, 8), glass.position + Vector2(9, 52), Color(1, 1, 1, 0.7), 4.0)
+	# Nắp gỗ và nơ
+	_round_rect(ci, Rect2(base + Vector2(-30, -78), Vector2(60, 14)), WOOD.lightened(0.15), 5, 3, WOOD_DARK)
+	ci.draw_colored_polygon(PackedVector2Array([base + Vector2(0, -71), base + Vector2(-14, -80), base + Vector2(-14, -62)]), UI.ROSE)
+	ci.draw_colored_polygon(PackedVector2Array([base + Vector2(0, -71), base + Vector2(14, -80), base + Vector2(14, -62)]), UI.ROSE)
 
 
 ## Ánh nắng từ cửa sổ rọi xuống sàn, quầng đèn ấm, góc màn hình tối nhẹ cho có chiều sâu.
