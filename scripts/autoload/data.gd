@@ -31,6 +31,8 @@ var help: Dictionary = {}
 var corner: Dictionary = {}
 ## Đường phấn ở bước Cắt theo kiểu đồ (cut_shapes trong data/garments.json).
 var cut_shapes: Dictionary = {}
+## Màu hiếm mở bằng cuộn chỉ Kệ chỉ (rare_colors trong data/garments.json).
+var rare_colors: Dictionary = {}
 
 
 func _ready() -> void:
@@ -44,6 +46,7 @@ func _ready() -> void:
 	fabrics = g.get("fabrics", [])
 	colors = g.get("colors", [])
 	cut_shapes = g.get("cut_shapes", {})
+	rare_colors = g.get("rare_colors", {})
 	var u: Dictionary = _load("res://data/upgrades.json")
 	upgrades = u.get("upgrades", [])
 	shop_info = _load("res://data/shop_info.json")

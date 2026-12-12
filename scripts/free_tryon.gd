@@ -57,6 +57,8 @@ func _ready() -> void:
 	# Màu
 	var c_row := _scroll_row()
 	for col: Dictionary in Data.colors:
+		if not GameState.color_unlocked(str(col.get("id", ""))):
+			continue
 		var cv := Color(str(col.get("hex", "#ffffff")))
 		var b := UI.button(str(col.get("name", "")), cv, 38, 124)
 		b.custom_minimum_size = Vector2(230, 124)

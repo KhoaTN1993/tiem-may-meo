@@ -67,7 +67,10 @@ func _desc(g: Dictionary) -> String:
 		"shop":
 			return "%s · Ngày %d" % [g["desc"], GameState.day]
 		"ke_chi":
-			return "%s · Màn %d" % [g["desc"], SaveGame.level]
+			var rare := GameState.rare_in_progress()
+			if rare.is_empty():
+				return "%s · Màn %d\nĐã mở đủ màu hiếm" % [g["desc"], SaveGame.level]
+			return "%s · Màn %d\nCuộn chỉ %s: %d/%d (đủ thì mở màu mới ở tiệm)" % [g["desc"], SaveGame.level, rare["name"], int(rare["count"]), int(rare["need"])]
 		"ui_do":
 			return "%s\nKỷ lục %d bộ · Đồ phẳng phiu: %d (đơn sau khách trả thêm)" % [g["desc"], GameState.corner_best("ui_do"), GameState.flat_items()]
 		"xau_kim":

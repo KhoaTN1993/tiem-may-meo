@@ -68,6 +68,8 @@ const TEXT := {
 	"tut_pick": ["Chạm trục đang sáng để nhấc cuộn chỉ", "Tap the glowing spindle to pick up spools"],
 	"tut_drop": ["Giờ chạm trục sáng kia để đặt xuống", "Now tap the other glowing spindle to drop them"],
 	"tut_more": ["Xếp hết mỗi trục một màu là xong!", "Fill each spindle with one color to win!"],
+	"rare_spool": ["+1 cuộn chỉ %s (%d/%d)", "+1 %s thread spool (%d/%d)"],
+	"rare_open": ["Mở màu %s ở tiệm may! Khách sẽ bắt đầu đặt đồ màu này.", "%s unlocked in the tailor shop! Customers will start ordering it."],
 	"daily_done": ["Xong việc hôm nay: %s (nhận quà ở tiệm)", "Daily task done: %s (claim it in the shop)"],
 	"corner": ["‹ Góc trò chơi", "‹ Game corner"],
 	"shared_coins": ["Xu dùng chung với tiệm may", "Coins are shared with the tailor shop"],
