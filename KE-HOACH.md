@@ -413,7 +413,7 @@ Bản đầy đủ là tài liệu "Tiệm May Mèo: kế hoạch nâng cấp" (
 | M2 (đã làm) | Việc hôm nay + chuỗi ngày liên tiếp |
 | M3 (đã làm) | Sổ khách quen: điểm thân thiết theo sao, 3 tim mỗi khách, 15 chuyện riêng, đơn đặc biệt ở tim 2, quà ở tim 3 |
 | M4 (đã làm) | Hình mới vẽ bằng code: mỗi mèo một nét riêng, vẽ lại tiệm và quầy may, nền menu có hoa văn; nhạc nền, nhạc Tết và tiếng động tự tổng hợp |
-| M5 | Chương 5–6, Mướp, Đêm hội Áo dài |
+| M5 (đã làm) | Chương 5 Áo dài mừng thọ, chương 6 Đêm hội Áo dài (kết truyện, Biển Vàng), khách mới Mướp mở ở chương 5 với 3 chuyện riêng |
 | M6 | Sự kiện Tết + trang trí tiệm |
 | M7 | Lên Google Play (A4, mốc 8) |
 

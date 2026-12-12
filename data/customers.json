@@ -1,5 +1,5 @@
 {
-	"_ghi_chu": "Mỗi yêu cầu có level: 1 = nói rõ cả 3 thứ, 2 = một thứ chỉ gợi ý, 3 = gợi ý cả 3. garment/fabric/color có thể là một id hoặc danh sách id (khách chấp nhận nhiều đáp án), \"*\" = gì cũng được. Quy ước gợi ý: mát = cotton (lụa), ấm/lạnh = len, dày/bền = kaki, mềm mượt = lụa; hoa đào/kẹo bông = hồng, hoa mai/nắng = vàng, bầu trời đêm = xanh navy, may mắn = đỏ/vàng, tối/sang = đen/xanh navy. look: kiểu lông và phụ kiện khi game tự vẽ mèo (pattern: none/tabby/calico; accessory: glasses/tuft/bow/brows/flower/granny; eye: màu mắt; lashes: có mi; small: dáng nhỏ; brows: màu lông mày).",
+	"_ghi_chu": "Mỗi yêu cầu có level: 1 = nói rõ cả 3 thứ, 2 = một thứ chỉ gợi ý, 3 = gợi ý cả 3. garment/fabric/color có thể là một id hoặc danh sách id (khách chấp nhận nhiều đáp án), \"*\" = gì cũng được. Quy ước gợi ý: mát = cotton (lụa), ấm/lạnh = len, dày/bền = kaki, mềm mượt = lụa; hoa đào/kẹo bông = hồng, hoa mai/nắng = vàng, bầu trời đêm = xanh navy, may mắn = đỏ/vàng, tối/sang = đen/xanh navy. look: kiểu lông và phụ kiện khi game tự vẽ mèo (pattern: none/tabby/calico; accessory: glasses/tuft/bow/brows/flower/granny; eye: màu mắt; lashes: có mi; small: dáng nhỏ; brows: màu lông mày). unlock_chapter (không bắt buộc): khách chỉ ghé khi người chơi đã tới chương này (đánh số từ 1). accessory còn có cap (mũ lưỡi trai).",
 	"request_levels": [
 		{
 			"level": 1,
@@ -329,6 +329,69 @@
 				"accessory": "granny",
 				"eye": "#5a3b2a",
 				"brows": "#f4ede4"
+			}
+		},
+		{
+			"id": "muop",
+			"name": "Mướp",
+			"description": "Cậu mèo phụ việc ở tiệm Mèo Nhanh, mê học may tay.",
+			"fur": "#b3a48c",
+			"unlock_day": 1,
+			"unlock_chapter": 5,
+			"requests": [
+				{
+					"text": "Anh ơi, tiệm em bắt mặc đồng phục mà cái của em rách vai rồi. Anh may cho em cái mới, vải kaki màu đỏ nhé.",
+					"garment": "dong_phuc",
+					"fabric": "kaki",
+					"color": "do",
+					"level": 1
+				},
+				{
+					"text": "Em muốn may cái quần tây cotton màu đen để đi học thêm buổi tối.",
+					"garment": "quan_tay",
+					"fabric": "cotton",
+					"color": "den",
+					"level": 1
+				},
+				{
+					"text": "Mẹ em sắp sinh nhật. Em để dành được ít tiền, nhờ anh may cho mẹ chiếc áo dài lụa màu hồng.",
+					"garment": "ao_dai",
+					"fabric": "lua",
+					"color": "hong",
+					"level": 1
+				},
+				{
+					"text": "Em được mời đi đám cưới anh họ. Em muốn bộ vest màu như bầu trời đêm, mà phải bền để mặc nhiều năm.",
+					"garment": "vest",
+					"fabric": "kaki",
+					"color": "navy",
+					"level": 2
+				},
+				{
+					"text": "Đồng phục làm ở tiệm mặc cả ngày nóng lắm, anh may cái nào thật mát, màu trắng cho sạch sẽ.",
+					"garment": "dong_phuc",
+					"fabric": "cotton",
+					"color": "trang",
+					"level": 2
+				},
+				{
+					"text": "Tết này em muốn tặng mẹ một bộ đồ truyền thống, mặc đi chúc Tết buổi sáng cho mát, màu thật may mắn.",
+					"garment": "ao_dai",
+					"fabric": [
+						"cotton",
+						"lua"
+					],
+					"color": [
+						"do",
+						"vang"
+					],
+					"level": 3
+				}
+			],
+			"look": {
+				"pattern": "tabby",
+				"accessory": "cap",
+				"eye": "#7a9a2e"
 			}
 		}
 	],

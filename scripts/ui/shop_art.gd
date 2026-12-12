@@ -101,11 +101,18 @@ static func draw_room(ci: Control, s: Vector2, fy: float, font: Font, decor: Arr
 	_bunting(ci, s.x, 6.0)
 	# Biển hiệu
 	var sign_rect := Rect2(s.x / 2.0 - 300, 28, 600, 120)
+	var golden := decor.has("bien_vang")
 	_round_rect(ci, sign_rect.grow(8), UI.GOLD.darkened(0.15), 36)
-	_round_rect(ci, sign_rect, UI.CREAM, 30, 4, UI.GOLD)
+	_round_rect(ci, sign_rect, Color("#ffd75e") if golden else UI.CREAM, 30, 4, UI.GOLD)
+	if golden:
+		# Biển Vàng sau Đêm hội: viền lấp lánh
+		for i in 9:
+			var a := TAU * i / 9.0
+			var p := sign_rect.get_center() + Vector2(cos(a) * 330, sin(a) * 85)
+			ci.draw_circle(p, 5, Color(1, 1, 0.85, 0.9))
 	for corner: Vector2 in [Vector2(26, 26), Vector2(574, 26), Vector2(26, 94), Vector2(574, 94)]:
 		ci.draw_circle(sign_rect.position + corner, 7, UI.GOLD)
-	ci.draw_string(font, Vector2(sign_rect.position.x, sign_rect.position.y + 80), "Nhà may NGỌC LINH", HORIZONTAL_ALIGNMENT_CENTER, sign_rect.size.x, 54, UI.ROSE)
+	ci.draw_string(font, Vector2(sign_rect.position.x, sign_rect.position.y + 80), "Nhà may NGỌC LINH", HORIZONTAL_ALIGNMENT_CENTER, sign_rect.size.x, 54, UI.ROSE.darkened(0.15) if golden else UI.ROSE)
 	# Đèn treo
 	for lx: float in [s.x * 0.86]:
 		_pendant_lamp(ci, Vector2(lx, 0), 150.0)

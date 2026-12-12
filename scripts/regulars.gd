@@ -57,7 +57,10 @@ func _card(c: Dictionary, unlocked: bool) -> PanelContainer:
 
 	if not unlocked:
 		v.add_child(UI.label("???", 46, UI.GREY.darkened(0.2), HORIZONTAL_ALIGNMENT_LEFT))
-		v.add_child(UI.label("Sẽ ghé tiệm vào ngày %d." % int(c.get("unlock_day", 1)), 36, UI.GREY.darkened(0.3), HORIZONTAL_ALIGNMENT_LEFT))
+		var when := "Sẽ ghé tiệm vào ngày %d." % int(c.get("unlock_day", 1))
+		if int(c.get("unlock_chapter", 0)) > 0:
+			when = "Sẽ ghé tiệm ở chương %d." % int(c.get("unlock_chapter", 0))
+		v.add_child(UI.label(when, 36, UI.GREY.darkened(0.3), HORIZONTAL_ALIGNMENT_LEFT))
 		return p
 
 	v.add_child(UI.label(str(c.get("name", id)), 48, UI.ROSE, HORIZONTAL_ALIGNMENT_LEFT))

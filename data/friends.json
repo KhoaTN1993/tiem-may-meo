@@ -7,119 +7,196 @@
 			"special": {"text": "Tháng lương đầu tiên đây ông ơi! Cháu muốn may bộ vest len xanh navy thật xịn để tự thưởng.", "garment": "vest", "fabric": "len", "color": "navy", "level": 1, "special": true, "bonus": 40},
 			"gift_coins": 100,
 			"stories": [
-				{"title": "Bin · Tim thân thiết 1", "lines": [
-					{"who": "bin", "text": "Ông ơi, cháu kể ông nghe, đây là công việc đầu tiên của cháu.", "mood": "sad"},
-					{"who": "bin", "text": "Mặc vest mà cháu cứ thấy mình như đứa trẻ mượn áo bố. Sợ cả phòng cười."},
-					{"who": "ong_chu", "text": "Áo vừa người thì ai mặc cũng đứng thẳng lưng. Cứ để tiệm lo phần áo, cậu lo phần cười tươi.", "mood": "happy"},
-					{"who": "bin", "text": "Vâng! Lần sau cháu lại ghé nhé.", "mood": "happy"}
-				]},
-				{"title": "Bin · Tim thân thiết 2", "lines": [
-					{"who": "bin", "text": "Ông ơi! Cháu qua thử việc rồi, được nhận chính thức luôn!", "mood": "surprised"},
-					{"who": "bin", "text": "Sếp bảo hôm phỏng vấn trông cháu rất chững chạc. Là nhờ bộ đồ của tiệm đấy.", "mood": "happy"},
-					{"who": "ong_chu", "text": "Nhờ cậu cố gắng chứ. Nhưng tôi nhận một nửa công nhé!", "mood": "happy"},
-					{"who": "", "text": "Bin sẽ có đơn đặc biệt: may được từ 2 sao thì thưởng thêm 40 xu."}
-				]},
-				{"title": "Bin · Tim thân thiết 3", "lines": [
-					{"who": "bin", "text": "Cháu mang hộp bánh lương đầu tiên sang biếu ông và bạn thợ phụ.", "mood": "happy"},
-					{"who": "bin", "text": "Cả phòng cháu hỏi may ở đâu. Cháu chỉ đường sang đây hết rồi."},
-					{"who": "ong_chu", "text": "Có khách quen giới thiệu thì quý hơn treo trăm cái biển quảng cáo.", "mood": "happy"},
-					{"who": "", "text": "Quà của Bin: +100 xu."}
-				]}
+				{
+					"title": "Bin · Tim thân thiết 1",
+					"lines": [
+						{"who": "bin", "text": "Ông ơi, cháu kể ông nghe, đây là công việc đầu tiên của cháu.", "mood": "sad"},
+						{"who": "bin", "text": "Mặc vest mà cháu cứ thấy mình như đứa trẻ mượn áo bố. Sợ cả phòng cười."},
+						{"who": "ong_chu", "text": "Áo vừa người thì ai mặc cũng đứng thẳng lưng. Cứ để tiệm lo phần áo, cậu lo phần cười tươi.", "mood": "happy"},
+						{"who": "bin", "text": "Vâng! Lần sau cháu lại ghé nhé.", "mood": "happy"}
+					]
+				},
+				{
+					"title": "Bin · Tim thân thiết 2",
+					"lines": [
+						{"who": "bin", "text": "Ông ơi! Cháu qua thử việc rồi, được nhận chính thức luôn!", "mood": "surprised"},
+						{"who": "bin", "text": "Sếp bảo hôm phỏng vấn trông cháu rất chững chạc. Là nhờ bộ đồ của tiệm đấy.", "mood": "happy"},
+						{"who": "ong_chu", "text": "Nhờ cậu cố gắng chứ. Nhưng tôi nhận một nửa công nhé!", "mood": "happy"},
+						{"who": "", "text": "Bin sẽ có đơn đặc biệt: may được từ 2 sao thì thưởng thêm 40 xu."}
+					]
+				},
+				{
+					"title": "Bin · Tim thân thiết 3",
+					"lines": [
+						{"who": "bin", "text": "Cháu mang hộp bánh lương đầu tiên sang biếu ông và bạn thợ phụ.", "mood": "happy"},
+						{"who": "bin", "text": "Cả phòng cháu hỏi may ở đâu. Cháu chỉ đường sang đây hết rồi."},
+						{"who": "ong_chu", "text": "Có khách quen giới thiệu thì quý hơn treo trăm cái biển quảng cáo.", "mood": "happy"},
+						{"who": "", "text": "Quà của Bin: +100 xu."}
+					]
+				}
 			]
 		},
 		"mi": {
 			"special": {"text": "Bạn thân Mi mời Mi hát trong đám cưới! Ông may giúp Mi chiếc đầm tiệc màu đỏ thật nổi nhé.", "garment": "dam_tiec", "fabric": ["cotton", "lua"], "color": "do", "level": 1, "special": true, "bonus": 40},
 			"gift_coins": 100,
 			"stories": [
-				{"title": "Mi · Tim thân thiết 1", "lines": [
-					{"who": "mi", "text": "Ai cũng nghĩ Mi mê tiệc. Thật ra Mi nhút nhát lắm.", "mood": "sad"},
-					{"who": "mi", "text": "Có bộ đồ đẹp thì Mi mới dám bước vào phòng đông người."},
-					{"who": "ong_chu", "text": "Vậy mỗi bộ tiệm may cho cô là một chút can đảm. Tôi sẽ may thật kỹ.", "mood": "happy"}
-				]},
-				{"title": "Mi · Tim thân thiết 2", "lines": [
-					{"who": "mi", "text": "Trời ơi, bạn thân Mi cưới, mà bắt Mi lên hát!", "mood": "surprised"},
-					{"who": "mi", "text": "Mi run quá. Nhưng nếu có chiếc đầm đỏ của tiệm thì chắc Mi dám."},
-					{"who": "ong_chu", "text": "Đỏ là màu may mắn. Cô cứ hát, phần đẹp để tiệm lo.", "mood": "happy"},
-					{"who": "", "text": "Mi sẽ có đơn đặc biệt: may được từ 2 sao thì thưởng thêm 40 xu."}
-				]},
-				{"title": "Mi · Tim thân thiết 3", "lines": [
-					{"who": "mi", "text": "Mi hát xong cả hội trường vỗ tay! Mi không run chút nào.", "mood": "happy"},
-					{"who": "mi", "text": "Mười mấy người hỏi đầm may ở đâu. Mi nói: tiệm Ngọc Linh, góc phố Lụa."},
-					{"who": "ong_chu", "text": "Cô hát hay, tiệm được tiếng lây. Cảm ơn cô nhiều.", "mood": "happy"},
-					{"who": "", "text": "Quà của Mi: +100 xu."}
-				]}
+				{
+					"title": "Mi · Tim thân thiết 1",
+					"lines": [
+						{"who": "mi", "text": "Ai cũng nghĩ Mi mê tiệc. Thật ra Mi nhút nhát lắm.", "mood": "sad"},
+						{"who": "mi", "text": "Có bộ đồ đẹp thì Mi mới dám bước vào phòng đông người."},
+						{"who": "ong_chu", "text": "Vậy mỗi bộ tiệm may cho cô là một chút can đảm. Tôi sẽ may thật kỹ.", "mood": "happy"}
+					]
+				},
+				{
+					"title": "Mi · Tim thân thiết 2",
+					"lines": [
+						{"who": "mi", "text": "Trời ơi, bạn thân Mi cưới, mà bắt Mi lên hát!", "mood": "surprised"},
+						{"who": "mi", "text": "Mi run quá. Nhưng nếu có chiếc đầm đỏ của tiệm thì chắc Mi dám."},
+						{"who": "ong_chu", "text": "Đỏ là màu may mắn. Cô cứ hát, phần đẹp để tiệm lo.", "mood": "happy"},
+						{"who": "", "text": "Mi sẽ có đơn đặc biệt: may được từ 2 sao thì thưởng thêm 40 xu."}
+					]
+				},
+				{
+					"title": "Mi · Tim thân thiết 3",
+					"lines": [
+						{"who": "mi", "text": "Mi hát xong cả hội trường vỗ tay! Mi không run chút nào.", "mood": "happy"},
+						{"who": "mi", "text": "Mười mấy người hỏi đầm may ở đâu. Mi nói: tiệm Ngọc Linh, góc phố Lụa."},
+						{"who": "ong_chu", "text": "Cô hát hay, tiệm được tiếng lây. Cảm ơn cô nhiều.", "mood": "happy"},
+						{"who": "", "text": "Quà của Mi: +100 xu."}
+					]
+				}
 			]
 		},
 		"bo_tom": {
 			"special": {"text": "Thứ bảy này họp phụ huynh của thằng Tôm. Ông may cho tôi bộ vest đen tử tế, lần này may mới chứ không sửa nữa.", "garment": "vest", "fabric": "len", "color": "den", "level": 1, "special": true, "bonus": 40},
 			"gift_coins": 100,
 			"stories": [
-				{"title": "Bố Tôm · Tim thân thiết 1", "lines": [
-					{"who": "bo_tom", "text": "Ông đừng cười tôi nhé, cái gì tôi cũng mang đi sửa.", "mood": "sad"},
-					{"who": "bo_tom", "text": "Tiết kiệm được đồng nào là để dành cho thằng Tôm đi học."},
-					{"who": "ong_chu", "text": "Sửa đồ cũ cho bền cũng là một cái nghề đẹp. Anh cứ mang sang, tôi sửa kỹ.", "mood": "happy"}
-				]},
-				{"title": "Bố Tôm · Tim thân thiết 2", "lines": [
-					{"who": "bo_tom", "text": "Thằng Tôm bảo các bạn nó có bố mặc vest đi họp phụ huynh.", "mood": "sad"},
-					{"who": "bo_tom", "text": "Năm nay tôi muốn nó tự hào về bố một lần."},
-					{"who": "ong_chu", "text": "Vậy thì may mới, may thật vừa. Tôi tính giá thợ cho anh.", "mood": "happy"},
-					{"who": "", "text": "Bố Tôm sẽ có đơn đặc biệt: may được từ 2 sao thì thưởng thêm 40 xu."}
-				]},
-				{"title": "Bố Tôm · Tim thân thiết 3", "lines": [
-					{"who": "bo_tom", "text": "Ông xem này, thằng Tôm vẽ bố nó mặc vest, dán lên bảng lớp đấy.", "mood": "happy"},
-					{"who": "bo_tom", "text": "Cô giáo khen bố Tôm đẹp trai nhất lớp. Tôi ngượng chín cả mặt."},
-					{"who": "ong_chu", "text": "Treo bức tranh này ở quầy được không anh? Tiệm mình chưa có tranh nào đẹp thế.", "mood": "happy"},
-					{"who": "", "text": "Quà của Bố Tôm: +100 xu."}
-				]}
+				{
+					"title": "Bố Tôm · Tim thân thiết 1",
+					"lines": [
+						{"who": "bo_tom", "text": "Ông đừng cười tôi nhé, cái gì tôi cũng mang đi sửa.", "mood": "sad"},
+						{"who": "bo_tom", "text": "Tiết kiệm được đồng nào là để dành cho thằng Tôm đi học."},
+						{"who": "ong_chu", "text": "Sửa đồ cũ cho bền cũng là một cái nghề đẹp. Anh cứ mang sang, tôi sửa kỹ.", "mood": "happy"}
+					]
+				},
+				{
+					"title": "Bố Tôm · Tim thân thiết 2",
+					"lines": [
+						{"who": "bo_tom", "text": "Thằng Tôm bảo các bạn nó có bố mặc vest đi họp phụ huynh.", "mood": "sad"},
+						{"who": "bo_tom", "text": "Năm nay tôi muốn nó tự hào về bố một lần."},
+						{"who": "ong_chu", "text": "Vậy thì may mới, may thật vừa. Tôi tính giá thợ cho anh.", "mood": "happy"},
+						{"who": "", "text": "Bố Tôm sẽ có đơn đặc biệt: may được từ 2 sao thì thưởng thêm 40 xu."}
+					]
+				},
+				{
+					"title": "Bố Tôm · Tim thân thiết 3",
+					"lines": [
+						{"who": "bo_tom", "text": "Ông xem này, thằng Tôm vẽ bố nó mặc vest, dán lên bảng lớp đấy.", "mood": "happy"},
+						{"who": "bo_tom", "text": "Cô giáo khen bố Tôm đẹp trai nhất lớp. Tôi ngượng chín cả mặt."},
+						{"who": "ong_chu", "text": "Treo bức tranh này ở quầy được không anh? Tiệm mình chưa có tranh nào đẹp thế.", "mood": "happy"},
+						{"who": "", "text": "Quà của Bố Tôm: +100 xu."}
+					]
+				}
 			]
 		},
 		"bong": {
 			"special": {"text": "Lớp con diễn văn nghệ cuối kỳ! Ông may cho con chiếc đầm hồng bằng cotton để con múa nhé.", "garment": "dam_tiec", "fabric": "cotton", "color": "hong", "level": 1, "special": true, "bonus": 40},
 			"gift_coins": 100,
 			"stories": [
-				{"title": "Bông · Tim thân thiết 1", "lines": [
-					{"who": "bong", "text": "Ông ơi, trường mới to lắm, con chẳng quen ai.", "mood": "sad"},
-					{"who": "bong", "text": "Lỡ các bạn không chơi với con thì sao?"},
-					{"who": "ong_chu", "text": "Con cứ chào trước thật to. Áo đồng phục ông may có túi nhỏ, con bỏ kẹo vào chia cho bạn nhé.", "mood": "happy"},
-					{"who": "bong", "text": "Hay quá! Con thử ngay mai!", "mood": "happy"}
-				]},
-				{"title": "Bông · Tim thân thiết 2", "lines": [
-					{"who": "bong", "text": "Ông ơi! Con được chọn múa ở buổi văn nghệ cuối kỳ!", "mood": "surprised"},
-					{"who": "bong", "text": "Cô giáo bảo mỗi bạn tự lo váy. Con muốn váy hồng xoè xoè."},
-					{"who": "ong_chu", "text": "Váy múa phải nhẹ và thoáng. Để ông chọn cotton cho con xoay thoả thích.", "mood": "happy"},
-					{"who": "", "text": "Bông sẽ có đơn đặc biệt: may được từ 2 sao thì thưởng thêm 40 xu."}
-				]},
-				{"title": "Bông · Tim thân thiết 3", "lines": [
-					{"who": "bong", "text": "Con múa xong rồi! Giờ con có ba bạn thân luôn.", "mood": "happy"},
-					{"who": "bong", "text": "Con vẽ tặng ông cái tiệm, có cả bạn thợ phụ nữa này."},
-					{"who": "ong_chu", "text": "Bạn thợ phụ ơi, trong tranh bạn cười tươi ghê.", "mood": "happy"},
-					{"who": "", "text": "Quà của Bông: +100 xu."}
-				]}
+				{
+					"title": "Bông · Tim thân thiết 1",
+					"lines": [
+						{"who": "bong", "text": "Ông ơi, trường mới to lắm, con chẳng quen ai.", "mood": "sad"},
+						{"who": "bong", "text": "Lỡ các bạn không chơi với con thì sao?"},
+						{"who": "ong_chu", "text": "Con cứ chào trước thật to. Áo đồng phục ông may có túi nhỏ, con bỏ kẹo vào chia cho bạn nhé.", "mood": "happy"},
+						{"who": "bong", "text": "Hay quá! Con thử ngay mai!", "mood": "happy"}
+					]
+				},
+				{
+					"title": "Bông · Tim thân thiết 2",
+					"lines": [
+						{"who": "bong", "text": "Ông ơi! Con được chọn múa ở buổi văn nghệ cuối kỳ!", "mood": "surprised"},
+						{"who": "bong", "text": "Cô giáo bảo mỗi bạn tự lo váy. Con muốn váy hồng xoè xoè."},
+						{"who": "ong_chu", "text": "Váy múa phải nhẹ và thoáng. Để ông chọn cotton cho con xoay thoả thích.", "mood": "happy"},
+						{"who": "", "text": "Bông sẽ có đơn đặc biệt: may được từ 2 sao thì thưởng thêm 40 xu."}
+					]
+				},
+				{
+					"title": "Bông · Tim thân thiết 3",
+					"lines": [
+						{"who": "bong", "text": "Con múa xong rồi! Giờ con có ba bạn thân luôn.", "mood": "happy"},
+						{"who": "bong", "text": "Con vẽ tặng ông cái tiệm, có cả bạn thợ phụ nữa này."},
+						{"who": "ong_chu", "text": "Bạn thợ phụ ơi, trong tranh bạn cười tươi ghê.", "mood": "happy"},
+						{"who": "", "text": "Quà của Bông: +100 xu."}
+					]
+				}
 			]
 		},
 		"ba_ngoai": {
 			"special": {"text": "Bà sắp đi thăm cô bạn học cũ, năm mươi năm rồi mới gặp. Cháu may cho bà chiếc áo dài cotton màu vàng, mặc cho nhẹ người.", "garment": "ao_dai", "fabric": "cotton", "color": "vang", "level": 1, "special": true, "bonus": 40},
 			"gift_coins": 100,
 			"stories": [
-				{"title": "Bà Ngoại · Tim thân thiết 1", "lines": [
-					{"who": "ba_ngoai", "text": "Cháu biết không, bà là khách đầu tiên của tiệm này đấy.", "mood": "happy"},
-					{"who": "ba_ngoai", "text": "Ngày khai trương, thầy của ông chủ may cho bà chiếc áo dài đầu tiên của tiệm. Ông chủ hồi ấy mới là cậu học việc."},
-					{"who": "ong_chu", "text": "Con còn nhớ, con đứng xâu kim mà tay run cầm cập.", "mood": "surprised"},
-					{"who": "ba_ngoai", "text": "Giờ thì tay vững rồi. Lại có thêm bạn thợ phụ khéo tay nữa."}
-				]},
-				{"title": "Bà Ngoại · Tim thân thiết 2", "lines": [
-					{"who": "ba_ngoai", "text": "Bà nhận được thư của cô bạn học cũ. Năm mươi năm rồi bà mới gặp lại.", "mood": "surprised"},
-					{"who": "ba_ngoai", "text": "Bà muốn mặc áo dài vàng, như hồi hai đứa còn đi học."},
-					{"who": "ong_chu", "text": "Bà cứ để cháu. Màu vàng nắng, vải nhẹ, mặc đi đường xa cho dễ chịu.", "mood": "happy"},
-					{"who": "", "text": "Bà Ngoại sẽ có đơn đặc biệt: may được từ 2 sao thì thưởng thêm 40 xu."}
-				]},
-				{"title": "Bà Ngoại · Tim thân thiết 3", "lines": [
-					{"who": "ba_ngoai", "text": "Bà gặp bạn rồi. Hai bà cháu ngồi khóc rồi lại cười cả buổi.", "mood": "happy"},
-					{"who": "ba_ngoai", "text": "Bà tìm được tấm ảnh ngày khai trương tiệm. Có cả thầy của ông chủ đây này."},
-					{"who": "ong_chu", "text": "Thầy ơi... con giữ tiệm vẫn tốt chứ thầy?", "mood": "sad"},
-					{"who": "ba_ngoai", "text": "Tốt lắm. Thầy nhìn thấy chắc vui lắm đấy.", "mood": "happy"},
-					{"who": "", "text": "Quà của Bà Ngoại: +100 xu."}
-				]}
+				{
+					"title": "Bà Ngoại · Tim thân thiết 1",
+					"lines": [
+						{"who": "ba_ngoai", "text": "Cháu biết không, bà là khách đầu tiên của tiệm này đấy.", "mood": "happy"},
+						{"who": "ba_ngoai", "text": "Ngày khai trương, thầy của ông chủ may cho bà chiếc áo dài đầu tiên của tiệm. Ông chủ hồi ấy mới là cậu học việc."},
+						{"who": "ong_chu", "text": "Con còn nhớ, con đứng xâu kim mà tay run cầm cập.", "mood": "surprised"},
+						{"who": "ba_ngoai", "text": "Giờ thì tay vững rồi. Lại có thêm bạn thợ phụ khéo tay nữa."}
+					]
+				},
+				{
+					"title": "Bà Ngoại · Tim thân thiết 2",
+					"lines": [
+						{"who": "ba_ngoai", "text": "Bà nhận được thư của cô bạn học cũ. Năm mươi năm rồi bà mới gặp lại.", "mood": "surprised"},
+						{"who": "ba_ngoai", "text": "Bà muốn mặc áo dài vàng, như hồi hai đứa còn đi học."},
+						{"who": "ong_chu", "text": "Bà cứ để cháu. Màu vàng nắng, vải nhẹ, mặc đi đường xa cho dễ chịu.", "mood": "happy"},
+						{"who": "", "text": "Bà Ngoại sẽ có đơn đặc biệt: may được từ 2 sao thì thưởng thêm 40 xu."}
+					]
+				},
+				{
+					"title": "Bà Ngoại · Tim thân thiết 3",
+					"lines": [
+						{"who": "ba_ngoai", "text": "Bà gặp bạn rồi. Hai bà cháu ngồi khóc rồi lại cười cả buổi.", "mood": "happy"},
+						{"who": "ba_ngoai", "text": "Bà tìm được tấm ảnh ngày khai trương tiệm. Có cả thầy của ông chủ đây này."},
+						{"who": "ong_chu", "text": "Thầy ơi... con giữ tiệm vẫn tốt chứ thầy?", "mood": "sad"},
+						{"who": "ba_ngoai", "text": "Tốt lắm. Thầy nhìn thấy chắc vui lắm đấy.", "mood": "happy"},
+						{"who": "", "text": "Quà của Bà Ngoại: +100 xu."}
+					]
+				}
+			]
+		},
+		"muop": {
+			"special": {"text": "Anh ơi, em muốn tự tay góp sức may một chiếc áo dài thật. Áo dài cotton màu vàng, em tặng bà chủ tiệm Mèo Nhanh.", "garment": "ao_dai", "fabric": "cotton", "color": "vang", "level": 1, "special": true, "bonus": 40},
+			"gift_coins": 100,
+			"stories": [
+				{
+					"title": "Mướp · Tim thân thiết 1",
+					"lines": [
+						{"who": "muop", "text": "Bên tiệm em toàn máy chạy ầm ầm. Em ấn nút là ra áo, chẳng biết áo đó mặc có vừa không."},
+						{"who": "muop", "text": "Ở đây ai cũng đo từng vòng tay, em thấy thích lắm.", "mood": "happy"},
+						{"who": "ong_chu", "text": "Thích thì cứ sang ngồi xem. Tiệm này không giấu nghề với ai bao giờ.", "mood": "happy"}
+					]
+				},
+				{
+					"title": "Mướp · Tim thân thiết 2",
+					"lines": [
+						{"who": "muop", "text": "Bà chủ Mèo Nhanh mắng em suốt vì em may chậm.", "mood": "sad"},
+						{"who": "muop", "text": "Nhưng em muốn may một lần cho thật đẹp, để bà biết em không vụng."},
+						{"who": "ong_chu", "text": "Chậm mà chắc thì không ai chê được. Lần tới đem đơn sang đây, thợ phụ chỉ cho."},
+						{"who": "", "text": "Mướp sẽ có đơn đặc biệt: may được từ 2 sao thì thưởng thêm 40 xu."}
+					]
+				},
+				{
+					"title": "Mướp · Tim thân thiết 3",
+					"lines": [
+						{"who": "muop", "text": "Bà chủ mặc chiếc áo dài em tặng rồi! Bà còn bảo từ nay tiệm Mèo Nhanh nhận cả đơn may đo.", "mood": "happy"},
+						{"who": "muop", "text": "Bà nhờ em gửi lời cảm ơn tiệm mình. Bà bảo hai tiệm cạnh nhau thì nên giúp nhau."},
+						{"who": "ong_chu", "text": "Cuối cùng hai bên đường cũng thành hàng xóm thật rồi.", "mood": "happy"},
+						{"who": "", "text": "Quà của Mướp: +100 xu."}
+					]
+				}
 			]
 		}
 	}
