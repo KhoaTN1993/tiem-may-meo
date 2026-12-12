@@ -26,6 +26,7 @@ Story="*res://scripts/autoload/story.gd"
 Daily="*res://scripts/autoload/daily.gd"
 Friends="*res://scripts/autoload/friends.gd"
 Audio="*res://scripts/autoload/audio.gd"
+Events="*res://scripts/autoload/events.gd"
 SceneRouter="*res://scripts/autoload/scene_router.gd"
 
 [display]

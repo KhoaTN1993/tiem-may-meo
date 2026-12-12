@@ -168,7 +168,8 @@ func _finish_sequence() -> void:
 	_praise.text = "“%s”" % str(lines.pick_random())
 	_coins.text = "Phiếu may · +%d xu" % int(_result.get("coins", 0))
 	if int(_result.get("special_bonus", 0)) > 0:
-		_coins.text += " (có %d xu thưởng đơn đặc biệt)" % int(_result.get("special_bonus", 0))
+		var kind := "đơn Tết" if bool(_result.get("event", false)) else "đơn đặc biệt"
+		_coins.text += " (có %d xu thưởng %s)" % [int(_result.get("special_bonus", 0)), kind]
 	create_tween().tween_property(_receipt, "modulate:a", 1.0, 0.3)
 	_coins.pivot_offset = _coins.size / 2.0
 	_coins.scale = Vector2(0.3, 0.3)
