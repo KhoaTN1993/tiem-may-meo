@@ -117,6 +117,7 @@ static func draw_room(ci: Control, s: Vector2, fy: float, font: Font, decor: Arr
 	for lx: float in [s.x * 0.86]:
 		_pendant_lamp(ci, Vector2(lx, 0), 150.0)
 	draw_decor(ci, s, fy, decor)
+	_ambient_light(ci, s, fy)
 
 
 ## Đồ trang trí đã mua (id trong data/decor.json). Đồ đặt trên quầy vẽ ở draw_counter.
@@ -191,6 +192,30 @@ static func draw_counter(ci: Control, fy: float, height: float, decor: Array = [
 	ci.draw_arc(k + Vector2(-6, -16), 10, 0, TAU, 16, Color("#e85d8a"), 4.0, true)
 	if decor.has("kitten"):
 		_kitten(ci, Vector2(470, fy - 250))
+
+
+## Ánh nắng từ cửa sổ rọi xuống sàn, quầng đèn ấm, góc màn hình tối nhẹ cho có chiều sâu.
+static func _ambient_light(ci: Control, s: Vector2, fy: float) -> void:
+	var win := Rect2(s.x * 0.44, 200, s.x * 0.3, 300)
+	var sun := Color(1.0, 0.96, 0.78, 0.16)
+	var clear := Color(1.0, 0.96, 0.78, 0.0)
+	ci.draw_polygon(PackedVector2Array([
+		Vector2(win.position.x, win.end.y), Vector2(win.end.x, win.end.y),
+		Vector2(win.end.x - 140, fy + 190), Vector2(win.position.x - 300, fy + 190),
+	]), PackedColorArray([sun, sun, clear, clear]))
+	# Vệt nắng trên sàn
+	_ellipse(ci, Vector2(win.get_center().x - 200, fy + 120), Vector2(230, 44), Color(1.0, 0.97, 0.82, 0.18))
+	# Quầng đèn treo
+	var lamp := Vector2(s.x * 0.86, 176)
+	for i in 4:
+		ci.draw_circle(lamp, 120.0 + i * 70.0, Color(1.0, 0.9, 0.55, 0.05))
+	# Tối nhẹ ở hai mép và mép trên
+	var shade := Color(0.4, 0.15, 0.22, 0.14)
+	var none := Color(0.4, 0.15, 0.22, 0.0)
+	var w := 110.0
+	ci.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, s.y), Vector2(0, s.y)]), PackedColorArray([shade, none, none, shade]))
+	ci.draw_polygon(PackedVector2Array([Vector2(s.x - w, 0), Vector2(s.x, 0), Vector2(s.x, s.y), Vector2(s.x - w, s.y)]), PackedColorArray([none, shade, shade, none]))
+	ci.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(s.x, 0), Vector2(s.x, 70), Vector2(0, 70)]), PackedColorArray([shade, shade, none, none]))
 
 
 # ---------- Hình nhỏ ----------

@@ -103,7 +103,10 @@ func _process(delta: float) -> void:
 		_holding = false
 		Audio.loop_stop()
 		Audio.play("ting")
-		finish(roundi(_ok / _expected() * 100.0))
+		var final := roundi(_ok / _expected() * 100.0)
+		if final >= 85:
+			UI.sparkle(self, Vector2(_needle_x, _needle_y()), Color("#ffd54a"), 40)
+		finish(final)
 	queue_redraw()
 
 
@@ -114,7 +117,20 @@ func _screen_y(w: float) -> float:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#e9c39b"))
 	var fabric := Rect2(90, 0, size.x - 180, size.y)
+	draw_rect(Rect2(fabric.position + Vector2(12, 0), fabric.size), Color(0.35, 0.18, 0.1, 0.2))
 	draw_rect(fabric, _color)
+	# Vân vải trôi theo máy may
+	var step := 16.0
+	var off := fmod(_scroll, step)
+	var dark := Color(_color.darkened(0.35), 0.1)
+	var x := fabric.position.x + step / 2.0
+	while x < fabric.end.x:
+		draw_line(Vector2(x, 0), Vector2(x, size.y), dark, 2.0)
+		x += step
+	var yy := off - step
+	while yy < size.y:
+		draw_line(Vector2(fabric.position.x, yy), Vector2(fabric.end.x, yy), Color(_color.lightened(0.5), 0.12), 2.0)
+		yy += step
 	draw_line(Vector2(fabric.position.x, 0), Vector2(fabric.position.x, size.y), _color.darkened(0.25), 6.0)
 	draw_line(Vector2(fabric.end.x, 0), Vector2(fabric.end.x, size.y), _color.darkened(0.25), 6.0)
 	var guide := Color(0.25, 0.2, 0.3, 0.55)

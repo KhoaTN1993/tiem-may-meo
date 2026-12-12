@@ -322,6 +322,47 @@ func _draw_face(line: Color, w: float) -> void:
 func _draw_garment() -> void:
 	var c := garment_color
 	var white := Color("#fbfbfb")
+	_draw_garment_shapes(c, white)
+	_draw_garment_details(c)
+
+
+## Nếp gấp, đường may và vệt bóng để bộ đồ có khối, không bị phẳng.
+func _draw_garment_details(c: Color) -> void:
+	var fold := Color(c.darkened(0.3), 0.55)
+	var sheen := Color(1, 1, 1, 0.22 if c.get_luminance() < 0.75 else 0.5)
+	var lw := maxf(2.0, _u * 0.011)
+	match garment_shape:
+		"jacket":
+			for sx: float in [-1.0, 1.0]:
+				draw_line(_p(0.09 * sx, 0.67), _p(0.02 * sx, 0.98), fold, lw * 1.4, true)
+				draw_line(_p(0.2 * sx, 1.12), _p(0.13 * sx, 1.12), fold, lw, true)
+			draw_line(_p(0.0, 0.98), _p(0.0, 1.31), fold, lw, true)
+			_ellipse(_p(-0.18, 0.86), 0.035, 0.12, sheen)
+		"pants":
+			for sx: float in [-1.0, 1.0]:
+				draw_line(_p(0.13 * sx, 1.27), _p(0.13 * sx, 1.58), fold, lw, true)
+			_ellipse(_p(-0.17, 1.38), 0.025, 0.12, sheen)
+		"dress":
+			for k: float in [-0.3, -0.15, 0.0, 0.15, 0.3]:
+				draw_line(_p(k * 0.55, 1.03), _p(k, 1.48), fold, lw, true)
+			draw_line(_p(-0.42, 1.47), _p(0.42, 1.47), Color(c.lightened(0.4), 0.8), lw * 1.6, true)
+			_ellipse(_p(-0.1, 0.8), 0.035, 0.08, sheen)
+		"aodai":
+			draw_line(_p(0.0, 1.2), _p(0.0, 1.63), fold, lw * 1.4, true)
+			draw_line(_p(0.0, 0.69), _p(0.16, 0.76), fold, lw, true)
+			for sx: float in [-1.0, 1.0]:
+				draw_line(_p(0.2 * sx, 1.2), _p(0.27 * sx, 1.6), fold, lw, true)
+			_ellipse(_p(-0.14, 0.95), 0.03, 0.14, sheen)
+		"shirt", "school":
+			draw_line(_p(0.0, 0.73), _p(0.0, 1.2), fold, lw, true)
+			for y: float in [0.82, 0.94, 1.06]:
+				_ellipse(_p(0.0, y), 0.012, 0.012, fold)
+			_ellipse(_p(-0.17, 0.92), 0.03, 0.1, sheen)
+		"apron":
+			_ellipse(_p(-0.12, 0.95), 0.03, 0.12, sheen)
+
+
+func _draw_garment_shapes(c: Color, white: Color) -> void:
 	match garment_shape:
 		"jacket":
 			for sx: float in [-1.0, 1.0]:

@@ -88,6 +88,8 @@ func _on_finished(score: int) -> void:
 	Dialog.open(self, "%s: %d điểm" % [str(step["name"]), score], UI.score_word(score), [
 		{"text": next_text, "color": UI.ROSE, "action": _advance},
 	])
+	if score >= 90:
+		UI.sparkle(self, Vector2(size.x / 2.0, size.y * 0.35), Color("#ffd54a"), 44)
 
 
 ## Bước chưa đạt: làm lại (miễn phí hoặc xem quảng cáo) hay giữ điểm.
