@@ -1,0 +1,65 @@
+extends Control
+## Góc trò chơi: chọn trò muốn chơi. Mọi trò dùng chung xu, việc hôm nay và sự kiện với tiệm.
+## Thêm trò mới: thêm một mục vào GAMES (scene và mô tả), hoặc để "scene": "" cho trò sắp có.
+
+const GAMES: Array[Dictionary] = [
+	{"id": "shop", "name": "Tiệm may", "desc": "Nhận khách, đo, cắt, may và thử đồ", "scene": "res://scenes/shop.tscn", "color": UI.ROSE},
+	{"id": "ke_chi", "name": "Kệ chỉ", "desc": "Xếp cuộn chỉ cùng màu lên từng trục", "scene": "res://ke_chi/menu.tscn", "color": UI.BLUE},
+	{"id": "ui_do", "name": "Ủi đồ", "desc": "Sắp có", "scene": "", "color": UI.GREY},
+	{"id": "xau_kim", "name": "Xâu kim", "desc": "Sắp có", "scene": "", "color": UI.GREY},
+]
+
+var buttons: Dictionary = {}   ## id -> Button, để kiểm tra
+
+
+func _ready() -> void:
+	UI.background(self, UI.BG)
+	var box := UI.screen_box(self, 48, 24)
+	box.add_child(Hud.new())
+	box.add_child(UI.label("Góc trò chơi", 84, UI.ROSE))
+	box.add_child(UI.label("Xu kiếm ở trò nào cũng dùng chung cho tiệm", 38, UI.TEXT))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 24)
+	scroll.add_child(list)
+	for g: Dictionary in GAMES:
+		list.add_child(_card(g))
+	var back := UI.button("Quay lại", UI.GREY)
+	back.pressed.connect(go_back)
+	box.add_child(back)
+
+
+func _card(g: Dictionary) -> Control:
+	var open := str(g["scene"]) != ""
+	var color: Color = g["color"]
+	var card := UI.panel(UI.CREAM if open else Color("#f3eaee"), 40, 6, color)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	card.add_child(v)
+	v.add_child(UI.label(str(g["name"]), 64, color.darkened(0.15) if open else UI.GREY.darkened(0.2)))
+	v.add_child(UI.label(_desc(g), 38, UI.TEXT))
+	var b := UI.button("Chơi" if open else "Sắp có", color, 48, 124)
+	b.disabled = not open
+	if open:
+		var path := str(g["scene"])
+		b.pressed.connect(func() -> void: SceneRouter.go(path))
+	v.add_child(b)
+	buttons[str(g["id"])] = b
+	return card
+
+
+func _desc(g: Dictionary) -> String:
+	match str(g["id"]):
+		"shop":
+			return "%s · Ngày %d" % [g["desc"], GameState.day]
+		"ke_chi":
+			return "%s · Màn %d" % [g["desc"], SaveGame.level]
+	return str(g["desc"])
+
+
+func go_back() -> void:
+	SceneRouter.go("res://scenes/main_menu.tscn")

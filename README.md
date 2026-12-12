@@ -13,7 +13,6 @@
   <a href="https://khoatn1993.itch.io/tiem-may-meo"><img alt="Chơi trên itch.io" src="https://img.shields.io/badge/itch.io-Ch%C6%A1i_th%E1%BB%AD_tr%C3%AAn_web-FA5C5C?logo=itchdotio&logoColor=white"></a>
   <img alt="Godot" src="https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white">
   <img alt="Android" src="https://img.shields.io/badge/Android-AAB-3DDC84?logo=android&logoColor=white">
-  <img alt="Không quảng cáo" src="https://img.shields.io/badge/kh%C3%B4ng_qu%E1%BA%A3ng_c%C3%A1o-kh%C3%B4ng_mua_trong_app-ff8fab">
 </p>
 
 <p align="center">
@@ -43,8 +42,9 @@
 - **30 đơn** theo đúng dịch vụ tiệm thật: vest, sửa đồ, đầm tiệc, áo dài, đồng phục.
 - **Sự kiện Tết** 23/01–21/02/2027: đơn Tết, lì xì, nhạc Tết, đồ treo miễn phí.
 - **Trang trí tiệm:** chậu cây, đèn nháy, giấy dán tường…
+- **Góc trò chơi:** chơi thêm **Kệ chỉ** (xếp cuộn chỉ cùng màu, gộp từ game Mèo Xếp Chỉ), xu dùng chung với tiệm; sắp có Ủi đồ, Xâu kim.
 - **Ghé tiệm thật:** địa chỉ, giờ mở cửa, mở bản đồ, Zalo, gọi điện; xong chương được tặng mã giảm giá dùng ở tiệm.
-- Không quảng cáo, không mua trong app, không đăng nhập, không cần mạng.
+- Không đăng nhập, chơi không cần mạng. Bản Android có quảng cáo tuỳ chọn để nhận thêm lượt và gói Bỏ quảng cáo.
 
 Game làm để quảng bá cho tiệm may Ngọc Linh ngoài đời, dùng chung dàn nhân vật mèo với các clip của tiệm.
 
@@ -64,15 +64,25 @@ Tạo lại nhạc và tiếng động: `python3 tools/audio/make_audio.py`.
 
 ```
 scenes/        # mỗi màn một .tscn rất mỏng, giao diện dựng bằng code
-scripts/       # GDScript: autoload, màn hình, mini-game, ui/ dùng chung
+scripts/       # GDScript: autoload, màn hình, mini-game, ui/ dùng chung, quảng cáo (platform/)
+ke_chi/        # mini-game Kệ chỉ: luật (core/), giao diện, autoload riêng
+tests/         # run_tests.gd (lõi Kệ chỉ) và smoke.tscn (chạy thử cả game)
 data/          # khách, đồ, nâng cấp, cốt truyện, việc hôm nay, sự kiện… (JSON)
 assets/        # font Itim, âm thanh, icon, màn chờ
 store/         # icon, ảnh bìa và ảnh chụp cho Google Play
 tools/         # script tổng hợp nhạc và vẽ ảnh store
 ```
 
-Autoload theo thứ tự: `Data` → `GameState` → `Story` → `Daily` → `Friends` → `Audio` → `Events` → `SceneRouter`.
-Tiến trình lưu ở `user://save.json`.
+Autoload theo thứ tự: `Data` → `GameState` → `Story` → `Daily` → `Friends` → `Audio` → `Events` → `SceneRouter` → `SaveGame` → `Portal` → `Lang` → `Sfx` → `Music` → `Ads` → `Store`.
+Tiến trình lưu ở `user://save.json`, Kệ chỉ lưu riêng ở `user://ke_chi.json`.
+
+Kiểm tra không cần màn hình:
+
+```
+godot --headless --path . --import < /dev/null
+godot --headless --path . -s res://tests/run_tests.gd < /dev/null
+godot --headless --path . res://tests/smoke.tscn < /dev/null
+```
 
 ## Thông số
 

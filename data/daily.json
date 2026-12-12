@@ -1,12 +1,13 @@
 {
-	"_ghi_chu": "Việc hôm nay: mỗi ngày (theo lịch trên máy) game chọn ngẫu nhiên 3 việc khác loại từ danh sách dưới. type: serve (phục vụ n khách), three_star (được 3 sao n lần), perfect_choice (chọn đúng cả loại đồ, vải, màu n lần), coins (kiếm n xu), garment (may đúng loại đồ khách muốn n lần, game tự chọn loại đồ khách đang hay đặt), minigame (được từ min_score điểm ở một mini-game n lần, game tự chọn mini-game). counts: các số n có thể ra. {n}, {garment}, {minigame} trong text được thay bằng giá trị thật. all_bonus = thưởng thêm khi xong cả 3 việc, cộng streak_bonus xu cho mỗi ngày trong chuỗi ngày liên tiếp (tối đa streak_cap ngày).",
+	"_ghi_chu": "Việc hôm nay: mỗi ngày (theo lịch trên máy) game chọn ngẫu nhiên 3 việc khác loại từ danh sách dưới. type: serve (phục vụ n khách), three_star (được 3 sao n lần), perfect_choice (chọn đúng cả loại đồ, vải, màu n lần), coins (kiếm n xu), garment (may đúng loại đồ khách muốn n lần, game tự chọn loại đồ khách đang hay đặt), minigame (được từ min_score điểm ở một mini-game n lần, game tự chọn mini-game), ke_chi (thắng n màn Kệ chỉ ở Góc trò chơi). counts: các số n có thể ra. {n}, {garment}, {minigame} trong text được thay bằng giá trị thật. all_bonus = thưởng thêm khi xong cả 3 việc, cộng streak_bonus xu cho mỗi ngày trong chuỗi ngày liên tiếp (tối đa streak_cap ngày).",
 	"tasks": [
 		{"type": "serve", "counts": [3, 5, 8], "reward": 30, "text": "Phục vụ {n} khách"},
 		{"type": "three_star", "counts": [1, 2, 3], "reward": 40, "text": "Được 3 sao {n} lần"},
 		{"type": "perfect_choice", "counts": [2, 3, 4], "reward": 30, "text": "Chọn đúng cả 3 thứ {n} lần"},
 		{"type": "coins", "counts": [150, 250, 400], "reward": 30, "text": "Kiếm {n} xu"},
 		{"type": "garment", "counts": [1, 2], "reward": 40, "text": "May {n} bộ {garment}"},
-		{"type": "minigame", "counts": [1, 2], "min_score": 90, "reward": 40, "text": "Được từ 90 điểm ở bước {minigame} ({n} lần)"}
+		{"type": "minigame", "counts": [1, 2], "min_score": 90, "reward": 40, "text": "Được từ 90 điểm ở bước {minigame} ({n} lần)"},
+		{"type": "ke_chi", "counts": [2, 3, 5], "reward": 30, "text": "Thắng {n} màn Kệ chỉ"}
 	],
 	"minigame_names": {"measure": "Đo người", "cut": "Cắt vải", "sew": "May"},
 	"all_bonus": 50,
