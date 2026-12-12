@@ -4,6 +4,7 @@ extends Control
 ## Ảnh tạm vẽ bằng code. Có ảnh thật thì tự dùng:
 ##   assets/characters/<id>.png   (mèo, nền trong suốt, đứng thẳng, nhìn thẳng)
 ##   assets/garments/<id đồ>.png  (đồ màu trắng/xám nhạt, cùng khung với ảnh mèo; game tô màu)
+##   assets/characters/<id>_<mood>.png  (biểu cảm: happy, sad, surprised; không có thì dùng ảnh thường)
 
 var cat_id: String = ""
 var fur: Color = Color("#f4a259")
@@ -12,6 +13,10 @@ var show_name: bool = true
 var garment_id: String = ""
 var garment_shape: String = ""
 var garment_color: Color = Color.WHITE
+## Biểu cảm: "" (bình thường), "happy", "sad", "surprised".
+var mood: String = ""
+## Vẽ bóng mờ dưới chân.
+var show_shadow: bool = true
 
 var _texture: Texture2D = null
 var _garment_texture: Texture2D = null
@@ -31,10 +36,27 @@ func setup_cat(id: String, with_name: bool = true) -> CatFigure:
 	fur = Color(str(info.get("fur", "#f4a259")))
 	cat_name = str(info.get("name", id))
 	show_name = with_name
-	var path := "res://assets/characters/%s.png" % id
-	_texture = load(path) as Texture2D if ResourceLoader.exists(path) else null
-	queue_redraw()
+	_load_texture()
 	return self
+
+
+## Đổi biểu cảm (dùng ảnh <id>_<mood>.png nếu có).
+func set_mood(new_mood: String) -> void:
+	mood = new_mood
+	_load_texture()
+
+
+func _load_texture() -> void:
+	_texture = null
+	var paths: Array[String] = []
+	if mood != "":
+		paths.append("res://assets/characters/%s_%s.png" % [cat_id, mood])
+	paths.append("res://assets/characters/%s.png" % cat_id)
+	for path: String in paths:
+		if ResourceLoader.exists(path):
+			_texture = load(path) as Texture2D
+			break
+	queue_redraw()
 
 
 ## Mặc đồ theo id loại đồ (data/garments.json). id rỗng = không mặc.
@@ -61,6 +83,8 @@ func _draw() -> void:
 	var area := Rect2(Vector2.ZERO, Vector2(size.x, size.y - name_h))
 	_u = minf(area.size.x, area.size.y / 1.72)
 	_o = Vector2(area.size.x / 2.0, area.size.y - 1.7 * _u)
+	if show_shadow:
+		_ellipse(_p(0.0, 1.67), 0.36, 0.05, Color(0.35, 0.15, 0.2, 0.16))
 	if _texture:
 		_draw_fit(_texture, area, Color.WHITE)
 		if _garment_texture:
@@ -129,19 +153,55 @@ func _draw_cat() -> void:
 	# Má hồng
 	for sx: float in [-1.0, 1.0]:
 		_ellipse(_p(0.17 * sx, 0.47), 0.05, 0.03, Color(1.0, 0.55, 0.65, 0.55))
-	# Mắt
-	for sx: float in [-1.0, 1.0]:
-		_ellipse(_p(0.1 * sx, 0.38), 0.04, 0.048, Color("#3b2730"))
-		_ellipse(_p(0.1 * sx + 0.012, 0.365), 0.013, 0.013, Color.WHITE)
-	# Mũi, miệng
-	_poly([Vector2(-0.03, 0.445), Vector2(0.03, 0.445), Vector2(0.0, 0.475)], Color("#e5738f"))
 	var w := maxf(2.0, _u * 0.01)
-	draw_arc(_p(-0.025, 0.48), _u * 0.025, 0.0, PI, 12, line, w, true)
-	draw_arc(_p(0.025, 0.48), _u * 0.025, 0.0, PI, 12, line, w, true)
+	_draw_face(line, w)
 	# Ria
 	for sx: float in [-1.0, 1.0]:
 		draw_line(_p(0.13 * sx, 0.46), _p(0.3 * sx, 0.43), line, w, true)
 		draw_line(_p(0.13 * sx, 0.48), _p(0.3 * sx, 0.5), line, w, true)
+
+
+## Mắt, mũi, miệng theo biểu cảm.
+func _draw_face(line: Color, w: float) -> void:
+	var eye := Color("#3b2730")
+	match mood:
+		"happy":
+			# Mắt cười cong ^ ^
+			for sx: float in [-1.0, 1.0]:
+				draw_arc(_p(0.1 * sx, 0.395), _u * 0.042, PI * 1.1, PI * 1.9, 14, eye, maxf(3.0, _u * 0.02), true)
+		"sad":
+			for sx: float in [-1.0, 1.0]:
+				_ellipse(_p(0.1 * sx, 0.39), 0.034, 0.04, eye)
+				_ellipse(_p(0.1 * sx + 0.01, 0.378), 0.011, 0.011, Color.WHITE)
+				# Lông mày xệ
+				draw_line(_p(0.05 * sx, 0.315), _p(0.15 * sx, 0.335), line, maxf(3.0, _u * 0.016), true)
+		"surprised":
+			for sx: float in [-1.0, 1.0]:
+				_ellipse(_p(0.1 * sx, 0.375), 0.05, 0.06, eye)
+				_ellipse(_p(0.1 * sx + 0.016, 0.355), 0.018, 0.018, Color.WHITE)
+		_:
+			for sx: float in [-1.0, 1.0]:
+				_ellipse(_p(0.1 * sx, 0.38), 0.04, 0.048, eye)
+				_ellipse(_p(0.1 * sx + 0.012, 0.365), 0.013, 0.013, Color.WHITE)
+	# Mũi
+	_poly([Vector2(-0.03, 0.445), Vector2(0.03, 0.445), Vector2(0.0, 0.475)], Color("#e5738f"))
+	# Miệng
+	match mood:
+		"happy":
+			var mouth := PackedVector2Array()
+			for i in 13:
+				var a := PI * i / 12.0
+				mouth.append(_p(cos(a) * 0.05, 0.482 + sin(a) * 0.05))
+			draw_colored_polygon(mouth, Color("#c2475f"))
+			mouth.append(mouth[0])
+			draw_polyline(mouth, line, w, true)
+		"sad":
+			draw_arc(_p(0.0, 0.525), _u * 0.035, PI * 1.15, PI * 1.85, 12, line, w, true)
+		"surprised":
+			_ellipse(_p(0.0, 0.51), 0.026, 0.032, Color("#c2475f"))
+		_:
+			draw_arc(_p(-0.025, 0.48), _u * 0.025, 0.0, PI, 12, line, w, true)
+			draw_arc(_p(0.025, 0.48), _u * 0.025, 0.0, PI, 12, line, w, true)
 
 
 func _draw_garment() -> void:

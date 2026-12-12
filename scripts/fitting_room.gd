@@ -177,12 +177,27 @@ func _finish_sequence() -> void:
 		_confetti()
 	_photo.disabled = false
 	_next.disabled = false
+	_show_progress_toast()
 	if GameState.coupon_popup_pending:
 		Dialog.open(self, "Chúc mừng!", "Bạn đã có %d khách khen 3 sao. Tiệm thật tặng bạn quà:" % GameState.three_star_count, [
 			{"text": "Tuyệt!", "color": UI.ROSE, "action": GameState.mark_coupon_seen},
 		], UI.coupon_card())
 	elif GameState.tutorial_wants("fitting"):
 		Tutorial.run(self, "fitting", {"receipt": _receipt, "photo": _photo, "next": _next}, GameState.finish_tutorial)
+
+
+## Báo việc hôm nay vừa xong và mục tiêu chương vừa đạt (một dòng chữ nhỏ ở dưới).
+func _show_progress_toast() -> void:
+	var lines := PackedStringArray()
+	for text: String in Daily.just_completed:
+		lines.append("Xong việc hôm nay: " + text)
+	Daily.just_completed.clear()
+	if Story.has_pending("outro"):
+		lines.append("Xong mục tiêu chương! Về tiệm xem tiếp truyện nhé")
+	if lines.is_empty():
+		return
+	Audio.play("ting")
+	UI.toast(self, "\n".join(lines))
 
 
 func _confetti() -> void:

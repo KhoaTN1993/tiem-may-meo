@@ -1,0 +1,99 @@
+{
+	"_ghi_chu": "Cốt truyện theo chương. Được sửa câu chữ, tên chương, phần thưởng. Mỗi câu thoại: who = id mèo (ong_chu hoặc id khách trong customers.json), để trống \"\" là lời kể chuyện. mood: \"\" (bình thường), \"happy\" (vui), \"sad\" (buồn), \"surprised\" (ngạc nhiên). featured = khách chính của chương: khách đầu tiên sau đoạn mở đầu là khách này (garment = loại đồ khách đó đặt), sau đó khách này ghé thường hơn cho tới khi xong chương. Loại mục tiêu (goals.type): serve (phục vụ n khách), three_star (được 3 sao n lần), coins (kiếm n xu trong chương), buy_upgrade (mua n lần nâng cấp), garment_star (may loại đồ garment được đủ stars sao, n lần), customer_star (khách customer cho đủ stars sao, n lần).",
+	"chapters": [
+		{
+			"id": "c1",
+			"title": "Ngày đầu phụ tiệm",
+			"featured": {"customer": "bin"},
+			"intro": [
+				{"who": "", "text": "Phố Lụa, đầu tháng Chạp. Tiệm may Ngọc Linh đã mở cửa hơn ba mươi năm ở góc phố này."},
+				{"who": "ong_chu", "text": "Ồ, bạn là thợ phụ mới phải không? Vào đây, vào đây, ngoài trời lạnh lắm!", "mood": "happy"},
+				{"who": "ong_chu", "text": "Dạo này tiệm vắng quá. Đầu phố mới mở tiệm đồ may sẵn Mèo Nhanh, ai cũng ghé bên đó.", "mood": "sad"},
+				{"who": "ong_chu", "text": "Nhưng có tin vui: đêm 30 Tết, hội phố tổ chức Đêm hội Áo dài. Tiệm nào được cả phố bình chọn thì được treo Biển Vàng."},
+				{"who": "ong_chu", "text": "Tôi muốn tiệm mình giành Biển Vàng một lần. Bạn giúp tôi nhé?", "mood": "happy"},
+				{"who": "ong_chu", "text": "Đây là cuốn Sổ mẫu thầy tôi để lại, nhiều trang rách mất rồi. Mỗi lần tiệm vượt qua một chuyện khó, ta ghép lại được một trang."},
+				{"who": "ong_chu", "text": "A, có khách! Cậu Bin ở công ty bên cạnh. Ra đón khách thôi!", "mood": "surprised"}
+			],
+			"goals": [
+				{"type": "serve", "count": 5, "text": "Phục vụ 5 khách"}
+			],
+			"reward_coins": 50,
+			"page": "Đường kim thẳng bắt đầu từ cái tâm thẳng.",
+			"outro": [
+				{"who": "bin", "text": "Bộ đồ đẹp quá ông ơi! Mai cháu khoe cả phòng luôn.", "mood": "happy"},
+				{"who": "ong_chu", "text": "Ngày đầu mà bạn làm khéo lắm. Năm khách rồi đấy!", "mood": "happy"},
+				{"who": "", "text": "Trang đầu tiên của Sổ mẫu đã được ghép lại: “Đường kim thẳng bắt đầu từ cái tâm thẳng.”"},
+				{"who": "ong_chu", "text": "Mai chắc sẽ đông hơn. Cố lên nhé, thợ phụ!"}
+			]
+		},
+		{
+			"id": "c2",
+			"title": "Cô nàng mê tiệc",
+			"featured": {"customer": "mi"},
+			"intro": [
+				{"who": "", "text": "Một cô mèo đeo kính râm bước vào, nhìn quanh tiệm một lượt."},
+				{"who": "mi", "text": "Bin bảo tiệm này may đẹp lắm. Nhưng mà… trông cũ ghê ha.", "mood": "sad"},
+				{"who": "mi", "text": "Công ty tớ sắp có tiệc tất niên. Bên Mèo Nhanh có cả trăm mẫu đầm, đèn sáng trưng, chụp ảnh lên hình xinh lắm."},
+				{"who": "ong_chu", "text": "Đồ may sẵn thì đẹp trên móc. Đồ may đo thì đẹp trên người cô."},
+				{"who": "mi", "text": "Được, tớ thử. Nhưng tớ và bạn tớ phải hài lòng thật sự đó nha!", "mood": "happy"}
+			],
+			"goals": [
+				{"type": "three_star", "count": 2, "text": "Được 3 sao 2 lần"}
+			],
+			"reward_coins": 80,
+			"page": "Vừa người mới đẹp, đẹp rồi người ta mới nhớ.",
+			"outro": [
+				{"who": "mi", "text": "Trời ơi, vừa như in! Tớ chụp ảnh đăng lên nhóm bạn liền đây.", "mood": "happy"},
+				{"who": "mi", "text": "Mấy đứa bạn hỏi tiệm ở đâu kìa. Tớ sẽ dẫn tụi nó tới!", "mood": "surprised"},
+				{"who": "ong_chu", "text": "Nghe chưa thợ phụ? Khách tự đi khoe tiệm mình rồi đó.", "mood": "happy"},
+				{"who": "", "text": "Trang thứ hai của Sổ mẫu: “Vừa người mới đẹp, đẹp rồi người ta mới nhớ.”"}
+			]
+		},
+		{
+			"id": "c3",
+			"title": "Tiệm bên kia đường",
+			"featured": {"customer": "bo_tom", "garment": "quan_tay"},
+			"intro": [
+				{"who": "", "text": "Chiều thứ Bảy, Bố Tôm ôm một túi đồ chạy vào tiệm, mồ hôi nhễ nhại."},
+				{"who": "bo_tom", "text": "Ông chủ ơi cứu tôi! Quần mới mua bên Mèo Nhanh, mặc có hai lần đã bung chỉ.", "mood": "sad"},
+				{"who": "ong_chu", "text": "Đồ may vội thì đường chỉ cũng vội. Để đó cho tiệm."},
+				{"who": "bo_tom", "text": "Mà sửa có đắt không ông? Nhà tôi ba đứa nhỏ, tôi phải tính từng đồng."},
+				{"who": "ong_chu", "text": "Khách quen thì giá khách quen. Thợ phụ này, tiệm mình cũng nên sắm thêm đồ nghề cho nhanh mà khéo.", "mood": "happy"}
+			],
+			"goals": [
+				{"type": "coins", "count": 300, "text": "Kiếm 300 xu"},
+				{"type": "buy_upgrade", "count": 1, "text": "Mua 1 nâng cấp tiệm"}
+			],
+			"reward_coins": 100,
+			"page": "Đồ tốt không phải đồ đắt, mà là đồ mặc được lâu.",
+			"outro": [
+				{"who": "bo_tom", "text": "Chắc hơn cả lúc mới mua! Từ nay đồ nhà tôi cứ mang qua đây.", "mood": "happy"},
+				{"who": "ong_chu", "text": "Đồ nghề mới dùng sướng tay thật. Tiệm mình cũng phải đổi mới chút chứ nhỉ.", "mood": "happy"},
+				{"who": "", "text": "Trang thứ ba của Sổ mẫu: “Đồ tốt không phải đồ đắt, mà là đồ mặc được lâu.”"}
+			]
+		},
+		{
+			"id": "c4",
+			"title": "Năm học mới của Bông",
+			"featured": {"customer": "bong", "garment": "dong_phuc_hs"},
+			"intro": [
+				{"who": "", "text": "Một buổi sáng, bé Bông nép sau cánh cửa, mãi không dám bước vào."},
+				{"who": "bong", "text": "Cháu… cháu sắp chuyển trường. Cháu sợ các bạn cười bộ đồng phục cũ của cháu.", "mood": "sad"},
+				{"who": "ong_chu", "text": "Lại đây ông đo cho. Đồng phục vừa người thì đứng thẳng lưng, ai mà cười được."},
+				{"who": "bong", "text": "Ông may cho cháu thật đẹp nhé. Cháu muốn cái khăn quàng đỏ thật thẳng!", "mood": "happy"}
+			],
+			"goals": [
+				{"type": "garment_star", "garment": "dong_phuc_hs", "stars": 3, "count": 1, "text": "May đồng phục học sinh được 3 sao"}
+			],
+			"reward_coins": 120,
+			"page": "Một bộ đồ vừa vặn cho ta thêm can đảm.",
+			"outro": [
+				{"who": "bong", "text": "Cháu đứng trước gương thấy mình lớn hẳn luôn! Cháu cảm ơn ông, cảm ơn thợ phụ!", "mood": "happy"},
+				{"who": "ong_chu", "text": "Nhìn đứa nhỏ cười là thấy nghề này đáng làm.", "mood": "happy"},
+				{"who": "", "text": "Trang thứ tư của Sổ mẫu: “Một bộ đồ vừa vặn cho ta thêm can đảm.”"},
+				{"who": "ong_chu", "text": "Sắp tới là chuyện khó nhất. Bà Ngoại sắp mừng thọ 80, mà bà chính là người dạy tôi cầm kim ngày xưa…", "mood": "surprised"},
+				{"who": "", "text": "Chương 5 sẽ có trong bản cập nhật tới. Trong lúc chờ, tiệm vẫn mở cửa đón khách mỗi ngày."}
+			]
+		}
+	]
+}

@@ -22,6 +22,8 @@ config/icon="res://icon.svg"
 
 Data="*res://scripts/autoload/data.gd"
 GameState="*res://scripts/autoload/game_state.gd"
+Story="*res://scripts/autoload/story.gd"
+Daily="*res://scripts/autoload/daily.gd"
 Audio="*res://scripts/autoload/audio.gd"
 SceneRouter="*res://scripts/autoload/scene_router.gd"
 
