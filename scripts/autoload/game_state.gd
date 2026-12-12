@@ -43,6 +43,10 @@ var story_state: Dictionary = {}
 var daily_state: Dictionary = {}
 ## Sổ khách quen, do autoload Friends đọc/ghi (xem scripts/autoload/friends.gd).
 var friends_state: Dictionary = {}
+## Đồ trang trí: owned (đã mua), shown (đang bày). Xem data/decor.json.
+var decor_state: Dictionary = {}
+## Sự kiện theo ngày (Tết): lixi_day = ngày đã nhận lì xì gần nhất. Do autoload Events đọc/ghi.
+var event_state: Dictionary = {}
 
 ## Đơn đang làm (không lưu): customer, request, choice, scores, result.
 var order: Dictionary = {}
@@ -102,6 +106,10 @@ func load_game() -> void:
 	daily_state = saved_daily if saved_daily is Dictionary else {}
 	var saved_friends: Variant = d.get("friends", {})
 	friends_state = saved_friends if saved_friends is Dictionary else {}
+	var saved_decor: Variant = d.get("decor", {})
+	decor_state = saved_decor if saved_decor is Dictionary else {}
+	var saved_event: Variant = d.get("event", {})
+	event_state = saved_event if saved_event is Dictionary else {}
 
 
 func _to_dict() -> Dictionary:
@@ -114,6 +122,7 @@ func _to_dict() -> Dictionary:
 		"music_on": music_on, "sfx_on": sfx_on,
 		"tutorial_done": tutorial_done,
 		"story": story_state, "daily": daily_state, "friends": friends_state,
+		"decor": decor_state, "event": event_state,
 	}
 
 
@@ -146,6 +155,8 @@ func reset_all() -> void:
 	story_state = {}
 	daily_state = {}
 	friends_state = {}
+	decor_state = {}
+	event_state = {}
 	Story.ensure_started()
 	Daily.refresh()
 	_commit()
@@ -237,6 +248,51 @@ func add_reward_coins(amount: int) -> void:
 func fabric_unlocked(fabric_id: String) -> bool:
 	var need: String = str(Data.fabric(fabric_id).get("unlock_upgrade", ""))
 	return need == "" or upgrade_level(need) > 0
+
+
+# ---------- Trang trí tiệm ----------
+
+func decor_owned(id: String) -> bool:
+	return (decor_state.get("owned", []) as Array).has(id)
+
+
+func decor_shown(id: String) -> bool:
+	return (decor_state.get("shown", []) as Array).has(id)
+
+
+## Danh sách id đồ trang trí đang bày.
+func shown_decor() -> Array:
+	return (decor_state.get("shown", []) as Array).duplicate()
+
+
+## Mua đồ trang trí: trừ xu, bày luôn. Trả về false nếu đã có hoặc không đủ xu.
+func buy_decor(id: String) -> bool:
+	var item := Data.decor_item(id)
+	var price := int(item.get("price", 0))
+	if item.is_empty() or decor_owned(id) or coins < price:
+		return false
+	coins -= price
+	var owned: Array = decor_state.get("owned", [])
+	owned.append(id)
+	decor_state["owned"] = owned
+	var shown: Array = decor_state.get("shown", [])
+	shown.append(id)
+	decor_state["shown"] = shown
+	_commit()
+	return true
+
+
+## Bày ra / cất đi đồ đã mua.
+func toggle_decor(id: String) -> void:
+	if not decor_owned(id):
+		return
+	var shown: Array = decor_state.get("shown", [])
+	if shown.has(id):
+		shown.erase(id)
+	else:
+		shown.append(id)
+	decor_state["shown"] = shown
+	_commit()
 
 
 # ---------- Ngày & khách ----------
@@ -332,6 +388,12 @@ func new_order() -> Dictionary:
 	if not special.is_empty():
 		_last_customer = str(cust.get("id", ""))
 		order = {"customer": _last_customer, "request": special, "choice": {}, "scores": {}}
+		return order
+	# Trong sự kiện Tết, khách thỉnh thoảng đặt đơn Tết (data/events.json).
+	var event_req: Dictionary = Events.pick_request(str(cust.get("id", "")))
+	if not event_req.is_empty():
+		_last_customer = str(cust.get("id", ""))
+		order = {"customer": _last_customer, "request": event_req, "choice": {}, "scores": {}}
 		return order
 	var requests: Array = cust.get("requests", [])
 	var max_lv := max_request_level()
@@ -439,8 +501,9 @@ func finish_order() -> Dictionary:
 	if str(choice.get("fabric", "")) == "lua":
 		bonus += upgrade_value("ke_vai_lua")
 	var earned := roundi(price * mult * bonus + upgrade_value("bien_hieu"))
-	# Đơn đặc biệt của khách quen: thưởng thêm khi được từ 2 sao.
-	var special_bonus := int(req.get("bonus", 0)) if bool(req.get("special", false)) and got >= 2 else 0
+	# Đơn đặc biệt của khách quen và đơn Tết: thưởng thêm khi được từ 2 sao.
+	var has_bonus := bool(req.get("special", false)) or bool(req.get("event", false))
+	var special_bonus := int(req.get("bonus", 0)) if has_bonus and got >= 2 else 0
 	earned += special_bonus
 
 	coins += earned
@@ -462,7 +525,7 @@ func finish_order() -> Dictionary:
 		coupon_unlocked = true
 		coupon_popup_pending = true
 
-	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus}
+	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus, "event": bool(req.get("event", false))}
 	order["result"] = result
 	order_finished.emit({
 		"customer": cid, "garment": gid, "stars": got, "coins": earned,

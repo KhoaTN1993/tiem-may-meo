@@ -19,6 +19,10 @@ var chapters: Array = []
 var daily: Dictionary = {}
 ## Sổ khách quen (data/friends.json).
 var friends: Dictionary = {}
+## Đồ trang trí tiệm (data/decor.json).
+var decor: Array = []
+## Sự kiện theo ngày, ví dụ Tết (data/events.json).
+var events: Array = []
 
 
 func _ready() -> void:
@@ -38,6 +42,12 @@ func _ready() -> void:
 	chapters = _load("res://data/story.json").get("chapters", [])
 	daily = _load("res://data/daily.json")
 	friends = _load("res://data/friends.json")
+	decor = _load("res://data/decor.json").get("items", [])
+	events = _load("res://data/events.json").get("events", [])
+
+
+func decor_item(id: String) -> Dictionary:
+	return _find(decor, id)
 
 
 func customer(id: String) -> Dictionary:

@@ -1,0 +1,43 @@
+{
+	"_ghi_chu": "Sự kiện theo ngày trên máy (định dạng năm-tháng-ngày, tính cả ngày đầu và ngày cuối). Trong sự kiện: chance = tỉ lệ khách đặt đơn Tết (requests theo id khách), đơn Tết may được từ 2 sao thì thưởng thêm bonus xu; music = nhạc nền; lixi = xu lì xì mỗi ngày đầu tiên mở tiệm; decor = đồ trang trí treo miễn phí. Muốn thử trước thì tạm sửa start về hôm nay.",
+	"events": [
+		{
+			"id": "tet_2027",
+			"name": "Tết Đinh Mùi",
+			"start": "2027-01-23",
+			"end": "2027-02-21",
+			"music": "music_tet",
+			"chance": 0.4,
+			"bonus": 20,
+			"lixi": 50,
+			"decor": ["lantern", "couplets"],
+			"greeting": "Tết đến rồi! Trong dịp Tết, đơn Tết may được từ 2 sao thì thưởng thêm %d xu.",
+			"requests": {
+				"bin": [
+					{"text": "Tết này cháu về quê ra mắt nhà bạn gái. Ông may cho cháu bộ vest len màu đỏ đô cho may mắn nhé.", "garment": "vest", "fabric": "len", "color": "do", "level": 1},
+					{"text": "Công ty cháu tất niên, cháu muốn bộ vest màu như bầu trời đêm, vải ấm vì trời se lạnh.", "garment": "vest", "fabric": "len", "color": "navy", "level": 2}
+				],
+				"mi": [
+					{"text": "Tết này cháu muốn chụp ảnh áo dài ở phố hoa. Áo dài lụa màu hồng như hoa đào ạ.", "garment": "ao_dai", "fabric": "lua", "color": "hong", "level": 1},
+					{"text": "Đi chúc Tết họ hàng, cháu muốn đầm tiệc màu thật may mắn, vải mềm mượt.", "garment": "dam_tiec", "fabric": "lua", "color": ["do", "vang"], "level": 2}
+				],
+				"bo_tom": [
+					{"text": "Mùng một nhà tôi đi chúc Tết ông bà. Ông may cho tôi chiếc áo dài nam vải len màu xanh navy.", "garment": "ao_dai", "fabric": "len", "color": "navy", "level": 1},
+					{"text": "Thằng Tôm đòi mặc giống bố. Ông may cho nó cái đồng phục kaki màu đỏ để đi hội chợ Tết.", "garment": "dong_phuc", "fabric": "kaki", "color": "do", "level": 1}
+				],
+				"bong": [
+					{"text": "Mùng một cháu đi lì xì ông bà, ông may cho cháu áo dài cotton màu vàng nhé!", "garment": "ao_dai", "fabric": "cotton", "color": "vang", "level": 1},
+					{"text": "Trường cháu có hội diễn Tết, cô dặn mặc đồ truyền thống màu như hoa đào.", "garment": "ao_dai", "fabric": "cotton", "color": "hong", "level": 2}
+				],
+				"ba_ngoai": [
+					{"text": "Tết này con cháu về đông đủ. Bà muốn chiếc áo dài lụa màu đỏ để chụp ảnh cả nhà.", "garment": "ao_dai", "fabric": "lua", "color": "do", "level": 1},
+					{"text": "Đêm giao thừa bà đi lễ chùa, trời lạnh lắm. Bà muốn áo dài màu như hoa mai, vải thật ấm.", "garment": "ao_dai", "fabric": "len", "color": "vang", "level": 2}
+				],
+				"muop": [
+					{"text": "Anh ơi, Tết em muốn tặng bà chủ một chiếc áo dài cotton màu đỏ cho bà đắt hàng cả năm.", "garment": "ao_dai", "fabric": "cotton", "color": "do", "level": 1},
+					{"text": "Em được nghỉ Tết về quê. Em muốn bộ quần tây bền bền để đi đường xa, màu tối cho đỡ bẩn.", "garment": "quan_tay", "fabric": "kaki", "color": ["den", "navy"], "level": 2}
+				]
+			}
+		}
+	]
+}

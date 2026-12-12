@@ -133,6 +133,10 @@ func _next() -> void:
 	if Friends.has_pending():
 		StoryScene.play(self, Friends.pop_pending(), _next)
 		return
+	# Dịp Tết: lì xì mỗi ngày một lần.
+	if Events.lixi_ready():
+		_show_lixi()
+		return
 	if GameState.day_finished():
 		_show_day_summary()
 		return
@@ -164,6 +168,8 @@ func _customer_enters() -> void:
 	var said := "%s: “%s”" % [str(info.get("name", "")), str(req.get("text", ""))]
 	if bool(req.get("special", false)):
 		said = "Đơn đặc biệt (+%d xu)\n%s" % [int(req.get("bonus", 0)), said]
+	elif bool(req.get("event", false)):
+		said = "Đơn Tết (+%d xu)\n%s" % [int(req.get("bonus", 0)), said]
 	t.tween_callback(_say.bind(said))
 
 
@@ -207,6 +213,16 @@ func _show_coupon_popup() -> void:
 	Dialog.open(self, "Chúc mừng!", "Ông chủ đã có %d khách khen 3 sao. Tiệm thật tặng bạn quà:" % GameState.three_star_count, [
 		{"text": "Tuyệt!", "color": UI.ROSE, "action": _after_coupon},
 	], UI.coupon_card())
+
+
+func _show_lixi() -> void:
+	var ev := Events.active()
+	var amount := Events.claim_lixi()
+	Audio.play("confetti")
+	var body := "Ông chủ lì xì thợ phụ %d xu lấy may đầu năm.\n%s" % [amount, str(ev.get("greeting", "")) % int(ev.get("bonus", 0))]
+	Dialog.open(self, "Chúc mừng năm mới!", body, [
+		{"text": "Cảm ơn ông chủ!", "color": UI.ROSE, "action": _next},
+	])
 
 
 func _after_coupon() -> void:
@@ -297,9 +313,12 @@ func _draw_counter() -> void:
 	ShopArt.draw_counter(_counter, _floor_y(), _counter.size.y, _decor())
 
 
-## Đồ trang trí đang bày trong tiệm (Biển Vàng khi đã xong truyện chính).
+## Đồ trang trí đang bày trong tiệm: đồ đã mua, đồ Tết treo miễn phí, Biển Vàng khi xong truyện.
 func _decor() -> Array:
-	var list: Array = []
+	var list: Array = GameState.shown_decor()
+	for id: String in Events.decor():
+		if not list.has(id):
+			list.append(id)
 	if Story.all_done():
 		list.append("bien_vang")
 	return list

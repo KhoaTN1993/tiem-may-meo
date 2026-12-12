@@ -9,6 +9,9 @@ func _ready() -> void:
 	var box := UI.screen_box(self, 36, 20)
 	box.add_child(Hud.new())
 	box.add_child(UI.label("Nâng cấp tiệm", 72, UI.ROSE))
+	var decor := UI.button("Trang trí tiệm", UI.ROSE, 46, 124)
+	decor.pressed.connect(func() -> void: SceneRouter.go("res://scenes/decor.tscn"))
+	box.add_child(decor)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
