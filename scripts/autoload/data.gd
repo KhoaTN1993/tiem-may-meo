@@ -17,6 +17,8 @@ var tutorial: Dictionary = {}
 var chapters: Array = []
 ## Việc hôm nay (data/daily.json).
 var daily: Dictionary = {}
+## Sổ khách quen (data/friends.json).
+var friends: Dictionary = {}
 
 
 func _ready() -> void:
@@ -35,6 +37,7 @@ func _ready() -> void:
 	tutorial = _load("res://data/tutorial.json").get("steps", {})
 	chapters = _load("res://data/story.json").get("chapters", [])
 	daily = _load("res://data/daily.json")
+	friends = _load("res://data/friends.json")
 
 
 func customer(id: String) -> Dictionary:

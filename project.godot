@@ -24,6 +24,7 @@ Data="*res://scripts/autoload/data.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 Story="*res://scripts/autoload/story.gd"
 Daily="*res://scripts/autoload/daily.gd"
+Friends="*res://scripts/autoload/friends.gd"
 Audio="*res://scripts/autoload/audio.gd"
 SceneRouter="*res://scripts/autoload/scene_router.gd"
 

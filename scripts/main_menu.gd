@@ -30,12 +30,16 @@ func _ready() -> void:
 	box.add_child(_daily)
 	Daily.updated.connect(_refresh_daily)
 	_refresh_daily()
-	var row2 := UI.hbox(24)
+	var row2 := UI.hbox(16)
 	var book := UI.button("Sổ truyện", UI.GOLD, 46)
 	book.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	book.pressed.connect(func() -> void: SceneRouter.go("res://scenes/story_book.tscn"))
 	row2.add_child(book)
-	var tryon := UI.button("Thử đồ tự do", UI.PINK, 46)
+	var regulars := UI.button("Khách quen", UI.ROSE, 46)
+	regulars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	regulars.pressed.connect(func() -> void: SceneRouter.go("res://scenes/regulars.tscn"))
+	row2.add_child(regulars)
+	var tryon := UI.button("Thử đồ", UI.PINK, 46)
 	tryon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tryon.pressed.connect(func() -> void: SceneRouter.go("res://scenes/free_tryon.tscn"))
 	row2.add_child(tryon)

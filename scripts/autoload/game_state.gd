@@ -41,6 +41,8 @@ var tutorial_seen: Array = []
 var story_state: Dictionary = {}
 ## Việc hôm nay, do autoload Daily đọc/ghi (xem scripts/autoload/daily.gd).
 var daily_state: Dictionary = {}
+## Sổ khách quen, do autoload Friends đọc/ghi (xem scripts/autoload/friends.gd).
+var friends_state: Dictionary = {}
 
 ## Đơn đang làm (không lưu): customer, request, choice, scores, result.
 var order: Dictionary = {}
@@ -98,6 +100,8 @@ func load_game() -> void:
 	story_state = saved_story if saved_story is Dictionary else {}
 	var saved_daily: Variant = d.get("daily", {})
 	daily_state = saved_daily if saved_daily is Dictionary else {}
+	var saved_friends: Variant = d.get("friends", {})
+	friends_state = saved_friends if saved_friends is Dictionary else {}
 
 
 func _to_dict() -> Dictionary:
@@ -109,7 +113,7 @@ func _to_dict() -> Dictionary:
 		"coupon_unlocked": coupon_unlocked, "coupon_popup_pending": coupon_popup_pending,
 		"music_on": music_on, "sfx_on": sfx_on,
 		"tutorial_done": tutorial_done,
-		"story": story_state, "daily": daily_state,
+		"story": story_state, "daily": daily_state, "friends": friends_state,
 	}
 
 
@@ -141,6 +145,7 @@ func reset_all() -> void:
 	order = {}
 	story_state = {}
 	daily_state = {}
+	friends_state = {}
 	Story.ensure_started()
 	Daily.refresh()
 	_commit()
@@ -291,7 +296,7 @@ static func request_accepts(req: Dictionary, key: String, id: String) -> bool:
 	return opts.is_empty() or opts.has(id)
 
 
-func _request_fabric_ok(req: Dictionary) -> bool:
+func request_fabric_ok(req: Dictionary) -> bool:
 	var opts := request_options(req, "fabric")
 	if opts.is_empty():
 		return true
@@ -313,11 +318,17 @@ func new_order() -> Dictionary:
 	if pool.size() > 1:
 		pool = pool.filter(func(c: Dictionary) -> bool: return str(c.get("id", "")) != _last_customer)
 	var cust: Dictionary = pool.pick_random()
+	# Khách quen đủ 2 tim thỉnh thoảng đặt đơn đặc biệt (data/friends.json).
+	var special: Dictionary = Friends.pick_special(str(cust.get("id", "")))
+	if not special.is_empty():
+		_last_customer = str(cust.get("id", ""))
+		order = {"customer": _last_customer, "request": special, "choice": {}, "scores": {}}
+		return order
 	var requests: Array = cust.get("requests", [])
 	var max_lv := max_request_level()
-	var ok_requests: Array = requests.filter(func(r: Dictionary) -> bool: return int(r.get("level", 1)) <= max_lv and _request_fabric_ok(r))
+	var ok_requests: Array = requests.filter(func(r: Dictionary) -> bool: return int(r.get("level", 1)) <= max_lv and request_fabric_ok(r))
 	if ok_requests.is_empty():
-		ok_requests = requests.filter(func(r: Dictionary) -> bool: return _request_fabric_ok(r))
+		ok_requests = requests.filter(func(r: Dictionary) -> bool: return request_fabric_ok(r))
 	if ok_requests.is_empty():
 		ok_requests = requests
 	_last_customer = str(cust.get("id", ""))
@@ -341,9 +352,9 @@ func _new_featured_order(featured: Dictionary) -> Dictionary:
 		if not same.is_empty():
 			requests = same
 	var max_lv := max_request_level()
-	var ok_requests: Array = requests.filter(func(r: Dictionary) -> bool: return int(r.get("level", 1)) <= max_lv and _request_fabric_ok(r))
+	var ok_requests: Array = requests.filter(func(r: Dictionary) -> bool: return int(r.get("level", 1)) <= max_lv and request_fabric_ok(r))
 	if ok_requests.is_empty():
-		ok_requests = requests.filter(func(r: Dictionary) -> bool: return _request_fabric_ok(r))
+		ok_requests = requests.filter(func(r: Dictionary) -> bool: return request_fabric_ok(r))
 	if ok_requests.is_empty():
 		ok_requests = requests
 	_last_customer = str(cust.get("id", ""))
@@ -419,6 +430,9 @@ func finish_order() -> Dictionary:
 	if str(choice.get("fabric", "")) == "lua":
 		bonus += upgrade_value("ke_vai_lua")
 	var earned := roundi(price * mult * bonus + upgrade_value("bien_hieu"))
+	# Đơn đặc biệt của khách quen: thưởng thêm khi được từ 2 sao.
+	var special_bonus := int(req.get("bonus", 0)) if bool(req.get("special", false)) and got >= 2 else 0
+	earned += special_bonus
 
 	coins += earned
 	stars += got
@@ -439,7 +453,7 @@ func finish_order() -> Dictionary:
 		coupon_unlocked = true
 		coupon_popup_pending = true
 
-	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs}
+	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus}
 	order["result"] = result
 	order_finished.emit({
 		"customer": cid, "garment": gid, "stars": got, "coins": earned,
