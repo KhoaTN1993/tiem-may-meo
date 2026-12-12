@@ -86,6 +86,28 @@ static func background(parent: Control, color: Color = BG) -> ColorRect:
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(r)
 	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Chấm bi và hoa nhỏ mờ cho nền đỡ trống
+	var dots := Control.new()
+	dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_child(dots)
+	dots.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dots.draw.connect(func() -> void:
+		var light := color.lightened(0.35)
+		light.a = 0.55
+		var row := 0
+		var y := 40.0
+		while y < dots.size.y:
+			var x := 40.0 + (90.0 if row % 2 == 1 else 0.0)
+			while x < dots.size.x:
+				if (row + int(x / 180.0)) % 3 == 0:
+					for i in 4:
+						dots.draw_circle(Vector2(x, y) + Vector2.from_angle(TAU * i / 4.0) * 9.0, 7.0, light)
+				else:
+					dots.draw_circle(Vector2(x, y), 6.0, light)
+				x += 180.0
+			y += 120.0
+			row += 1)
+	dots.resized.connect(dots.queue_redraw)
 	return r
 
 

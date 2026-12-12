@@ -412,7 +412,7 @@ Bản đầy đủ là tài liệu "Tiệm May Mèo: kế hoạch nâng cấp" (
 | M1 (đã làm) | Khung kể chuyện, mở đầu, chương 1–4, thanh mục tiêu chương, Sổ truyện, mèo có biểu cảm |
 | M2 (đã làm) | Việc hôm nay + chuỗi ngày liên tiếp |
 | M3 (đã làm) | Sổ khách quen: điểm thân thiết theo sao, 3 tim mỗi khách, 15 chuyện riêng, đơn đặc biệt ở tim 2, quà ở tim 3 |
-| M4 | Đợt ảnh mới: nền tiệm SVG, ảnh mèo có biểu cảm, nhạc CC0 |
+| M4 (đã làm) | Hình mới vẽ bằng code: mỗi mèo một nét riêng, vẽ lại tiệm và quầy may, nền menu có hoa văn; nhạc nền, nhạc Tết và tiếng động tự tổng hợp |
 | M5 | Chương 5–6, Mướp, Đêm hội Áo dài |
 | M6 | Sự kiện Tết + trang trí tiệm |
 | M7 | Lên Google Play (A4, mốc 8) |

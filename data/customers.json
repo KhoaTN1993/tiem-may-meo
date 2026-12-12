@@ -1,5 +1,5 @@
 {
-	"_ghi_chu": "Mỗi yêu cầu có level: 1 = nói rõ cả 3 thứ, 2 = một thứ chỉ gợi ý, 3 = gợi ý cả 3. garment/fabric/color có thể là một id hoặc danh sách id (khách chấp nhận nhiều đáp án), \"*\" = gì cũng được. Quy ước gợi ý: mát = cotton (lụa), ấm/lạnh = len, dày/bền = kaki, mềm mượt = lụa; hoa đào/kẹo bông = hồng, hoa mai/nắng = vàng, bầu trời đêm = xanh navy, may mắn = đỏ/vàng, tối/sang = đen/xanh navy.",
+	"_ghi_chu": "Mỗi yêu cầu có level: 1 = nói rõ cả 3 thứ, 2 = một thứ chỉ gợi ý, 3 = gợi ý cả 3. garment/fabric/color có thể là một id hoặc danh sách id (khách chấp nhận nhiều đáp án), \"*\" = gì cũng được. Quy ước gợi ý: mát = cotton (lụa), ấm/lạnh = len, dày/bền = kaki, mềm mượt = lụa; hoa đào/kẹo bông = hồng, hoa mai/nắng = vàng, bầu trời đêm = xanh navy, may mắn = đỏ/vàng, tối/sang = đen/xanh navy. look: kiểu lông và phụ kiện khi game tự vẽ mèo (pattern: none/tabby/calico; accessory: glasses/tuft/bow/brows/flower/granny; eye: màu mắt; lashes: có mi; small: dáng nhỏ; brows: màu lông mày).",
 	"request_levels": [
 		{
 			"level": 1,
@@ -17,7 +17,13 @@
 	"owner": {
 		"id": "ong_chu",
 		"name": "Ông chủ",
-		"fur": "#e8a87c"
+		"fur": "#e8a87c",
+		"look": {
+			"pattern": "none",
+			"accessory": "glasses",
+			"eye": "#5a3b2a",
+			"brows": "#b9b2ad"
+		}
 	},
 	"customers": [
 		{
@@ -75,7 +81,12 @@
 					],
 					"level": 3
 				}
-			]
+			],
+			"look": {
+				"pattern": "tabby",
+				"accessory": "tuft",
+				"eye": "#3d7a3a"
+			}
 		},
 		{
 			"id": "mi",
@@ -132,7 +143,13 @@
 					],
 					"level": 3
 				}
-			]
+			],
+			"look": {
+				"pattern": "none",
+				"accessory": "bow",
+				"eye": "#4a6fb5",
+				"lashes": true
+			}
 		},
 		{
 			"id": "bo_tom",
@@ -186,7 +203,13 @@
 					],
 					"level": 3
 				}
-			]
+			],
+			"look": {
+				"pattern": "tabby",
+				"accessory": "brows",
+				"eye": "#c08a1e",
+				"brows": "#5e636b"
+			}
 		},
 		{
 			"id": "bong",
@@ -240,7 +263,13 @@
 					"color": "hong",
 					"level": 3
 				}
-			]
+			],
+			"look": {
+				"pattern": "calico",
+				"accessory": "flower",
+				"eye": "#3b2730",
+				"small": true
+			}
 		},
 		{
 			"id": "ba_ngoai",
@@ -294,7 +323,13 @@
 					],
 					"level": 3
 				}
-			]
+			],
+			"look": {
+				"pattern": "none",
+				"accessory": "granny",
+				"eye": "#5a3b2a",
+				"brows": "#f4ede4"
+			}
 		}
 	],
 	"praise": {

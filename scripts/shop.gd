@@ -288,49 +288,8 @@ func _draw_stage() -> void:
 		var tex := load(bg_path) as Texture2D
 		_stage.draw_texture_rect(tex, Rect2(Vector2.ZERO, s), false)
 		return
-	# Tường sọc hồng
-	_stage.draw_rect(Rect2(0, 0, s.x, fy), Color("#fbd3df"))
-	var x := 0.0
-	while x < s.x:
-		_stage.draw_rect(Rect2(x, 0, 45, fy), Color("#f8c4d4"))
-		x += 90.0
-	# Sàn gỗ
-	_stage.draw_rect(Rect2(0, fy, s.x, s.y - fy), Color("#e9c39b"))
-	var y := fy + 50.0
-	while y < s.y:
-		_stage.draw_line(Vector2(0, y), Vector2(s.x, y), Color("#d4a676"), 3.0)
-		y += 60.0
-	# Biển hiệu
-	var sign_rect := Rect2(s.x / 2.0 - 300, 24, 600, 120)
-	UI.style(UI.CREAM, 30, 6, UI.GOLD).draw(_stage.get_canvas_item(), sign_rect)
-	var font := get_theme_default_font()
-	_stage.draw_string(font, Vector2(sign_rect.position.x, sign_rect.position.y + 80), "Nhà may NGỌC LINH", HORIZONTAL_ALIGNMENT_CENTER, sign_rect.size.x, 54, UI.ROSE)
-	# Cửa ra vào bên phải
-	var door := Rect2(s.x - 250, fy - 520, 220, 520)
-	_stage.draw_rect(door, Color("#a66a45"))
-	_stage.draw_rect(door.grow(-20), Color("#cfe8f3"))
-	_stage.draw_circle(Vector2(door.position.x + 40, door.position.y + 290), 12, UI.GOLD)
-	# Kệ vải bên trái
-	var rolls: Array[Color] = [Color("#1f2f5c"), Color("#d6333f"), Color("#f7f4ee"), Color("#f29bb8"), Color("#f2c14e"), Color("#2a2a2a")]
-	for row in 2:
-		var shelf_y := 230.0 + row * 170.0
-		_stage.draw_rect(Rect2(30, shelf_y, 400, 18), Color("#a66a45"))
-		for i in 3:
-			var c: Color = rolls[row * 3 + i]
-			var roll := Rect2(50 + i * 125, shelf_y - 110, 105, 110)
-			UI.style(c, 20, 3, c.darkened(0.35)).draw(_stage.get_canvas_item(), roll)
+	ShopArt.draw_room(_stage, s, fy, get_theme_default_font())
 
 
 func _draw_counter() -> void:
-	var fy := _floor_y()
-	var top := Rect2(20, fy - 250, 520, 40)
-	# Mặt quầy kéo xuống tới đáy khung cảnh để che chân ông chủ đứng sau quầy.
-	var front := Rect2(40, fy - 215, 480, _counter.size.y - fy + 215)
-	_counter.draw_rect(front, Color("#c98b5e"))
-	_counter.draw_rect(front, Color("#8d5a3a"), false, 5.0)
-	_counter.draw_rect(top, UI.CREAM)
-	_counter.draw_rect(top, Color("#8d5a3a"), false, 5.0)
-	# Máy may nhỏ trên quầy
-	_counter.draw_rect(Rect2(330, fy - 330, 170, 80), Color("#eceff1"))
-	_counter.draw_rect(Rect2(330, fy - 330, 170, 80), Color("#78909c"), false, 4.0)
-	_counter.draw_rect(Rect2(470, fy - 330, 30, 80), Color("#90a4ae"))
+	ShopArt.draw_counter(_counter, _floor_y(), _counter.size.y)

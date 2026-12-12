@@ -17,6 +17,8 @@ var garment_color: Color = Color.WHITE
 var mood: String = ""
 ## Vẽ bóng mờ dưới chân.
 var show_shadow: bool = true
+## Kiểu lông, phụ kiện khi tự vẽ (mục "look" trong data/customers.json).
+var look: Dictionary = {}
 
 var _texture: Texture2D = null
 var _garment_texture: Texture2D = null
@@ -35,6 +37,7 @@ func setup_cat(id: String, with_name: bool = true) -> CatFigure:
 	cat_id = id
 	fur = Color(str(info.get("fur", "#f4a259")))
 	cat_name = str(info.get("name", id))
+	look = info.get("look", {})
 	show_name = with_name
 	_load_texture()
 	return self
@@ -82,6 +85,8 @@ func _draw() -> void:
 	var name_h := 76.0 if show_name and cat_name != "" else 0.0
 	var area := Rect2(Vector2.ZERO, Vector2(size.x, size.y - name_h))
 	_u = minf(area.size.x, area.size.y / 1.72)
+	if bool(look.get("small", false)) and not _texture:
+		_u *= 0.86
 	_o = Vector2(area.size.x / 2.0, area.size.y - 1.7 * _u)
 	if show_shadow:
 		_ellipse(_p(0.0, 1.67), 0.36, 0.05, Color(0.35, 0.15, 0.2, 0.16))
@@ -111,10 +116,25 @@ func _ellipse(c: Vector2, rx: float, ry: float, color: Color) -> void:
 	draw_colored_polygon(pts, color)
 
 
-## Hình elip có viền đậm.
+func _ellipse_pts(c: Vector2, rx: float, ry: float, n: int = 40) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in n:
+		var a := TAU * i / float(n)
+		pts.append(c + Vector2(cos(a) * rx * _u, sin(a) * ry * _u))
+	return pts
+
+
+## Hình elip có viền đậm, viền khử răng cưa cho mượt.
 func _blob(c: Vector2, rx: float, ry: float, color: Color) -> void:
-	_ellipse(c, rx + 0.014, ry + 0.014, color.darkened(0.4))
-	_ellipse(c, rx, ry, color)
+	var pts := _ellipse_pts(c, rx, ry, 48)
+	draw_colored_polygon(pts, color)
+	pts.append(pts[0])
+	draw_polyline(pts, color.darkened(0.42), maxf(2.0, _u * 0.016), true)
+
+
+## Vệt lông sọc ngắn (mèo mướp).
+func _stripe(a: Vector2, b: Vector2, color: Color, width: float = 0.026) -> void:
+	draw_line(_p(a.x, a.y), _p(b.x, b.y), color, maxf(2.0, _u * width), true)
 
 
 func _poly(points: Array, color: Color) -> void:
@@ -127,38 +147,115 @@ func _poly(points: Array, color: Color) -> void:
 
 
 func _draw_cat() -> void:
-	var line := fur.darkened(0.4)
+	var line := fur.darkened(0.42)
+	var pattern := str(look.get("pattern", "none"))
+	var stripe_col := fur.darkened(0.28)
+	var light := fur.lightened(0.32)
 	# Đuôi
 	var tail := PackedVector2Array([_p(0.18, 1.42), _p(0.34, 1.36), _p(0.44, 1.2), _p(0.43, 1.0), _p(0.38, 0.92)])
-	draw_polyline(tail, line, _u * 0.11, true)
-	draw_polyline(tail, fur, _u * 0.08, true)
+	draw_polyline(tail, line, _u * 0.115, true)
+	draw_polyline(tail, fur, _u * 0.082, true)
+	if pattern == "tabby":
+		for t: Vector2 in [Vector2(0.415, 1.22), Vector2(0.44, 1.08)]:
+			_stripe(t + Vector2(-0.04, -0.01), t + Vector2(0.04, 0.01), stripe_col, 0.03)
+	elif pattern == "calico":
+		draw_circle(_p(0.385, 0.93), _u * 0.045, Color("#3a2e2b"))
 	# Chân
 	for sx: float in [-1.0, 1.0]:
 		_blob(_p(0.11 * sx, 1.46), 0.085, 0.2, fur)
-		_blob(_p(0.12 * sx, 1.63), 0.105, 0.055, fur.lightened(0.15))
+		_blob(_p(0.12 * sx, 1.63), 0.105, 0.055, light)
+		# Ngón chân
+		for k: float in [-0.035, 0.035]:
+			draw_line(_p(0.12 * sx + k, 1.6), _p(0.12 * sx + k, 1.665), line, maxf(1.5, _u * 0.008), true)
 	# Thân + bụng
 	_blob(_p(0.0, 1.05), 0.27, 0.4, fur)
-	_ellipse(_p(0.0, 1.1), 0.16, 0.27, fur.lightened(0.3))
+	_ellipse(_p(0.0, 1.1), 0.16, 0.27, light)
+	if pattern == "tabby":
+		for sx: float in [-1.0, 1.0]:
+			for y: float in [0.86, 1.0, 1.14]:
+				_stripe(Vector2(0.255 * sx, y), Vector2(0.18 * sx, y + 0.03), stripe_col)
+	elif pattern == "calico":
+		_ellipse(_p(-0.13, 0.9), 0.08, 0.1, Color("#f0a04b"))
+		_ellipse(_p(0.15, 1.2), 0.07, 0.08, Color("#3a2e2b"))
 	# Tay
 	for sx: float in [-1.0, 1.0]:
 		_blob(_p(0.27 * sx, 0.98), 0.075, 0.23, fur)
+		_ellipse(_p(0.27 * sx, 1.17), 0.05, 0.035, light)
+		if pattern == "tabby":
+			for y: float in [0.88, 0.98]:
+				_stripe(Vector2(0.23 * sx, y), Vector2(0.31 * sx, y + 0.01), stripe_col, 0.022)
 	if garment_shape != "":
 		_draw_garment()
 	# Tai
 	for sx: float in [-1.0, 1.0]:
-		_poly([Vector2(0.27 * sx, 0.36), Vector2(0.23 * sx, 0.05), Vector2(0.05 * sx, 0.19)], fur)
+		var ear_col := fur
+		if pattern == "calico":
+			ear_col = Color("#f0a04b") if sx < 0.0 else Color("#3a2e2b")
+		_poly([Vector2(0.27 * sx, 0.36), Vector2(0.23 * sx, 0.05), Vector2(0.05 * sx, 0.19)], ear_col)
 		_poly([Vector2(0.22 * sx, 0.3), Vector2(0.2 * sx, 0.12), Vector2(0.1 * sx, 0.2)], Color("#f7b6c8"))
+	if str(look.get("accessory", "")) == "granny":
+		# Búi lông trên đỉnh đầu
+		_blob(_p(0.0, 0.13), 0.1, 0.07, fur.darkened(0.08))
 	# Đầu
 	_blob(_p(0.0, 0.4), 0.3, 0.26, fur)
+	_ellipse(_p(0.0, 0.5), 0.17, 0.12, light)
+	if pattern == "tabby":
+		for x: float in [-0.06, 0.0, 0.06]:
+			_stripe(Vector2(x, 0.17), Vector2(x * 0.8, 0.26), stripe_col, 0.028)
+		for sx: float in [-1.0, 1.0]:
+			_stripe(Vector2(0.29 * sx, 0.37), Vector2(0.22 * sx, 0.39), stripe_col, 0.022)
+			_stripe(Vector2(0.28 * sx, 0.44), Vector2(0.21 * sx, 0.44), stripe_col, 0.022)
+	elif pattern == "calico":
+		_ellipse(_p(-0.15, 0.3), 0.11, 0.09, Color("#f0a04b"))
+		_ellipse(_p(0.17, 0.32), 0.08, 0.07, Color("#3a2e2b"))
 	# Má hồng
 	for sx: float in [-1.0, 1.0]:
-		_ellipse(_p(0.17 * sx, 0.47), 0.05, 0.03, Color(1.0, 0.55, 0.65, 0.55))
+		_ellipse(_p(0.18 * sx, 0.475), 0.052, 0.03, Color(1.0, 0.52, 0.62, 0.5))
 	var w := maxf(2.0, _u * 0.01)
 	_draw_face(line, w)
 	# Ria
 	for sx: float in [-1.0, 1.0]:
-		draw_line(_p(0.13 * sx, 0.46), _p(0.3 * sx, 0.43), line, w, true)
-		draw_line(_p(0.13 * sx, 0.48), _p(0.3 * sx, 0.5), line, w, true)
+		draw_line(_p(0.13 * sx, 0.46), _p(0.31 * sx, 0.43), line, w, true)
+		draw_line(_p(0.13 * sx, 0.48), _p(0.31 * sx, 0.5), line, w, true)
+	_draw_accessory(line)
+
+
+## Phụ kiện vẽ sau mặt: kính, chỏm lông, nơ, hoa cài.
+func _draw_accessory(line: Color) -> void:
+	match str(look.get("accessory", "")):
+		"glasses", "granny":
+			var frame := Color("#6b4a3a")
+			var lw := maxf(2.5, _u * 0.014)
+			for sx: float in [-1.0, 1.0]:
+				draw_arc(_p(0.1 * sx, 0.385), _u * 0.068, 0.0, TAU, 32, frame, lw, true)
+				draw_circle(_p(0.1 * sx - 0.02, 0.36), _u * 0.012, Color(1, 1, 1, 0.6))
+			draw_line(_p(-0.035, 0.375), _p(0.035, 0.375), frame, lw, true)
+			if str(look.get("accessory", "")) == "granny":
+				# Chuỗi hạt trai
+				for i in 7:
+					var a := PI * (0.15 + 0.7 * i / 6.0)
+					draw_circle(_p(cos(a) * 0.17, 0.6 + sin(a) * 0.08), _u * 0.02, Color("#fbf6ee"))
+		"tuft":
+			for v: Array in [[-0.05, 0.16, -0.08], [0.0, 0.15, 0.0], [0.05, 0.16, 0.08]]:
+				var x: float = v[0]
+				var tip_dx: float = v[2]
+				_poly([Vector2(x - 0.035, v[1] + 0.02), Vector2(x + tip_dx * 0.5, v[1] - 0.07), Vector2(x + 0.035, v[1] + 0.02)], fur)
+		"bow":
+			var c := Color("#f06292")
+			var k := Vector2(0.2, 0.17)
+			_poly([k, k + Vector2(-0.1, -0.07), k + Vector2(-0.1, 0.07)], c)
+			_poly([k, k + Vector2(0.1, -0.07), k + Vector2(0.1, 0.07)], c)
+			_blob(_p(k.x, k.y), 0.03, 0.03, c.lightened(0.2))
+		"flower":
+			var fc := _p(-0.2, 0.16)
+			for i in 5:
+				var a := TAU * i / 5.0 - PI / 2.0
+				draw_circle(fc + Vector2.from_angle(a) * _u * 0.035, _u * 0.028, Color("#ff8fb3"))
+			draw_circle(fc, _u * 0.022, Color("#ffd54a"))
+	var brows := str(look.get("brows", ""))
+	if brows != "" and mood != "sad" and str(look.get("accessory", "")) != "glasses":
+		for sx: float in [-1.0, 1.0]:
+			draw_line(_p(0.05 * sx, 0.315), _p(0.15 * sx, 0.305), Color(brows), maxf(3.0, _u * 0.022), true)
 
 
 ## Mắt, mũi, miệng theo biểu cảm.
@@ -180,9 +277,16 @@ func _draw_face(line: Color, w: float) -> void:
 				_ellipse(_p(0.1 * sx, 0.375), 0.05, 0.06, eye)
 				_ellipse(_p(0.1 * sx + 0.016, 0.355), 0.018, 0.018, Color.WHITE)
 		_:
+			var iris := Color(str(look.get("eye", "#3b2730")))
 			for sx: float in [-1.0, 1.0]:
-				_ellipse(_p(0.1 * sx, 0.38), 0.04, 0.048, eye)
-				_ellipse(_p(0.1 * sx + 0.012, 0.365), 0.013, 0.013, Color.WHITE)
+				_ellipse(_p(0.1 * sx, 0.38), 0.044, 0.052, eye)
+				_ellipse(_p(0.1 * sx, 0.39), 0.034, 0.038, iris)
+				_ellipse(_p(0.1 * sx, 0.39), 0.018, 0.026, eye)
+				_ellipse(_p(0.1 * sx + 0.014, 0.365), 0.014, 0.014, Color.WHITE)
+				_ellipse(_p(0.1 * sx - 0.014, 0.405), 0.007, 0.007, Color(1, 1, 1, 0.8))
+				if bool(look.get("lashes", false)):
+					draw_line(_p(0.13 * sx, 0.35), _p(0.165 * sx, 0.33), eye, maxf(2.0, _u * 0.012), true)
+					draw_line(_p(0.14 * sx, 0.365), _p(0.175 * sx, 0.355), eye, maxf(2.0, _u * 0.012), true)
 	# Mũi
 	_poly([Vector2(-0.03, 0.445), Vector2(0.03, 0.445), Vector2(0.0, 0.475)], Color("#e5738f"))
 	# Miệng

@@ -2,15 +2,20 @@ extends Node
 ## Nhạc nền và tiếng động.
 ## Chưa có file thì tự tạo tiếng bíp đơn giản. Thả file .ogg (hoặc .wav) trùng tên vào
 ## assets/audio/ là game dùng file thật, ví dụ assets/audio/ting.ogg.
-## Nhạc nền: assets/audio/music.ogg (chưa có thì im lặng).
+## Nhạc nền: assets/audio/music.ogg, dịp Tết dùng music_tet.ogg (chưa có thì im lặng).
+## Nhạc và tiếng hiện có đều do tools/audio/make_audio.py tự tổng hợp.
 
 const RATE := 22050
-const SOUNDS: Array[String] = ["click", "ting", "oops", "star", "coin", "bell", "confetti", "sew", "music"]
+const SOUNDS: Array[String] = ["click", "ting", "oops", "star", "coin", "bell", "confetti", "sew", "music", "music_tet"]
+## Tiếng lặp liên tục.
+const LOOPING: Array[String] = ["sew", "music", "music_tet"]
 
 var _streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
 var _music: AudioStreamPlayer
 var _loop: AudioStreamPlayer
+## Bài nhạc nền đang dùng ("music", hoặc "music_tet" trong dịp Tết).
+var _music_name := "music"
 
 
 func _ready() -> void:
@@ -41,7 +46,10 @@ func _ready() -> void:
 		for ext: String in ["ogg", "wav", "mp3"]:
 			var path := "res://assets/audio/%s.%s" % [sound, ext]
 			if ResourceLoader.exists(path):
-				_streams[sound] = load(path)
+				var stream: AudioStream = load(path)
+				if LOOPING.has(sound) and "loop" in stream:
+					stream.set("loop", true)
+				_streams[sound] = stream
 				break
 	refresh_music()
 
@@ -69,12 +77,21 @@ func loop_stop() -> void:
 
 
 func refresh_music() -> void:
-	if GameState.music_on and _streams.has("music"):
-		if not _music.playing:
-			_music.stream = _streams["music"]
+	var name := _music_name if _streams.has(_music_name) else "music"
+	if GameState.music_on and _streams.has(name):
+		if not _music.playing or _music.stream != _streams[name]:
+			_music.stream = _streams[name]
 			_music.play()
 	else:
 		_music.stop()
+
+
+## Đổi bài nhạc nền (ví dụ "music_tet" trong dịp Tết). Bài chưa có file thì dùng "music".
+func use_music(name: String) -> void:
+	if _music_name == name:
+		return
+	_music_name = name
+	refresh_music()
 
 
 func _on_music_finished() -> void:
