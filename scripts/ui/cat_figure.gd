@@ -13,6 +13,8 @@ var show_name: bool = true
 var garment_id: String = ""
 var garment_shape: String = ""
 var garment_color: Color = Color.WHITE
+## Họa tiết vải: "tron" (trơn), "cham_bi", "ke_soc", "hoa_nhi" (data/garments.json, patterns).
+var garment_pattern: String = ""
 ## Biểu cảm: "" (bình thường), "happy", "sad", "surprised".
 var mood: String = ""
 ## Vẽ bóng mờ dưới chân.
@@ -23,6 +25,8 @@ var look: Dictionary = {}
 var _texture: Texture2D = null
 var _garment_texture: Texture2D = null
 var _u: float = 1.0
+var _capture: Array = []      ## mảng vải màu chính vừa vẽ (để tô họa tiết)
+var _capturing := false
 var _o: Vector2 = Vector2.ZERO
 
 
@@ -63,9 +67,10 @@ func _load_texture() -> void:
 
 
 ## Mặc đồ theo id loại đồ (data/garments.json). id rỗng = không mặc.
-func wear(id: String, color: Color) -> void:
+func wear(id: String, color: Color, pattern: String = "") -> void:
 	garment_id = id
 	garment_color = color
+	garment_pattern = pattern
 	garment_shape = str(Data.garment(id).get("shape", "")) if id != "" else ""
 	var path := "res://assets/garments/%s.png" % id
 	_garment_texture = load(path) as Texture2D if id != "" and ResourceLoader.exists(path) else null
@@ -128,6 +133,8 @@ func _ellipse_pts(c: Vector2, rx: float, ry: float, n: int = 40) -> PackedVector
 func _blob(c: Vector2, rx: float, ry: float, color: Color) -> void:
 	var pts := _ellipse_pts(c, rx, ry, 48)
 	draw_colored_polygon(pts, color)
+	if _capturing:
+		_capture.append({"pts": pts.duplicate(), "body": color == garment_color})
 	pts.append(pts[0])
 	draw_polyline(pts, color.darkened(0.42), maxf(2.0, _u * 0.016), true)
 
@@ -142,6 +149,8 @@ func _poly(points: Array, color: Color) -> void:
 	for v: Vector2 in points:
 		pts.append(_p(v.x, v.y))
 	draw_colored_polygon(pts, color)
+	if _capturing:
+		_capture.append({"pts": pts.duplicate(), "body": color == garment_color})
 	pts.append(pts[0])
 	draw_polyline(pts, color.darkened(0.35), maxf(2.0, _u * 0.012), true)
 
@@ -322,8 +331,76 @@ func _draw_face(line: Color, w: float) -> void:
 func _draw_garment() -> void:
 	var c := garment_color
 	var white := Color("#fbfbfb")
+	var patterned := garment_pattern != "" and garment_pattern != "tron"
+	_capture.clear()
+	_capturing = patterned
 	_draw_garment_shapes(c, white)
+	_capturing = false
+	if patterned:
+		_draw_pattern(c)
 	_draw_garment_details(c)
+
+
+## Vẽ họa tiết lên các mảng vải màu chính đã vẽ (giữ trong _capture), cắt theo đúng viền đồ
+## và chừa phần vẽ đè lên sau (ve áo trắng, cà vạt, túi).
+func _draw_pattern(c: Color) -> void:
+	var ink := c.darkened(0.35) if c.get_luminance() > 0.55 else c.lightened(0.55)
+	var flower := garment_pattern == "hoa_nhi"
+	var petal := Color("#d6336c") if c.get_luminance() > 0.7 else Color("#f7a8c4")
+	for i in _capture.size():
+		if not bool(_capture[i]["body"]):
+			continue
+		var poly: PackedVector2Array = _capture[i]["pts"]
+		var covers: Array = []
+		for j in range(i + 1, _capture.size()):
+			if not bool(_capture[j]["body"]):
+				covers.append(_capture[j]["pts"])
+		var box := _bounds(poly)
+		if garment_pattern == "ke_soc":
+			var step := _u * 0.075
+			var lw := maxf(2.0, _u * 0.018)
+			var y := box.position.y + step * 0.5
+			while y < box.end.y:
+				var segs: Array = Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([Vector2(box.position.x - 4, y), Vector2(box.end.x + 4, y)]), poly)
+				for cover: PackedVector2Array in covers:
+					var kept: Array = []
+					for seg: PackedVector2Array in segs:
+						kept.append_array(Geometry2D.clip_polyline_with_polygon(seg, cover))
+					segs = kept
+				for seg: PackedVector2Array in segs:
+					draw_polyline(seg, Color(ink, 0.75), lw, true)
+				y += step
+			continue
+		var step := _u * (0.11 if flower else 0.075)
+		var r := _u * (0.016 if flower else 0.017)
+		var row := 0
+		var y := box.position.y + step * 0.5
+		while y < box.end.y:
+			var x := box.position.x + step * (0.25 if row % 2 == 0 else 0.75)
+			while x < box.end.x:
+				var at := Vector2(x, y)
+				var ok := Geometry2D.is_point_in_polygon(at, poly)
+				for cover: PackedVector2Array in covers:
+					if ok and Geometry2D.is_point_in_polygon(at, cover):
+						ok = false
+				if ok:
+					if flower:
+						for k in 5:
+							var a := TAU * k / 5.0
+							draw_circle(at + Vector2(cos(a), sin(a)) * r * 1.1, r * 0.75, petal)
+						draw_circle(at, r * 0.6, Color("#ffd54a"))
+					else:
+						draw_circle(at, r, Color(ink, 0.85))
+				x += step
+			y += step
+			row += 1
+
+
+func _bounds(poly: PackedVector2Array) -> Rect2:
+	var box := Rect2(poly[0], Vector2.ZERO)
+	for v in poly:
+		box = box.expand(v)
+	return box
 
 
 ## Nếp gấp, đường may và vệt bóng để bộ đồ có khối, không bị phẳng.

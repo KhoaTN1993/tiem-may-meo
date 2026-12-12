@@ -428,6 +428,54 @@ func challenge_pass(piece: int) -> int:
 	return mini(int(c.get("pass_score", 60)) + int(c.get("pass_step", 2)) * piece, int(c.get("pass_max", 80)))
 
 
+## Mảnh vải hiếm (từ Ghép mảnh vải) đã có cho họa tiết pid. Đủ "scraps" thì họa tiết mở.
+func scraps(pid: String) -> int:
+	return int(corner_state.get("scraps_" + pid, 0))
+
+
+func pattern_need(pid: String) -> int:
+	return int(Data.pattern(pid).get("scraps", 0))
+
+
+func pattern_unlocked(pid: String) -> bool:
+	return pid == "" or pid == "tron" or (not Data.pattern(pid).is_empty() and scraps(pid) >= pattern_need(pid))
+
+
+## Họa tiết kế tiếp chưa mở: {id, name, count, need}, hoặc {} nếu đã mở hết.
+func pattern_in_progress() -> Dictionary:
+	for p: Dictionary in Data.patterns:
+		var pid := str(p.get("id", ""))
+		if not pattern_unlocked(pid):
+			return {"id": pid, "name": str(p.get("name", pid)), "count": scraps(pid), "need": pattern_need(pid)}
+	return {}
+
+
+## Thêm 1 mảnh vải hiếm cho họa tiết kế tiếp. Trả {id, name, count, need, opened} hoặc {} nếu đã mở hết.
+func add_scrap() -> Dictionary:
+	var p := pattern_in_progress()
+	if p.is_empty():
+		return {}
+	var pid := str(p["id"])
+	corner_state["scraps_" + pid] = scraps(pid) + 1
+	_commit()
+	return {"id": pid, "name": p["name"], "count": scraps(pid), "need": pattern_need(pid), "opened": pattern_unlocked(pid)}
+
+
+## Thông số tấm chăn thứ k (0, 1, 2...) của Ghép mảnh vải: {w, h, max_size, rotate, seconds}.
+func quilt_params(k: int) -> Dictionary:
+	var c := corner_cfg("ghep_vai")
+	var sizes: Array = c.get("sizes", [[4, 4, 4]])
+	var s: Array = sizes[mini(k, sizes.size() - 1)]
+	var cells := int(s[0]) * int(s[1])
+	var factor := maxf(1.0 - float(c.get("time_step", 0.06)) * k, float(c.get("time_min", 0.55)))
+	return {
+		"w": int(s[0]), "h": int(s[1]), "max_size": int(s[2]),
+		"rotate": k >= int(c.get("rotate_from", 2)),
+		"max_pieces": int(c.get("max_pieces", 10)),
+		"seconds": float(c.get("seconds_per_cell", 2.6)) * cells * factor,
+	}
+
+
 # ---------- Nâng cấp ----------
 
 func upgrade_level(id: String) -> int:
@@ -740,8 +788,8 @@ func has_open_order() -> bool:
 	return not order.is_empty() and not order.has("result")
 
 
-func set_choice(garment_id: String, fabric_id: String, color_id: String) -> void:
-	order["choice"] = {"garment": garment_id, "fabric": fabric_id, "color": color_id}
+func set_choice(garment_id: String, fabric_id: String, color_id: String, pattern_id: String = "tron") -> void:
+	order["choice"] = {"garment": garment_id, "fabric": fabric_id, "color": color_id, "pattern": pattern_id}
 	order["scores"] = {}
 
 
@@ -818,6 +866,11 @@ func finish_order() -> Dictionary:
 		flat_bonus = roundi(price * mult * float(corner_cfg("ui_do").get("flat_bonus", 0.2)))
 		corner_state["flat"] = flat_items() - 1
 	earned += flat_bonus
+	# Đồ có họa tiết (mở ở Ghép mảnh vải): khách trả thêm khi được từ 2 sao.
+	var pattern_bonus := 0
+	if not left and got >= 2 and not str(choice.get("pattern", "tron")) in ["", "tron"]:
+		pattern_bonus = roundi(price * mult * Data.pattern_bonus)
+	earned += pattern_bonus
 	# Chuỗi đơn 3 sao liên tiếp.
 	combo = combo + 1 if got == 3 else 0
 	var streak_bonus := combo_bonus(combo)
@@ -847,7 +900,7 @@ func finish_order() -> Dictionary:
 		coupon_unlocked = true
 		coupon_popup_pending = true
 
-	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus, "event": bool(req.get("event", false)), "rare": bool(req.get("rare", false)), "left": false, "rush_bonus": rush_bonus, "combo": combo, "combo_bonus": streak_bonus, "flat_bonus": flat_bonus}
+	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus, "event": bool(req.get("event", false)), "rare": bool(req.get("rare", false)), "left": false, "rush_bonus": rush_bonus, "combo": combo, "combo_bonus": streak_bonus, "flat_bonus": flat_bonus, "pattern_bonus": pattern_bonus}
 	order["result"] = result
 	order_finished.emit({
 		"customer": cid, "garment": gid, "stars": got, "coins": earned,

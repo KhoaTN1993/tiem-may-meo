@@ -33,6 +33,9 @@ var corner: Dictionary = {}
 var cut_shapes: Dictionary = {}
 ## Màu hiếm mở bằng cuộn chỉ Kệ chỉ (rare_colors trong data/garments.json).
 var rare_colors: Dictionary = {}
+## Họa tiết vải mở bằng mảnh vải hiếm ở Ghép mảnh vải (patterns trong data/garments.json).
+var patterns: Array = []
+var pattern_bonus: float = 0.15
 
 
 func _ready() -> void:
@@ -47,6 +50,8 @@ func _ready() -> void:
 	colors = g.get("colors", [])
 	cut_shapes = g.get("cut_shapes", {})
 	rare_colors = g.get("rare_colors", {})
+	patterns = g.get("patterns", [])
+	pattern_bonus = float(g.get("pattern_bonus", 0.15))
 	var u: Dictionary = _load("res://data/upgrades.json")
 	upgrades = u.get("upgrades", [])
 	shop_info = _load("res://data/shop_info.json")
@@ -111,4 +116,11 @@ func _load(path: String) -> Dictionary:
 	if parsed is Dictionary:
 		return parsed
 	push_error("Không đọc được file dữ liệu %s (sai dấu phẩy/ngoặc?)" % path)
+	return {}
+
+
+func pattern(id: String) -> Dictionary:
+	for p: Dictionary in patterns:
+		if str(p.get("id", "")) == id:
+			return p
 	return {}

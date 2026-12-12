@@ -115,5 +115,25 @@
 		"gold_cap": 5,
 		"cut_slack": 12.0,
 		"needle_tolerance": 1.2
+	},
+	"ghep_vai": {
+		"_ghi_chu": "Ghép mảnh vải: đặt mảnh vải kín khung chăn trước khi hết giờ. Khung thứ k (đếm từ 0) dùng sizes[k] (cột, hàng, mảnh lớn nhất), hết danh sách thì giữ khung cuối. Từ rotate_from mảnh đổi hướng, chạm để xoay. Giờ = seconds_per_cell × số ô × hệ số giảm time_step mỗi khung (không dưới time_min). Hết giờ: xem quảng cáo thêm extra_seconds giây (một lần mỗi lượt). Mỗi khung xong được coins_per_quilt xu và 1 mảnh vải hiếm (tối đa scraps_per_run mỗi lượt); đủ số mảnh (scraps trong patterns ở data/garments.json) thì mở họa tiết mới ở tiệm.",
+		"sizes": [
+			[3, 3, 3],
+			[4, 3, 3],
+			[4, 4, 4],
+			[5, 4, 4],
+			[5, 5, 4],
+			[6, 5, 5],
+			[6, 6, 5]
+		],
+		"rotate_from": 2,
+		"seconds_per_cell": 2.6,
+		"time_step": 0.06,
+		"time_min": 0.55,
+		"extra_seconds": 20,
+		"coins_per_quilt": 6,
+		"scraps_per_run": 3,
+		"max_pieces": 10
 	}
 }

@@ -16,6 +16,11 @@
 			{"text": "Sau đó số đo bị che đi. Tôi hỏi từng chỗ, cậu chọn đúng số trước khi hết giờ.", "target": "answers"},
 			{"text": "Nhớ đúng hết thì khách vui, thêm điểm thân thiết. Chọn sai hay hết giờ là mất một tim."}
 		],
+		"ghep_vai": [
+			{"text": "Ghép mảnh vải: kéo mảnh vải vụn ở khay đặt vào khung, ghép kín cả tấm chăn trước khi hết giờ.", "target": "board"},
+			{"text": "Chạm một mảnh ở khay để xoay. Chạm mảnh trên khung để nhấc về khay.", "target": "tray"},
+			{"text": "Mỗi tấm ghép kín được một mảnh vải hiếm. Đủ mảnh thì mở họa tiết mới như chấm bi, kẻ sọc để may đơn ở tiệm, khách trả thêm."}
+		],
 		"thu_thach": [
 			{"text": "Thử thách May và Cắt: cắt một mảnh, may một mảnh, cứ thế nối nhau. Mảnh sau nhanh hơn, ít giờ hơn.", "target": "play"},
 			{"text": "Mảnh nào dưới điểm cần đạt là mất một tim. Hết 3 tim là hết lượt."},

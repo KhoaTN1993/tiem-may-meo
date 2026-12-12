@@ -5,6 +5,7 @@ var _cat: CatFigure
 var _cat_id: String = ""
 var _garment: String = ""
 var _color: Color = Color("#f29bb8")
+var _pattern: String = "tron"
 var _controls: VBoxContainer
 
 
@@ -65,6 +66,16 @@ func _ready() -> void:
 		b.pressed.connect(_pick_color.bind(cv))
 		c_row.add_child(b)
 
+	# Họa tiết đã mở ở Ghép mảnh vải (chỉ hiện khi có ít nhất một họa tiết ngoài Trơn).
+	var opened: Array = Data.patterns.filter(func(p: Dictionary) -> bool: return GameState.pattern_unlocked(str(p.get("id", ""))))
+	if opened.size() > 1:
+		var p_row := _scroll_row()
+		for p: Dictionary in opened:
+			var pb := UI.button(str(p.get("name", "")), UI.CREAM, 38, 124)
+			pb.custom_minimum_size = Vector2(230, 124)
+			pb.pressed.connect(_pick_pattern.bind(str(p.get("id", ""))))
+			p_row.add_child(pb)
+
 	var row := UI.hbox(20)
 	var photo := UI.button("Chụp ảnh", UI.BLUE)
 	photo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -99,13 +110,18 @@ func _pick_cat(id: String) -> void:
 
 func _pick_garment(id: String) -> void:
 	_garment = id
-	_cat.wear(id, _color)
+	_cat.wear(id, _color, _pattern)
 	_cat.bounce()
 
 
 func _pick_color(c: Color) -> void:
 	_color = c
-	_cat.wear(_garment, _color)
+	_cat.wear(_garment, _color, _pattern)
+
+
+func _pick_pattern(id: String) -> void:
+	_pattern = id
+	_cat.wear(_garment, _color, _pattern)
 
 
 func _take_photo() -> void:

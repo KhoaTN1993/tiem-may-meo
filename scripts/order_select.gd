@@ -1,9 +1,10 @@
 extends Control
-## Chọn loại đồ, vải, màu theo yêu cầu của khách rồi bấm "Bắt đầu may".
+## Chọn loại đồ, vải, màu theo yêu cầu của khách (và họa tiết nếu đã mở) rồi bấm "Bắt đầu may".
 
 var _garment: String = ""
 var _fabric: String = ""
 var _color: String = ""
+var _pattern: String = "tron"
 var _start: Button
 
 
@@ -85,6 +86,24 @@ func _ready() -> void:
 		c_grid.add_child(b)
 	list.add_child(c_grid)
 
+	# Họa tiết (mở ở Ghép mảnh vải). Không bắt buộc: mặc định Trơn; có họa tiết thì khách trả thêm.
+	list.add_child(UI.label("Họa tiết", 50, UI.ROSE, HORIZONTAL_ALIGNMENT_LEFT))
+	var p_grid := _grid(4)
+	var p_group := ButtonGroup.new()
+	for p: Dictionary in Data.patterns:
+		var pid := str(p.get("id", ""))
+		var p_open := GameState.pattern_unlocked(pid)
+		var p_label := str(p.get("name", ""))
+		if not p_open:
+			p_label += "\n(Ghép vải %d/%d)" % [GameState.scraps(pid), GameState.pattern_need(pid)]
+		var pb := UI.choice_card(p_label, UI.CREAM, 36)
+		pb.button_group = p_group
+		pb.disabled = not p_open
+		pb.button_pressed = pid == "tron"
+		pb.pressed.connect(_pick.bind("pattern", pid))
+		p_grid.add_child(pb)
+	list.add_child(p_grid)
+
 	_start = UI.button("Bắt đầu may", UI.GREEN, 58, 150)
 	_start.disabled = true
 	_start.pressed.connect(_on_start)
@@ -110,11 +129,13 @@ func _pick(kind: String, id: String) -> void:
 			_fabric = id
 		"color":
 			_color = id
+		"pattern":
+			_pattern = id
 	_start.disabled = _garment == "" or _fabric == "" or _color == ""
 
 
 func _on_start() -> void:
-	GameState.set_choice(_garment, _fabric, _color)
+	GameState.set_choice(_garment, _fabric, _color, _pattern)
 	SceneRouter.go("res://scenes/minigame_runner.tscn")
 
 
