@@ -16,6 +16,11 @@
 			{"text": "Sau đó số đo bị che đi. Tôi hỏi từng chỗ, cậu chọn đúng số trước khi hết giờ.", "target": "answers"},
 			{"text": "Nhớ đúng hết thì khách vui, thêm điểm thân thiết. Chọn sai hay hết giờ là mất một tim."}
 		],
+		"ghep_cuc": [
+			{"text": "Ghép cúc áo: khách đặt mua cúc. Phiếu trên cùng ghi loại cúc khách cần, còn thiếu bao nhiêu chiếc và còn mấy nước đổi.", "target": "order"},
+			{"text": "Kéo một chiếc cúc sang ô bên cạnh (hoặc chạm hai cúc cạnh nhau) để đổi chỗ. Có hàng 3 cúc cùng loại là cúc rơi vào hộp. Hàng 4 cúc quét sạch cả hàng.", "target": "board"},
+			{"text": "Đủ cúc cho khách thì được xu và một chiếc cúc đẹp: đơn may sau đó khách trả thêm. Gom đủ cúc đẹp thì nhận Lọ cúc bày trên quầy."}
+		],
 		"ghep_vai": [
 			{"text": "Ghép mảnh vải: kéo mảnh vải vụn ở khay đặt vào khung, ghép kín cả tấm chăn trước khi hết giờ.", "target": "board"},
 			{"text": "Chạm một mảnh ở khay để xoay. Chạm mảnh trên khung để nhấc về khay.", "target": "tray"},

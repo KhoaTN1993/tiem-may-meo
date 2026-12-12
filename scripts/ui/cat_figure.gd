@@ -15,6 +15,11 @@ var garment_shape: String = ""
 var garment_color: Color = Color.WHITE
 ## Họa tiết vải: "tron" (trơn), "cham_bi", "ke_soc", "hoa_nhi" (data/garments.json, patterns).
 var garment_pattern: String = ""
+## Đính cúc đẹp (từ trò Ghép cúc áo): vẽ cúc ngọc viền vàng lên áo.
+var fancy_buttons: bool = false:
+	set(v):
+		fancy_buttons = v
+		queue_redraw()
 ## Biểu cảm: "" (bình thường), "happy", "sad", "surprised".
 var mood: String = ""
 ## Vẽ bóng mờ dưới chân.
@@ -339,6 +344,28 @@ func _draw_garment() -> void:
 	if patterned:
 		_draw_pattern(c)
 	_draw_garment_details(c)
+	if fancy_buttons:
+		_draw_fancy_buttons()
+
+
+## Cúc ngọc viền vàng theo kiểu đồ (đồ không có cúc thì thôi).
+func _draw_fancy_buttons() -> void:
+	var spots: Array = []
+	match garment_shape:
+		"shirt", "school":
+			spots = [Vector2(0.0, 0.82), Vector2(0.0, 0.94), Vector2(0.0, 1.06)]
+		"jacket":
+			spots = [Vector2(0.035, 1.04), Vector2(0.035, 1.16)]
+		"dress":
+			spots = [Vector2(0.0, 0.76), Vector2(0.0, 0.86), Vector2(0.0, 0.96)]
+		"aodai":
+			spots = [Vector2(0.04, 0.71), Vector2(0.09, 0.735), Vector2(0.14, 0.755)]
+		"apron":
+			spots = [Vector2(-0.12, 0.74), Vector2(0.12, 0.74)]
+	for v: Vector2 in spots:
+		_ellipse(_p(v.x, v.y), 0.027, 0.027, Color("#d4a017"))
+		_ellipse(_p(v.x, v.y), 0.02, 0.02, Color("#fff8ec"))
+		_ellipse(_p(v.x - 0.006, v.y - 0.007), 0.007, 0.007, Color.WHITE)
 
 
 ## Vẽ họa tiết lên các mảng vải màu chính đã vẽ (giữ trong _capture), cắt theo đúng viền đồ

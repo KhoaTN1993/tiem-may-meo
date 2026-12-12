@@ -10,6 +10,7 @@ const GAMES: Array[Dictionary] = [
 	{"id": "nho_so_do", "name": "Nhớ số đo", "desc": "Nhớ số khách đọc rồi chọn đúng thật nhanh", "scene": "res://scenes/corner/nho_so_do.tscn", "color": UI.GOLD},
 	{"id": "thu_thach", "name": "Thử thách May và Cắt", "desc": "Cắt rồi may từng mảnh, càng lúc càng nhanh", "scene": "res://scenes/corner/thu_thach.tscn", "color": UI.ROSE},
 	{"id": "ghep_vai", "name": "Ghép mảnh vải", "desc": "Ghép mảnh vải vụn kín tấm chăn trước khi hết giờ", "scene": "res://scenes/corner/ghep_vai.tscn", "color": UI.GREEN},
+	{"id": "ghep_cuc", "name": "Ghép cúc áo", "desc": "Đổi chỗ cúc để có hàng 3 cúc cùng loại, gom đủ cúc cho khách", "scene": "res://scenes/corner/ghep_cuc.tscn", "color": UI.GOLD},
 	{"id": "sap_co", "name": "Trò mới", "desc": "Sắp có", "scene": "", "color": UI.GREY},
 ]
 
@@ -84,6 +85,11 @@ func _desc(g: Dictionary) -> String:
 			if pat.is_empty():
 				return "%s\nKỷ lục %d tấm · Đã mở hết họa tiết" % [g["desc"], GameState.corner_best("ghep_vai")]
 			return "%s\nKỷ lục %d tấm · Họa tiết %s: %d/%d mảnh" % [g["desc"], GameState.corner_best("ghep_vai"), pat["name"], int(pat["count"]), int(pat["need"])]
+		"ghep_cuc":
+			var line := "%s\nKỷ lục %d khách · Cúc đẹp đang có: %d" % [g["desc"], GameState.corner_best("ghep_cuc"), GameState.fancy_buttons()]
+			if not GameState.decor_owned("lo_cuc"):
+				line += " · Lọ cúc %d/%d" % [mini(GameState.buttons_total(), int(Data.decor_item("lo_cuc").get("need_buttons", 20))), int(Data.decor_item("lo_cuc").get("need_buttons", 20))]
+			return line
 		"nho_so_do":
 			return "%s\nKỷ lục %d khách · Thêm điểm thân thiết với khách quen" % [g["desc"], GameState.corner_best("nho_so_do")]
 	return str(g["desc"])

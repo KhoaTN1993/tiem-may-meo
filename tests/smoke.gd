@@ -71,6 +71,7 @@ func _run() -> void:
 	await _test_memory()
 	await _test_challenge()
 	await _test_patchwork()
+	await _test_buttons()
 	await _test_help()
 	_test_corner_perks()
 	_test_reset()
@@ -81,7 +82,7 @@ func _test_all_scenes() -> void:
 	GameState.ensure_demo_order()
 	var scenes := [
 		"res://scenes/main_menu.tscn", "res://scenes/game_corner.tscn", "res://scenes/shop.tscn",
-		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn", "res://scenes/corner/ghep_vai.tscn",
+		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn", "res://scenes/corner/ghep_vai.tscn", "res://scenes/corner/ghep_cuc.tscn",
 		"res://scenes/order_select.tscn", "res://scenes/minigame_runner.tscn", "res://scenes/fitting_room.tscn",
 		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn",
 		"res://scenes/story_book.tscn", "res://scenes/free_tryon.tscn", "res://scenes/visit_shop.tscn",
@@ -685,6 +686,95 @@ func _test_patchwork() -> void:
 	check(fig._capture.size() > 0, "vẽ được đồ có họa tiết")
 	fig.queue_free()
 	GameState.order = {}
+
+
+
+## Ghép cúc áo: hướng dẫn, đổi cúc bằng chạm, đủ cúc được cúc đẹp, hết nước hỏi quảng cáo, đơn ở tiệm được trả thêm, Lọ cúc.
+func _test_buttons() -> void:
+	GameState.guide_seen = []
+	var g: Control = await _open("res://scenes/corner/ghep_cuc.tscn")
+	check(_tuts(g).size() == 1 and not g.running, "Ghép cúc áo lần đầu: ông chủ hướng dẫn trước khi chơi")
+	for t: Node in _tuts(g):
+		(t as Tutorial)._close()
+	await _frames(4)
+	check(g.running and g.targets.size() == 1 and g.moves_left == 12, "khách đầu cần 1 loại cúc, có 12 nước")
+	var v = g.view
+	# Đổi bằng hai lần chạm vào hai cúc cạnh nhau.
+	var mv: Array = g.board.find_move()
+	var c: float = v.cell()
+	var at := func(cl: Vector2i) -> Vector2: return v.board_rect().position + (Vector2(cl) + Vector2(0.5, 0.5)) * c
+	v.press_at(at.call(mv[0]))
+	v._pressing = false
+	v.press_at(at.call(mv[1]))
+	check(g.moves_left == 11 and v.busy(), "chạm hai cúc cạnh nhau tạo được hàng: đổi chỗ, mất 1 nước")
+	await get_tree().create_timer(1.5).timeout
+	await _frames()
+	check(not v.busy() and v._shown == g.board.cells, "diễn xong thì bàn vẽ khớp bàn thật")
+	# Kéo một cúc sang ô không tạo hàng: không mất nước.
+	var bad := Vector2i(-1, -1)
+	for y in g.board.h:
+		for x in g.board.w - 1:
+			if bad.x < 0 and not g.board.can_swap(Vector2i(x, y), Vector2i(x + 1, y)):
+				bad = Vector2i(x, y)
+	v.press_at(at.call(bad))
+	v.drag_to(at.call(bad) + Vector2(c * 0.8, 0))
+	check(g.moves_left == 11, "đổi không tạo hàng: cúc bật về, không mất nước")
+	await get_tree().create_timer(0.5).timeout
+	# Đủ cúc cho khách: được cúc đẹp.
+	var keep := GameState.fancy_buttons()
+	var keep_total := GameState.buttons_total()
+	for k: int in g.targets:
+		g.targets[k] = 0
+	g.after_move(false)
+	check(g.served == 1 and GameState.fancy_buttons() == keep + 1 and GameState.buttons_total() == keep_total + 1, "đủ cúc cho khách: được 1 cúc đẹp")
+	await get_tree().create_timer(1.2).timeout
+	await _frames()
+	check(g.targets.size() == 2 and g.moves_left == 12, "khách sau cần 2 loại cúc")
+	g.moves_left = 0
+	g.after_move(false)
+	await _frames(3)
+	check(_dialogs(g).size() == 1, "hết nước: hỏi xem quảng cáo thêm nước")
+	_press(g, "Thôi")
+	await _frames(3)
+	check(GameState.corner_best("ghep_cuc") == 1, "hết lượt: ghi kỷ lục 1 khách")
+	await _close(g)
+	# Đơn ở tiệm dùng 1 cúc đẹp: khách trả thêm.
+	GameState.order = {}
+	GameState.ensure_demo_order()
+	var req: Dictionary = GameState.order.get("request", {})
+	var gid := str(req.get("garment", "ao_so_mi"))
+	if gid == "*" or gid.begins_with("["):
+		gid = str(Data.garments[0]["id"])
+	GameState.set_choice(gid, "cotton", "do")
+	for id: String in GameState.MINIGAMES:
+		GameState.set_minigame_score(id, 95)
+	var have := GameState.fancy_buttons()
+	var r := GameState.finish_order()
+	check(int(r.get("button_bonus", 0)) > 0 and GameState.fancy_buttons() == have - 1, "đơn ở tiệm dùng 1 cúc đẹp, khách trả thêm")
+	var fig := CatFigure.new()
+	fig.size = Vector2(300, 500)
+	add_child(fig)
+	fig.wear("dong_phuc", Color.RED)
+	fig.fancy_buttons = true
+	await _frames(2)
+	fig.queue_free()
+	GameState.order = {}
+	# Khách sau cần nhiều cúc hơn.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var o0 := GameState.button_order(0, rng)
+	var o5 := GameState.button_order(5, rng)
+	var o12 := GameState.button_order(12, rng)
+	check((o0["targets"] as Dictionary).size() == 1 and (o5["targets"] as Dictionary).size() == 3, "khách đầu cần 1 loại cúc, khách thứ 6 cần 3 loại")
+	var n12 := 0
+	for k: int in o12["targets"]:
+		n12 = maxi(n12, int(o12["targets"][k]))
+	check(n12 > 14 and n12 <= 20, "khách xa hơn cần nhiều cúc hơn nhưng không quá mức tối đa")
+	# Lọ cúc đẹp: chưa đủ cúc thì chưa nhận được.
+	check(not GameState.decor_ready("lo_cuc") and not GameState.buy_decor("lo_cuc"), "chưa gom đủ cúc đẹp thì chưa nhận Lọ cúc")
+	GameState.add_fancy_buttons(25)
+	check(GameState.fancy_buttons() <= 10, "cúc đẹp giữ tối đa 10 chiếc")
+	check(GameState.buy_decor("lo_cuc") and GameState.decor_shown("lo_cuc"), "gom đủ cúc đẹp: nhận Lọ cúc, bày lên quầy")
 
 
 ## Cuộn chỉ màu hiếm từ Kệ chỉ mở màu mới ở tiệm.

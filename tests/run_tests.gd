@@ -14,6 +14,7 @@ func _initialize() -> void:
 	_test_generator()
 	_test_progress()
 	_test_quilt()
+	_test_button_board()
 	print("--- %d checks, %d failures, %d ms ---" % [checks, failures, Time.get_ticks_msec() - t0])
 	quit(1 if failures > 0 else 0)
 
@@ -170,3 +171,42 @@ func _test_quilt() -> void:
 	q2.remove(0)
 	check(q2.filled() == 0 and not q2.is_placed(0), "nhấc mảnh ra trả ô trống")
 	check(not q2.is_done(), "khung trống chưa xong")
+
+
+## Luật Ghép cúc áo: bàn mới không có hàng sẵn, chỉ đổi được khi tạo hàng, cúc rơi và thả mới đủ ô.
+func _test_button_board() -> void:
+	for k in 30:
+		var b := ButtonBoard.create(7, 8, 6, 500 + k)
+		check((b.find_matches()["cells"] as Array).is_empty(), "bàn cúc mới không có hàng 3 sẵn (seed %d)" % k)
+		check(b.has_move(), "bàn cúc mới còn nước đổi (seed %d)" % k)
+	var a := ButtonBoard.create(7, 8, 6, 77)
+	var same := ButtonBoard.create(7, 8, 6, 77)
+	check(a.cells == same.cells, "cùng seed ra cùng bàn cúc")
+	# Bàn dựng tay 4x4: hàng dưới 0 0 1 5. Đổi (2,3) với (3,3) không ăn, đổi (2,2) với (2,3) thành 0 0 0 5 mới ăn.
+	var b := ButtonBoard.new()
+	b.w = 4
+	b.h = 4
+	b.kinds = 6
+	b.rng.seed = 3
+	b.cells = PackedInt32Array([2, 3, 4, 5, 3, 4, 5, 2, 4, 5, 0, 3, 0, 0, 1, 5])
+	check(not b.can_swap(Vector2i(0, 0), Vector2i(2, 0)), "không đổi được hai cúc không cạnh nhau")
+	check(not b.can_swap(Vector2i(2, 3), Vector2i(3, 3)), "đổi mà không tạo hàng thì không được")
+	var before := b.cells.duplicate()
+	check(b.swap(Vector2i(2, 3), Vector2i(3, 3)).is_empty() and b.cells == before, "đổi hỏng thì bàn giữ nguyên")
+	var steps := b.swap(Vector2i(2, 2), Vector2i(2, 3))
+	check(steps.size() >= 1 and int((steps[0]["counts"] as Dictionary).get(0, 0)) == 3, "đổi tạo hàng 3: ba cúc loại 0 rơi vào hộp")
+	var full := true
+	for v in b.cells:
+		if v < 0 or v >= 6:
+			full = false
+	check(full and (b.find_matches()["cells"] as Array).is_empty(), "sau dây chuyền: bàn kín cúc, không còn hàng chờ xoá")
+	check(b.has_move(), "sau một nước vẫn còn nước đổi (hết thì tự xáo)")
+	# Hàng 4 cúc quét sạch cả hàng ngang.
+	var c := ButtonBoard.new()
+	c.w = 5
+	c.h = 3
+	c.kinds = 6
+	c.rng.seed = 9
+	c.cells = PackedInt32Array([2, 3, 1, 4, 5, 4, 5, 1, 3, 2, 1, 1, 5, 1, 1])
+	var line_steps := c.swap(Vector2i(2, 1), Vector2i(2, 2))
+	check(not line_steps.is_empty() and (line_steps[0]["cleared"] as Array).size() == 5 and (line_steps[0]["lines"] as Array).size() == 1, "hàng 4 cúc quét sạch cả hàng ngang 5 ô")

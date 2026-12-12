@@ -1,10 +1,11 @@
 {
-	"_ghi_chu": "Đồ trang trí tiệm, mua bằng xu ở màn Trang trí (mở từ màn Nâng cấp). Mua rồi thì bày hoặc cất tùy thích. tet = đồ Tết (trong sự kiện Tết, các id ở decor của data/events.json được treo miễn phí). id phải khớp với hình vẽ trong scripts/ui/shop_art.gd.",
+	"_ghi_chu": "Đồ trang trí tiệm, mua bằng xu ở màn Trang trí (mở từ màn Nâng cấp). Mua rồi thì bày hoặc cất tùy thích. tet = đồ Tết (trong sự kiện Tết, các id ở decor của data/events.json được treo miễn phí). id phải khớp với hình vẽ trong scripts/ui/shop_art.gd. need_buttons = phải gom đủ chừng ấy cúc đẹp (trò Ghép cúc áo) mới nhận được.",
 	"items": [
 		{"id": "plant", "name": "Chậu cây xanh", "description": "Chậu trầu bà đặt cạnh quầy cho tiệm thêm mát mắt.", "price": 150},
 		{"id": "lights", "name": "Dây đèn nhấp nháy", "description": "Dây đèn bốn màu chăng ngang tường.", "price": 200},
 		{"id": "wallpaper_mint", "name": "Giấy dán tường bạc hà", "description": "Đổi tường hồng sang màu xanh bạc hà dịu mắt.", "price": 350},
 		{"id": "kitten", "name": "Mèo con ngủ trên quầy", "description": "Một bé mèo con cuộn tròn ngủ cạnh máy may.", "price": 400},
+		{"id": "lo_cuc", "name": "Lọ cúc đẹp", "description": "Lọ thủy tinh đầy cúc đủ màu đặt trên quầy. Gom đủ cúc đẹp ở trò Ghép cúc áo thì được nhận.", "price": 0, "need_buttons": 20},
 		{"id": "lantern", "name": "Đèn lồng đỏ", "description": "Hai chiếc đèn lồng treo trước cửa sổ.", "price": 250, "tet": true},
 		{"id": "couplets", "name": "Câu đối đỏ", "description": "Đôi câu đối dán hai bên cửa tiệm.", "price": 200, "tet": true},
 		{"id": "peach", "name": "Bình hoa đào", "description": "Cành đào hồng cắm bình đặt trước cửa sổ.", "price": 300, "tet": true},
