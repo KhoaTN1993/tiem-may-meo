@@ -129,6 +129,10 @@ func _next() -> void:
 	if Story.has_pending("outro"):
 		StoryScene.play(self, Story.pop_pending("outro"), _next)
 		return
+	# Khách quen vừa lên tim: kể chuyện riêng.
+	if Friends.has_pending():
+		StoryScene.play(self, Friends.pop_pending(), _next)
+		return
 	if GameState.day_finished():
 		_show_day_summary()
 		return
@@ -157,7 +161,10 @@ func _customer_enters() -> void:
 	Audio.play("bell")
 	var t := create_tween()
 	t.tween_property(_customer, "position:x", _customer_target_x(), walk).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_callback(_say.bind("%s: “%s”" % [str(info.get("name", "")), str(req.get("text", ""))]))
+	var said := "%s: “%s”" % [str(info.get("name", "")), str(req.get("text", ""))]
+	if bool(req.get("special", false)):
+		said = "Đơn đặc biệt (+%d xu)\n%s" % [int(req.get("bonus", 0)), said]
+	t.tween_callback(_say.bind(said))
 
 
 func _say(text: String) -> void:

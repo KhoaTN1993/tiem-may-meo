@@ -1,6 +1,6 @@
 class_name Icon
 extends Control
-## Biểu tượng vẽ bằng code: "star", "star_empty", "coin", "gear".
+## Biểu tượng vẽ bằng code: "star", "star_empty", "coin", "gear", "heart", "heart_empty".
 
 var kind: String = "star"
 
@@ -25,6 +25,11 @@ func _draw() -> void:
 			draw_circle(c, r, UI.GOLD.darkened(0.25))
 			draw_circle(c, r * 0.8, Color("#ffd54a"))
 			draw_rect(Rect2(c - Vector2(r * 0.12, r * 0.4), Vector2(r * 0.24, r * 0.8)), UI.GOLD.darkened(0.2))
+		"heart":
+			draw_colored_polygon(heart_points(c, r), UI.ROSE.darkened(0.2))
+			draw_colored_polygon(heart_points(c + Vector2(0, -r * 0.04), r * 0.8), UI.PINK)
+		"heart_empty":
+			draw_colored_polygon(heart_points(c, r), Color(0.6, 0.5, 0.55, 0.45))
 		"gear":
 			var col := UI.TEXT
 			for i in 8:
@@ -44,4 +49,15 @@ static func star_points(center: Vector2, r_out: float, r_in: float, points: int 
 		var a := -PI / 2.0 + PI * i / points
 		var r := r_out if i % 2 == 0 else r_in
 		pts.append(center + Vector2.from_angle(a) * r)
+	return pts
+
+
+## Hình trái tim vừa trong hình tròn bán kính r quanh center.
+static func heart_points(center: Vector2, r: float, steps: int = 48) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in steps:
+		var t := TAU * i / steps
+		var x := 16.0 * pow(sin(t), 3)
+		var y := 13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)
+		pts.append(center + Vector2(x, -y - 2.5) * (r / 17.0))
 	return pts

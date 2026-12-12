@@ -167,6 +167,8 @@ func _finish_sequence() -> void:
 	var lines: Array = Data.praise.get(str(got), ["Cảm ơn ông chủ!"])
 	_praise.text = "“%s”" % str(lines.pick_random())
 	_coins.text = "Phiếu may · +%d xu" % int(_result.get("coins", 0))
+	if int(_result.get("special_bonus", 0)) > 0:
+		_coins.text += " (có %d xu thưởng đơn đặc biệt)" % int(_result.get("special_bonus", 0))
 	create_tween().tween_property(_receipt, "modulate:a", 1.0, 0.3)
 	_coins.pivot_offset = _coins.size / 2.0
 	_coins.scale = Vector2(0.3, 0.3)
@@ -192,6 +194,14 @@ func _show_progress_toast() -> void:
 	for text: String in Daily.just_completed:
 		lines.append("Xong việc hôm nay: " + text)
 	Daily.just_completed.clear()
+	for g: Dictionary in Friends.just_gained:
+		var cname := str(Data.customer(str(g.get("customer", ""))).get("name", ""))
+		var lv := int(g.get("level_up", 0))
+		if lv > 0:
+			lines.append("%s thân với tiệm hơn: %d tim! Về tiệm nghe chuyện nhé" % [cname, lv])
+		else:
+			lines.append("Thân thiết với %s +%d" % [cname, int(g.get("add", 0))])
+	Friends.just_gained.clear()
 	if Story.has_pending("outro"):
 		lines.append("Xong mục tiêu chương! Về tiệm xem tiếp truyện nhé")
 	if lines.is_empty():
