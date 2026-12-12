@@ -170,6 +170,8 @@ func _customer_enters() -> void:
 		said = "Đơn đặc biệt (+%d xu)\n%s" % [int(req.get("bonus", 0)), said]
 	elif bool(req.get("event", false)):
 		said = "Đơn Tết (+%d xu)\n%s" % [int(req.get("bonus", 0)), said]
+	elif GameState.is_rush():
+		said = "Đơn gấp: ít thời gian hơn, được 2 sao trở lên thì thưởng thêm xu\n%s" % said
 	t.tween_callback(_say.bind(said))
 
 
@@ -197,10 +199,32 @@ func _show_day_summary() -> void:
 		body += "\nNgày mai %s sẽ ghé tiệm!" % str(c.get("name", ""))
 	if GameState.max_request_level(GameState.day + 1) > GameState.max_request_level():
 		body += "\nTừ ngày mai khách sẽ nói gợi ý (ví dụ \"vải cho ấm\" là len), đọc kỹ nhé!"
-	Dialog.open(self, "Hết ngày %d!" % GameState.day, body, [
-		{"text": "Nâng cấp tiệm", "color": UI.GOLD, "action": func() -> void: SceneRouter.go("res://scenes/upgrades.tscn")},
-		{"text": "Sang ngày mới", "color": UI.ROSE, "action": _start_new_day},
-	])
+	if not GameState.relaxed:
+		var next_day := GameState.day + 1
+		if next_day == int(GameState.diff("from_day", 2)):
+			body += "\nTừ ngày mai khách khó tính hơn: may ẩu là khách bỏ về đấy!"
+		if next_day == int(GameState.diff_group("rush").get("from_day", 4)):
+			body += "\nTừ ngày mai có đơn gấp: ít thời gian hơn nhưng được thưởng thêm xu."
+	var buttons: Array = []
+	if GameState.can_double_day() and Ads.can_offer():
+		buttons.append({"text": "Xem quảng cáo: nhận gấp đôi (+%d xu)" % GameState.day_coins, "color": UI.GREEN, "action": _double_day_coins})
+	buttons.append({"text": "Nâng cấp tiệm", "color": UI.GOLD, "action": func() -> void: SceneRouter.go("res://scenes/upgrades.tscn")})
+	buttons.append({"text": "Sang ngày mới", "color": UI.ROSE, "action": _start_new_day})
+	Dialog.open(self, "Hết ngày %d!" % GameState.day, body, buttons)
+
+
+func _double_day_coins() -> void:
+	var ok: bool = await Ads.rewarded("double_day")
+	if not is_inside_tree():
+		return
+	if ok:
+		var added := GameState.double_day_coins()
+		if added > 0:
+			Audio.play("coin")
+			UI.toast(self, "Nhận thêm %d xu!" % added)
+	else:
+		UI.toast(self, "Quảng cáo chưa xem xong")
+	_show_day_summary()
 
 
 func _start_new_day() -> void:

@@ -23,6 +23,10 @@ var friends: Dictionary = {}
 var decor: Array = []
 ## Sự kiện theo ngày, ví dụ Tết (data/events.json).
 var events: Array = []
+## Độ khó: trượt bước, khách bỏ về, đơn gấp, chuỗi 3 sao, chế độ Thư thả (data/difficulty.json).
+var difficulty: Dictionary = {}
+## Đường phấn ở bước Cắt theo kiểu đồ (cut_shapes trong data/garments.json).
+var cut_shapes: Dictionary = {}
 
 
 func _ready() -> void:
@@ -35,6 +39,7 @@ func _ready() -> void:
 	garments = g.get("garments", [])
 	fabrics = g.get("fabrics", [])
 	colors = g.get("colors", [])
+	cut_shapes = g.get("cut_shapes", {})
 	var u: Dictionary = _load("res://data/upgrades.json")
 	upgrades = u.get("upgrades", [])
 	shop_info = _load("res://data/shop_info.json")
@@ -44,6 +49,7 @@ func _ready() -> void:
 	friends = _load("res://data/friends.json")
 	decor = _load("res://data/decor.json").get("items", [])
 	events = _load("res://data/events.json").get("events", [])
+	difficulty = _load("res://data/difficulty.json")
 
 
 func decor_item(id: String) -> Dictionary:

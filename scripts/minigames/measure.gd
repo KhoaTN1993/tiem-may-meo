@@ -1,7 +1,7 @@
 extends Minigame
 ## Mini-game ĐO: thước dây chạy qua lại, chạm màn hình để dừng đúng vùng xanh.
-## 3 lượt: vai, eo, chiều dài. Độ khó: params "zone_width" (độ rộng vùng xanh, 0..1)
-## và "speed" (hệ số tốc độ thước).
+## 3 lượt (mặc định vai, eo, chiều dài; mỗi kiểu đồ đo chỗ khác, params "measure_parts").
+## Độ khó: params "zone_width" (độ rộng vùng xanh, 0..1) và "speed" (hệ số tốc độ thước).
 
 const PARTS: Array[String] = ["vai", "eo", "chiều dài"]
 const BASE_SPEED := 0.75
@@ -18,11 +18,18 @@ var _title: Label
 var _feedback: Label
 var _hint: Label
 var _cat: CatFigure
+var _parts: Array[String] = []
 
 
 func _ready() -> void:
 	_zone_w = float(param("zone_width", 0.12))
 	_speed = BASE_SPEED * float(param("speed", 1.0))
+	_parts = PARTS.duplicate()
+	var custom: Array = param("measure_parts", [])
+	if custom.size() >= 1:
+		_parts.clear()
+		for part: Variant in custom:
+			_parts.append(str(part))
 	_cat = CatFigure.new()
 	_cat.setup_cat(str(param("cat_id", "bin")), false)
 	add_child(_cat)
@@ -56,13 +63,13 @@ func _ruler_rect() -> Rect2:
 
 
 func _next_round() -> void:
-	if _round >= PARTS.size():
-		finish(roundi(_total / float(PARTS.size())))
+	if _round >= _parts.size():
+		finish(roundi(_total / float(_parts.size())))
 		return
 	_zone_center = randf_range(0.2, 0.8)
 	_pos = 0.0 if randf() < 0.5 else 1.0
 	_dir = 1.0 if _pos == 0.0 else -1.0
-	_title.text = "Đo %s (%d/%d)" % [PARTS[_round], _round + 1, PARTS.size()]
+	_title.text = "Đo %s (%d/%d)" % [_parts[_round], _round + 1, _parts.size()]
 	_feedback.text = ""
 	_running = true
 	queue_redraw()
@@ -84,6 +91,7 @@ func _stop() -> void:
 	else:
 		score = maxi(0, roundi(88.0 - (d - half) * 450.0))
 	_total += score
+	UI.buzz(score >= 60)
 	var word := UI.score_word(score)
 	_feedback.text = word
 	if score >= 90:

@@ -48,6 +48,17 @@ var friends_state: Dictionary = {}
 var decor_state: Dictionary = {}
 ## Sự kiện theo ngày (Tết): lixi_day = ngày đã nhận lì xì gần nhất. Do autoload Events đọc/ghi.
 var event_state: Dictionary = {}
+## Chế độ Thư thả: thước chậm, vùng rộng, thêm giờ, không trượt bước, khách không bỏ về.
+var relaxed: bool = false
+## Rung khi chạm đúng/sai (máy có hỗ trợ).
+var haptics_on: bool = true
+## Số đơn 3 sao liên tiếp (data/difficulty.json, combo).
+var combo: int = 0
+## Lượt làm lại bước may miễn phí: đã dùng bao nhiêu trong ngày retry_day.
+var retries_used: int = 0
+var retry_day: int = 0
+## Ngày đã nhận gấp đôi xu bằng quảng cáo (mỗi ngày một lần).
+var doubled_day: int = 0
 
 ## Đơn đang làm (không lưu): customer, request, choice, scores, result.
 var order: Dictionary = {}
@@ -111,6 +122,12 @@ func load_game() -> void:
 	decor_state = saved_decor if saved_decor is Dictionary else {}
 	var saved_event: Variant = d.get("event", {})
 	event_state = saved_event if saved_event is Dictionary else {}
+	relaxed = bool(d.get("relaxed", false))
+	haptics_on = bool(d.get("haptics_on", true))
+	combo = int(d.get("combo", 0))
+	retries_used = int(d.get("retries_used", 0))
+	retry_day = int(d.get("retry_day", 0))
+	doubled_day = int(d.get("doubled_day", 0))
 
 
 func _to_dict() -> Dictionary:
@@ -124,6 +141,8 @@ func _to_dict() -> Dictionary:
 		"tutorial_done": tutorial_done,
 		"story": story_state, "daily": daily_state, "friends": friends_state,
 		"decor": decor_state, "event": event_state,
+		"relaxed": relaxed, "haptics_on": haptics_on, "combo": combo,
+		"retries_used": retries_used, "retry_day": retry_day, "doubled_day": doubled_day,
 	}
 
 
@@ -135,6 +154,8 @@ func _commit() -> void:
 func reset_all() -> void:
 	var keep_music := music_on
 	var keep_sfx := sfx_on
+	var keep_relaxed := relaxed
+	var keep_haptics := haptics_on
 	coins = 0
 	stars = 0
 	day = 1
@@ -150,6 +171,12 @@ func reset_all() -> void:
 	coupon_popup_pending = false
 	music_on = keep_music
 	sfx_on = keep_sfx
+	relaxed = keep_relaxed
+	haptics_on = keep_haptics
+	combo = 0
+	retries_used = 0
+	retry_day = 0
+	doubled_day = 0
 	tutorial_done = false
 	tutorial_seen = []
 	order = {}
@@ -175,6 +202,94 @@ func set_music(on: bool) -> void:
 func set_sfx(on: bool) -> void:
 	sfx_on = on
 	_commit()
+
+
+func set_relaxed(on: bool) -> void:
+	relaxed = on
+	_commit()
+
+
+func set_haptics(on: bool) -> void:
+	haptics_on = on
+	_commit()
+
+
+# ---------- Độ khó ----------
+
+## Một số trong data/difficulty.json.
+func diff(key: String, default_value: float) -> float:
+	return float(Data.difficulty.get(key, default_value))
+
+
+func diff_group(key: String) -> Dictionary:
+	var v: Variant = Data.difficulty.get(key, {})
+	return v if v is Dictionary else {}
+
+
+## Luật khó (trượt bước, khách bỏ về) có áp dụng hôm nay không: tắt ở chế độ Thư thả và những ngày đầu.
+func strict() -> bool:
+	return not relaxed and day >= int(diff("from_day", 2))
+
+
+## Điểm một bước may dưới mức này là chưa đạt (-1 nếu không áp dụng).
+func fail_score() -> int:
+	return int(diff("fail_score", 50)) if strict() else -1
+
+
+## Còn lượt làm lại miễn phí hôm nay không.
+func free_retries_left() -> int:
+	var used := retries_used if retry_day == day else 0
+	return maxi(int(diff("free_retries_per_day", 2)) - used, 0)
+
+
+func use_free_retry() -> bool:
+	if free_retries_left() <= 0:
+		return false
+	if retry_day != day:
+		retry_day = day
+		retries_used = 0
+	retries_used += 1
+	_commit()
+	return true
+
+
+func is_rush() -> bool:
+	return bool(order.get("rush", false))
+
+
+## Đơn gấp: chỉ đơn thường, từ ngày rush.from_day, cứ rush.every khách có một đơn.
+func _roll_rush() -> bool:
+	if relaxed:
+		return false
+	var r := diff_group("rush")
+	if r.is_empty() or day < int(r.get("from_day", 4)):
+		return false
+	var every := maxi(int(r.get("every", 4)), 2)
+	return (total_served + 1) % every == 0
+
+
+## Xu thưởng cho chuỗi đơn 3 sao (đã tính đơn vừa xong).
+func combo_bonus(streak: int) -> int:
+	var c := diff_group("combo")
+	if c.is_empty() or streak < int(c.get("min", 2)):
+		return 0
+	return mini(streak * int(c.get("bonus_per", 5)), int(c.get("cap", 25)))
+
+
+## Hôm nay đã nhận gấp đôi xu chưa.
+func can_double_day() -> bool:
+	return doubled_day != day and day_coins > 0
+
+
+## Nhận thêm số xu đã kiếm trong ngày (sau khi xem quảng cáo). Trả về số xu được cộng.
+func double_day_coins() -> int:
+	if not can_double_day():
+		return 0
+	var amount := day_coins
+	doubled_day = day
+	coins += amount
+	_commit()
+	return amount
 
 
 # ---------- Hướng dẫn lượt đầu ----------
@@ -416,6 +531,7 @@ func new_order() -> Dictionary:
 		"request": ok_requests.pick_random(),
 		"choice": {},
 		"scores": {},
+		"rush": _roll_rush(),
 	}
 	return order
 
@@ -498,6 +614,10 @@ func finish_order() -> Dictionary:
 		got = 2
 	if skipped:
 		got = mini(got, 2)
+	# Làm quá ẩu thì khách bỏ về: không sao, không xu (xin may lại được một lần bằng quảng cáo).
+	var left := strict() and final_score < int(diff("leave_score", 40))
+	if left:
+		got = 0
 
 	var garment_opts := request_options(req, "garment")
 	var priced := str(choice.get("garment", ""))
@@ -508,19 +628,33 @@ func finish_order() -> Dictionary:
 	var bonus := 1.0 + upgrade_value("guong_vang")
 	if str(choice.get("fabric", "")) == "lua":
 		bonus += upgrade_value("ke_vai_lua")
-	var earned := roundi(price * mult * bonus + upgrade_value("bien_hieu"))
+	var earned := 0 if left else roundi(price * mult * bonus + upgrade_value("bien_hieu"))
+	# Đơn gấp: thưởng thêm một phần tiền công khi được từ 2 sao.
+	var rush_bonus := 0
+	if is_rush() and got >= 2:
+		rush_bonus = roundi(price * float(diff_group("rush").get("bonus", 0.5)))
+	earned += rush_bonus
 	# Đơn đặc biệt của khách quen và đơn Tết: thưởng thêm khi được từ 2 sao.
 	var has_bonus := bool(req.get("special", false)) or bool(req.get("event", false))
 	var special_bonus := int(req.get("bonus", 0)) if has_bonus and got >= 2 else 0
 	earned += special_bonus
+	# Chuỗi đơn 3 sao liên tiếp.
+	combo = combo + 1 if got == 3 else 0
+	var streak_bonus := combo_bonus(combo)
+	earned += streak_bonus
 
 	coins += earned
 	stars += got
 	day_coins += earned
 	day_stars += got
 	served_today += 1
-	total_served += 1
 	var cid := str(order.get("customer", ""))
+	if left:
+		var gone := {"score": final_score, "stars": 0, "coins": 0, "skipped": skipped, "choice_score": cs, "special_bonus": 0, "event": bool(req.get("event", false)), "left": true, "rush_bonus": 0, "combo": 0, "combo_bonus": 0}
+		order["result"] = gone
+		_commit()
+		return gone
+	total_served += 1
 	if not served.has(cid):
 		served.append(cid)
 	var gid := str(choice.get("garment", ""))
@@ -533,7 +667,7 @@ func finish_order() -> Dictionary:
 		coupon_unlocked = true
 		coupon_popup_pending = true
 
-	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus, "event": bool(req.get("event", false))}
+	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus, "event": bool(req.get("event", false)), "left": false, "rush_bonus": rush_bonus, "combo": combo, "combo_bonus": streak_bonus}
 	order["result"] = result
 	order_finished.emit({
 		"customer": cid, "garment": gid, "stars": got, "coins": earned,
@@ -548,6 +682,23 @@ func clear_order() -> void:
 	order = {}
 
 
+## Khách bỏ về thì được xin may lại một lần (sau khi xem quảng cáo): bỏ kết quả, chấm lại từ bước Đo.
+func can_redo_order() -> bool:
+	var result: Dictionary = order.get("result", {})
+	return bool(result.get("left", false)) and not bool(order.get("redo_used", false))
+
+
+func redo_order() -> bool:
+	if not can_redo_order():
+		return false
+	order.erase("result")
+	order["scores"] = {}
+	order["redo_used"] = true
+	served_today = maxi(served_today - 1, 0)
+	_commit()
+	return true
+
+
 func mark_coupon_seen() -> void:
 	coupon_popup_pending = false
 	_commit()
@@ -558,13 +709,35 @@ func minigame_params() -> Dictionary:
 	var cid := str(order.get("customer", "bin"))
 	var c: Dictionary = Data.customer(cid)
 	var choice: Dictionary = order.get("choice", {})
+	var g: Dictionary = Data.garment(str(choice.get("garment", "")))
+	var f: Dictionary = Data.fabric(str(choice.get("fabric", "")))
+	var sew: Dictionary = f.get("sew", {})
+	var days := mini(day - 1, int(diff("speed_max_days", 20)))
+	var speed := 1.0 + days * diff("speed_per_day", 0.035)
+	var zone := upgrade_value("thuoc_day") * maxf(1.0 - days * diff("zone_shrink_per_day", 0.0125), diff("zone_min_factor", 0.72))
+	var sew_speed := upgrade_value("may_moi") * float(sew.get("speed", 1.0)) * (1.0 + days * diff("sew_speed_per_day", 0.015))
+	var tolerance := float(sew.get("tolerance", 55.0))
+	var time_factor := 1.0
+	if is_rush():
+		time_factor *= float(diff_group("rush").get("time_factor", 0.75))
+	if relaxed:
+		var rx := diff_group("relaxed")
+		speed *= float(rx.get("speed", 0.8))
+		sew_speed *= float(rx.get("speed", 0.8))
+		zone *= float(rx.get("zone", 1.4))
+		tolerance *= float(rx.get("zone", 1.4))
+		time_factor *= float(rx.get("time", 1.25))
 	return {
 		"cat_id": cid,
 		"fur": str(c.get("fur", "#f4a259")),
 		"fabric_color": "#" + Data.color_value(str(choice.get("color", "hong"))).to_html(false),
-		"zone_width": upgrade_value("thuoc_day"),
-		"speed": 1.0 + mini(day - 1, 10) * 0.04,
-		"sew_speed": upgrade_value("may_moi"),
+		"zone_width": zone,
+		"speed": speed,
+		"sew_speed": sew_speed,
+		"sew_tolerance": tolerance,
+		"time_factor": time_factor,
+		"cut_shape": Data.cut_shapes.get(str(g.get("shape", "shirt")), []),
+		"measure_parts": g.get("measure", []),
 	}
 
 

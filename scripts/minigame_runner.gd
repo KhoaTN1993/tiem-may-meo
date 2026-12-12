@@ -1,6 +1,8 @@
 extends Control
 ## Chạy lần lượt 3 mini-game Đo → Cắt → May, hiện điểm giữa các bước,
 ## rồi sang phòng thử đồ. Nút "Bỏ qua" bỏ mini-game đang chơi (đơn này tối đa 2 sao).
+## Từ ngày thứ 2 (trừ chế độ Thư thả), bước dưới GameState.fail_score() là chưa đạt: được làm lại
+## miễn phí vài lần mỗi ngày, hết thì xem quảng cáo để làm lại, hoặc giữ điểm và đi tiếp.
 
 const STEPS: Array[Dictionary] = [
 	{"id": "measure", "name": "Đo người", "scene": "res://scenes/minigames/measure.tscn"},
@@ -78,9 +80,48 @@ func _on_finished(score: int) -> void:
 	var step: Dictionary = STEPS[_step]
 	GameState.set_minigame_score(str(step["id"]), score)
 	var last := _step == STEPS.size() - 1
+	var next_text := "Thử đồ thôi!" if last else "Tiếp"
+	var fail := GameState.fail_score()
+	if fail >= 0 and score < fail:
+		_offer_retry(step, score, next_text)
+		return
 	Dialog.open(self, "%s: %d điểm" % [str(step["name"]), score], UI.score_word(score), [
-		{"text": "Thử đồ thôi!" if last else "Tiếp", "color": UI.ROSE, "action": _advance},
+		{"text": next_text, "color": UI.ROSE, "action": _advance},
 	])
+
+
+## Bước chưa đạt: làm lại (miễn phí hoặc xem quảng cáo) hay giữ điểm.
+func _offer_retry(step: Dictionary, score: int, next_text: String) -> void:
+	var free := GameState.free_retries_left()
+	var body := "Chưa đạt (cần %d điểm). Khách sẽ không vui nếu đồ may ẩu." % GameState.fail_score()
+	var buttons: Array = []
+	if free > 0:
+		body += "\nHôm nay còn %d lượt làm lại miễn phí." % free
+		buttons.append({"text": "Làm lại (miễn phí)", "color": UI.GREEN, "action": _retry_free})
+	elif Ads.can_offer():
+		buttons.append({"text": "Xem quảng cáo để làm lại", "color": UI.GOLD, "action": _retry_ad})
+	else:
+		body += "\nHết lượt làm lại hôm nay."
+	buttons.append({"text": "Giữ điểm, " + next_text.to_lower(), "color": UI.GREY, "action": _advance})
+	Dialog.open(self, "%s: %d điểm" % [str(step["name"]), score], body, buttons)
+
+
+func _retry_free() -> void:
+	if GameState.use_free_retry():
+		_start_step()
+	else:
+		_advance()
+
+
+func _retry_ad() -> void:
+	var ok: bool = await Ads.rewarded("retry_step")
+	if not is_inside_tree():
+		return
+	if ok:
+		_start_step()
+	else:
+		UI.toast(self, "Quảng cáo chưa xem xong, giữ điểm cũ")
+		_advance()
 
 
 func _advance() -> void:

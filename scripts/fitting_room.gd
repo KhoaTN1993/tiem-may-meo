@@ -2,6 +2,7 @@ extends Control
 ## Phòng thử đồ: khách mặc bộ vừa may trước gương vàng, xoay người, sao rơi,
 ## khen theo số sao, 3 sao có pháo giấy. Có nút chụp ảnh.
 ## Dưới gương có "Phiếu may": chọn đúng/sai từng thứ, điểm từng mini-game, số xu nhận.
+## Đồ may quá ẩu (result.left) thì khách bỏ về: 0 sao, 0 xu, được xin may lại một lần bằng quảng cáo.
 
 const RECEIPT_FONT := 40
 
@@ -164,29 +165,65 @@ func _drop_star(i: int) -> void:
 
 func _finish_sequence() -> void:
 	var got := int(_result.get("stars", 1))
+	var left := bool(_result.get("left", false))
 	var lines: Array = Data.praise.get(str(got), ["Cảm ơn ông chủ!"])
 	_praise.text = "“%s”" % str(lines.pick_random())
-	_coins.text = "Phiếu may · +%d xu" % int(_result.get("coins", 0))
+	if left:
+		_coins.text = "Khách bỏ về · 0 xu"
+		_coins.add_theme_color_override("font_color", UI.ROSE)
+	else:
+		_coins.text = "Phiếu may · +%d xu" % int(_result.get("coins", 0))
+	var extras := PackedStringArray()
 	if int(_result.get("special_bonus", 0)) > 0:
 		var kind := "đơn Tết" if bool(_result.get("event", false)) else "đơn đặc biệt"
-		_coins.text += " (có %d xu thưởng %s)" % [int(_result.get("special_bonus", 0)), kind]
+		extras.append("%d xu thưởng %s" % [int(_result.get("special_bonus", 0)), kind])
+	if int(_result.get("rush_bonus", 0)) > 0:
+		extras.append("%d xu đơn gấp" % int(_result.get("rush_bonus", 0)))
+	if int(_result.get("combo_bonus", 0)) > 0:
+		extras.append("%d xu chuỗi %d đơn 3 sao" % [int(_result.get("combo_bonus", 0)), int(_result.get("combo", 0))])
+	if not extras.is_empty():
+		_coins.text += " (có " + ", ".join(extras) + ")"
 	create_tween().tween_property(_receipt, "modulate:a", 1.0, 0.3)
 	_coins.pivot_offset = _coins.size / 2.0
 	_coins.scale = Vector2(0.3, 0.3)
 	create_tween().tween_property(_coins, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	Audio.play("coin")
-	_cat.bounce()
+	Audio.play("oops" if left else "coin")
+	if not left:
+		_cat.bounce()
 	if got == 3:
 		_confetti()
 	_photo.disabled = false
 	_next.disabled = false
 	_show_progress_toast()
-	if GameState.coupon_popup_pending:
+	if left:
+		_offer_redo()
+	elif GameState.coupon_popup_pending:
 		Dialog.open(self, "Chúc mừng!", "Bạn đã có %d khách khen 3 sao. Tiệm thật tặng bạn quà:" % GameState.three_star_count, [
 			{"text": "Tuyệt!", "color": UI.ROSE, "action": GameState.mark_coupon_seen},
 		], UI.coupon_card())
 	elif GameState.tutorial_wants("fitting"):
 		Tutorial.run(self, "fitting", {"receipt": _receipt, "photo": _photo, "next": _next}, GameState.finish_tutorial)
+
+
+## Khách bỏ về: mời xem quảng cáo để xin khách cho may lại (mỗi đơn một lần).
+func _offer_redo() -> void:
+	var body := "Đồ may ẩu quá (%d điểm, cần %d)." % [int(_result.get("score", 0)), int(GameState.diff("leave_score", 40))]
+	var buttons: Array = []
+	if GameState.can_redo_order() and Ads.can_offer():
+		body += " Xem một quảng cáo để xin khách cho may lại từ đầu?"
+		buttons.append({"text": "Xem quảng cáo, may lại", "color": UI.GOLD, "action": _redo_with_ad})
+	buttons.append({"text": "Thôi, đón khách khác", "color": UI.GREY})
+	Dialog.open(self, "Khách bỏ về rồi", body, buttons)
+
+
+func _redo_with_ad() -> void:
+	var ok: bool = await Ads.rewarded("redo_order")
+	if not is_inside_tree():
+		return
+	if ok and GameState.redo_order():
+		SceneRouter.go("res://scenes/minigame_runner.tscn")
+	else:
+		UI.toast(self, "Quảng cáo chưa xem xong")
 
 
 ## Báo việc hôm nay vừa xong và mục tiêu chương vừa đạt (một dòng chữ nhỏ ở dưới).
