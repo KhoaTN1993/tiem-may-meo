@@ -184,6 +184,8 @@ func _finish_sequence() -> void:
 		extras.append("%d xu đơn gấp" % int(_result.get("rush_bonus", 0)))
 	if int(_result.get("combo_bonus", 0)) > 0:
 		extras.append("%d xu chuỗi %d đơn 3 sao" % [int(_result.get("combo_bonus", 0)), int(_result.get("combo", 0))])
+	if int(_result.get("flat_bonus", 0)) > 0:
+		extras.append("%d xu đồ phẳng phiu" % int(_result.get("flat_bonus", 0)))
 	if not extras.is_empty():
 		_coins.text += " (có " + ", ".join(extras) + ")"
 	create_tween().tween_property(_receipt, "modulate:a", 1.0, 0.3)

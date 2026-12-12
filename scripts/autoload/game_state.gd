@@ -40,6 +40,8 @@ var tutorial_done: bool = false
 var tutorial_seen: Array = []
 ## Lời chỉ dẫn một lần (khi mở tính năng mới, trò mới...): các bước đã xem, có lưu.
 var guide_seen: Array = []
+## Góc trò chơi: kỷ lục từng trò (best_ui_do, best_xau_kim), số "đồ phẳng phiu" (flat) và cuộn chỉ (spools) đang giữ.
+var corner_state: Dictionary = {}
 ## Tiến trình cốt truyện, do autoload Story đọc/ghi (xem scripts/autoload/story.gd).
 var story_state: Dictionary = {}
 ## Việc hôm nay, do autoload Daily đọc/ghi (xem scripts/autoload/daily.gd).
@@ -130,6 +132,8 @@ func load_game() -> void:
 	retries_used = int(d.get("retries_used", 0))
 	retry_day = int(d.get("retry_day", 0))
 	doubled_day = int(d.get("doubled_day", 0))
+	var saved_corner: Variant = d.get("corner", {})
+	corner_state = saved_corner if saved_corner is Dictionary else {}
 	var saved_guide: Variant = d.get("guide_seen", [])
 	guide_seen = saved_guide if saved_guide is Array else []
 
@@ -147,7 +151,7 @@ func _to_dict() -> Dictionary:
 		"decor": decor_state, "event": event_state,
 		"relaxed": relaxed, "haptics_on": haptics_on, "combo": combo,
 		"retries_used": retries_used, "retry_day": retry_day, "doubled_day": doubled_day,
-		"guide_seen": guide_seen,
+		"guide_seen": guide_seen, "corner": corner_state,
 	}
 
 
@@ -185,6 +189,7 @@ func reset_all() -> void:
 	tutorial_done = false
 	tutorial_seen = []
 	guide_seen = []
+	corner_state = {}
 	order = {}
 	story_state = {}
 	daily_state = {}
@@ -332,6 +337,53 @@ func restart_tutorial() -> void:
 	tutorial_seen = []
 	guide_seen = []
 	_commit()
+
+
+# ---------- Góc trò chơi ----------
+
+func corner_cfg(game: String) -> Dictionary:
+	return Data.corner.get(game, {})
+
+
+func corner_best(game: String) -> int:
+	return int(corner_state.get("best_" + game, 0))
+
+
+## Ghi kết quả một lượt. Trả true nếu là kỷ lục mới.
+func corner_record(game: String, score: int) -> bool:
+	var better := score > corner_best(game)
+	if better:
+		corner_state["best_" + game] = score
+	corner_state["runs_" + game] = int(corner_state.get("runs_" + game, 0)) + 1
+	_commit()
+	return better
+
+
+## Số "đồ phẳng phiu" (từ Ủi đồ) đang giữ: mỗi cái làm đơn may sau đó được trả thêm.
+func flat_items() -> int:
+	return int(corner_state.get("flat", 0))
+
+
+## Số cuộn chỉ mới (từ Xâu kim) đang giữ: mỗi cuộn làm bước May của một đơn dễ hơn.
+func spools() -> int:
+	return int(corner_state.get("spools", 0))
+
+
+## Cộng thêm, không quá mức giữ tối đa. Trả số thật sự được cộng.
+func add_flat(n: int) -> int:
+	var cap := int(corner_cfg("ui_do").get("flat_cap", 10))
+	var before := flat_items()
+	corner_state["flat"] = clampi(before + n, 0, cap)
+	_commit()
+	return flat_items() - before
+
+
+func add_spools(n: int) -> int:
+	var cap := int(corner_cfg("xau_kim").get("spool_cap", 10))
+	var before := spools()
+	corner_state["spools"] = clampi(before + n, 0, cap)
+	_commit()
+	return spools() - before
 
 
 # ---------- Nâng cấp ----------
@@ -656,6 +708,12 @@ func finish_order() -> Dictionary:
 	var has_bonus := bool(req.get("special", false)) or bool(req.get("event", false))
 	var special_bonus := int(req.get("bonus", 0)) if has_bonus and got >= 2 else 0
 	earned += special_bonus
+	# Đồ phẳng phiu (ủi ở Góc trò chơi): khách trả thêm một phần tiền công.
+	var flat_bonus := 0
+	if not left and flat_items() > 0:
+		flat_bonus = roundi(price * mult * float(corner_cfg("ui_do").get("flat_bonus", 0.2)))
+		corner_state["flat"] = flat_items() - 1
+	earned += flat_bonus
 	# Chuỗi đơn 3 sao liên tiếp.
 	combo = combo + 1 if got == 3 else 0
 	var streak_bonus := combo_bonus(combo)
@@ -685,7 +743,7 @@ func finish_order() -> Dictionary:
 		coupon_unlocked = true
 		coupon_popup_pending = true
 
-	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus, "event": bool(req.get("event", false)), "left": false, "rush_bonus": rush_bonus, "combo": combo, "combo_bonus": streak_bonus}
+	var result := {"score": final_score, "stars": got, "coins": earned, "skipped": skipped, "choice_score": cs, "special_bonus": special_bonus, "event": bool(req.get("event", false)), "left": false, "rush_bonus": rush_bonus, "combo": combo, "combo_bonus": streak_bonus, "flat_bonus": flat_bonus}
 	order["result"] = result
 	order_finished.emit({
 		"customer": cid, "garment": gid, "stars": got, "coins": earned,
@@ -735,6 +793,14 @@ func minigame_params() -> Dictionary:
 	var zone := upgrade_value("thuoc_day") * maxf(1.0 - days * diff("zone_shrink_per_day", 0.0125), diff("zone_min_factor", 0.72))
 	var sew_speed := upgrade_value("may_moi") * float(sew.get("speed", 1.0)) * (1.0 + days * diff("sew_speed_per_day", 0.015))
 	var tolerance := float(sew.get("tolerance", 55.0))
+	# Cuộn chỉ mới (từ Xâu kim): dùng một cuộn cho cả đơn, đường may dễ giữ hơn.
+	if not order.is_empty() and not order.has("spool_used") and spools() > 0:
+		order["spool_used"] = true
+		corner_state["spools"] = spools() - 1
+		save()
+	var fresh_thread := bool(order.get("spool_used", false))
+	if fresh_thread:
+		tolerance *= float(corner_cfg("xau_kim").get("spool_tolerance", 1.15))
 	var time_factor := 1.0
 	if is_rush():
 		time_factor *= float(diff_group("rush").get("time_factor", 0.75))
@@ -756,6 +822,7 @@ func minigame_params() -> Dictionary:
 		"time_factor": time_factor,
 		"cut_shape": Data.cut_shapes.get(str(g.get("shape", "shirt")), []),
 		"measure_parts": g.get("measure", []),
+		"fresh_thread": fresh_thread,
 	}
 
 

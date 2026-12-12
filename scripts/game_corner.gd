@@ -5,8 +5,9 @@ extends Control
 const GAMES: Array[Dictionary] = [
 	{"id": "shop", "name": "Tiệm may", "desc": "Nhận khách, đo, cắt, may và thử đồ", "scene": "res://scenes/shop.tscn", "color": UI.ROSE},
 	{"id": "ke_chi", "name": "Kệ chỉ", "desc": "Xếp cuộn chỉ cùng màu lên từng trục", "scene": "res://ke_chi/menu.tscn", "color": UI.BLUE},
-	{"id": "ui_do", "name": "Ủi đồ", "desc": "Sắp có", "scene": "", "color": UI.GREY},
-	{"id": "xau_kim", "name": "Xâu kim", "desc": "Sắp có", "scene": "", "color": UI.GREY},
+	{"id": "ui_do", "name": "Ủi đồ", "desc": "Kéo bàn ủi cho phẳng nếp trước khi nguội", "scene": "res://scenes/corner/ui_do.tscn", "color": UI.GREEN},
+	{"id": "xau_kim", "name": "Xâu kim", "desc": "Chạm đúng lúc để xâu chỉ qua lỗ kim", "scene": "res://scenes/corner/xau_kim.tscn", "color": UI.PINK},
+	{"id": "nho_so_do", "name": "Nhớ số đo", "desc": "Sắp có", "scene": "", "color": UI.GREY},
 ]
 
 var buttons: Dictionary = {}   ## id -> Button, để kiểm tra
@@ -58,6 +59,10 @@ func _desc(g: Dictionary) -> String:
 			return "%s · Ngày %d" % [g["desc"], GameState.day]
 		"ke_chi":
 			return "%s · Màn %d" % [g["desc"], SaveGame.level]
+		"ui_do":
+			return "%s\nKỷ lục %d bộ · Đồ phẳng phiu: %d (đơn sau khách trả thêm)" % [g["desc"], GameState.corner_best("ui_do"), GameState.flat_items()]
+		"xau_kim":
+			return "%s\nKỷ lục %d kim · Cuộn chỉ mới: %d (bước May dễ hơn)" % [g["desc"], GameState.corner_best("xau_kim"), GameState.spools()]
 	return str(g["desc"])
 
 

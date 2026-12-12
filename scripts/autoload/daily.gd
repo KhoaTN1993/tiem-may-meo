@@ -207,12 +207,21 @@ func _garments_in_season() -> Array:
 ## Thắng một màn ở mini-game Kệ chỉ (Góc trò chơi). Tính cho việc loại "ke_chi".
 ## Trả các việc vừa xong để Kệ chỉ tự báo (không dồn vào just_completed của phòng thử đồ).
 func note_ke_chi_win() -> Array:
+	return note_corner("ke_chi", 1)
+
+
+## Tiến độ ở một trò của Góc trò chơi. type: "ke_chi", "ui_do" (cộng dồn số bộ ủi xong),
+## "xau_kim" (lấy số kim cao nhất trong một lượt). Trả các việc vừa xong.
+func note_corner(type: String, value: int) -> Array:
 	refresh()
 	var done: Array = []
 	for t: Dictionary in tasks():
-		if is_done(t) or str(t.get("type", "")) != "ke_chi":
+		if is_done(t) or str(t.get("type", "")) != type:
 			continue
-		t["progress"] = mini(int(t.get("progress", 0)) + 1, int(t.get("n", 1)))
+		var n := int(t.get("n", 1))
+		var now := int(t.get("progress", 0))
+		var next := maxi(now, value) if type == "xau_kim" else now + value
+		t["progress"] = mini(next, n)
 		if is_done(t):
 			done.append(str(t.get("text", "")))
 			task_completed.emit(str(t.get("text", "")))

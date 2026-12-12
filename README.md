@@ -42,7 +42,7 @@
 - **30 đơn** theo đúng dịch vụ tiệm thật: vest, sửa đồ, đầm tiệc, áo dài, đồng phục.
 - **Sự kiện Tết** 23/01–21/02/2027: đơn Tết, lì xì, nhạc Tết, đồ treo miễn phí.
 - **Trang trí tiệm:** chậu cây, đèn nháy, giấy dán tường…
-- **Góc trò chơi:** chơi thêm **Kệ chỉ** (xếp cuộn chỉ cùng màu, gộp từ game Mèo Xếp Chỉ), xu dùng chung với tiệm; sắp có Ủi đồ, Xâu kim.
+- **Góc trò chơi:** chơi thêm **Kệ chỉ** (xếp cuộn chỉ cùng màu, gộp từ game Mèo Xếp Chỉ), xu dùng chung với tiệm; **Ủi đồ** (kéo bàn ủi cho phẳng nếp trước khi nguội, được "đồ phẳng phiu" để khách trả thêm) và **Xâu kim** (chạm đúng lúc, được cuộn chỉ mới làm bước May dễ hơn); sắp có Nhớ số đo.
 - **Ghé tiệm thật:** địa chỉ, giờ mở cửa, mở bản đồ, Zalo, gọi điện; xong chương được tặng mã giảm giá dùng ở tiệm.
 - Khó dần theo ngày: thước nhanh hơn, vùng xanh hẹp hơn, đơn gấp, may ẩu là khách bỏ về; chuỗi đơn 3 sao có thưởng. Ai muốn chơi nhẹ nhàng thì bật Chế độ Thư thả trong Cài đặt.
 - Không đăng nhập, chơi không cần mạng. Bản Android có quảng cáo tuỳ chọn để làm lại bước may, xin khách cho may lại, nhận gấp đôi xu cuối ngày, thêm lượt ở Kệ chỉ, và gói Bỏ quảng cáo.
