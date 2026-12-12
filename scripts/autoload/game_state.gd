@@ -38,6 +38,8 @@ var sfx_on: bool = true
 var tutorial_done: bool = false
 ## Các bước hướng dẫn đã hiện trong lần mở game này (không lưu).
 var tutorial_seen: Array = []
+## Lời chỉ dẫn một lần (khi mở tính năng mới, trò mới...): các bước đã xem, có lưu.
+var guide_seen: Array = []
 ## Tiến trình cốt truyện, do autoload Story đọc/ghi (xem scripts/autoload/story.gd).
 var story_state: Dictionary = {}
 ## Việc hôm nay, do autoload Daily đọc/ghi (xem scripts/autoload/daily.gd).
@@ -128,6 +130,8 @@ func load_game() -> void:
 	retries_used = int(d.get("retries_used", 0))
 	retry_day = int(d.get("retry_day", 0))
 	doubled_day = int(d.get("doubled_day", 0))
+	var saved_guide: Variant = d.get("guide_seen", [])
+	guide_seen = saved_guide if saved_guide is Array else []
 
 
 func _to_dict() -> Dictionary:
@@ -143,6 +147,7 @@ func _to_dict() -> Dictionary:
 		"decor": decor_state, "event": event_state,
 		"relaxed": relaxed, "haptics_on": haptics_on, "combo": combo,
 		"retries_used": retries_used, "retry_day": retry_day, "doubled_day": doubled_day,
+		"guide_seen": guide_seen,
 	}
 
 
@@ -179,6 +184,7 @@ func reset_all() -> void:
 	doubled_day = 0
 	tutorial_done = false
 	tutorial_seen = []
+	guide_seen = []
 	order = {}
 	story_state = {}
 	daily_state = {}
@@ -304,6 +310,17 @@ func tutorial_mark_seen(step_id: String) -> void:
 		tutorial_seen.append(step_id)
 
 
+## Lời chỉ dẫn một lần (Tutorial.once): chưa xem thì true.
+func guide_wants(step_id: String) -> bool:
+	return not guide_seen.has(step_id)
+
+
+func guide_mark_seen(step_id: String) -> void:
+	if not guide_seen.has(step_id):
+		guide_seen.append(step_id)
+		save()
+
+
 func finish_tutorial() -> void:
 	tutorial_done = true
 	_commit()
@@ -313,6 +330,7 @@ func finish_tutorial() -> void:
 func restart_tutorial() -> void:
 	tutorial_done = false
 	tutorial_seen = []
+	guide_seen = []
 	_commit()
 
 

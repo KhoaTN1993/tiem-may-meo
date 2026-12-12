@@ -1,6 +1,7 @@
 class_name Icon
 extends Control
-## Biểu tượng vẽ bằng code: "star", "star_empty", "coin", "gear", "heart", "heart_empty".
+## Biểu tượng vẽ bằng code: "star", "star_empty", "coin", "gear", "heart", "heart_empty",
+## "list" (việc hôm nay), "spool" (cuộn chỉ, Góc trò chơi), "book" (sổ tay), "help" (dấu hỏi).
 
 var kind: String = "star"
 
@@ -34,6 +35,41 @@ func _draw() -> void:
 			draw_circle(c + Vector2(-r * 0.32, -r * 0.3), r * 0.12, Color(1, 1, 1, 0.75))
 		"heart_empty":
 			draw_colored_polygon(heart_points(c, r), Color(0.6, 0.5, 0.55, 0.45))
+		"list":
+			var paper := Rect2(c - Vector2(r * 0.72, r * 0.9), Vector2(r * 1.44, r * 1.8))
+			draw_rect(Rect2(paper.position + Vector2(r * 0.08, r * 0.1), paper.size), Color(0.35, 0.12, 0.2, 0.18))
+			draw_rect(paper, Color("#fffaf2"))
+			draw_rect(paper, UI.BLUE.darkened(0.2), false, maxf(2.0, r * 0.08))
+			for i in 3:
+				var y := paper.position.y + r * (0.45 + 0.5 * i)
+				var bx := paper.position.x + r * 0.22
+				draw_rect(Rect2(bx, y - r * 0.13, r * 0.26, r * 0.26), UI.GREEN if i < 2 else UI.GREY, false, maxf(2.0, r * 0.07))
+				if i < 2:
+					draw_polyline(PackedVector2Array([Vector2(bx + r * 0.04, y), Vector2(bx + r * 0.12, y + r * 0.1), Vector2(bx + r * 0.3, y - r * 0.18)]), UI.GREEN, maxf(2.0, r * 0.08))
+				draw_line(Vector2(bx + r * 0.42, y), Vector2(paper.end.x - r * 0.2, y), UI.TEXT.lightened(0.3), maxf(2.0, r * 0.08))
+		"spool":
+			var w := r * 0.62
+			draw_rect(Rect2(c - Vector2(w, r * 0.62), Vector2(w * 2.0, r * 1.24)), UI.ROSE)
+			var y2 := c.y - r * 0.5
+			while y2 < c.y + r * 0.6:
+				draw_line(Vector2(c.x - w, y2), Vector2(c.x + w, y2 + r * 0.06), UI.ROSE.darkened(0.2), maxf(1.5, r * 0.05))
+				y2 += r * 0.16
+			draw_rect(Rect2(c.x - w * 0.6, c.y - r * 0.5, w * 0.35, r), Color(1, 1, 1, 0.28))
+			for side in [-1.0, 1.0]:
+				draw_rect(Rect2(c.x - r * 0.85, c.y + side * r * 0.62 - r * 0.14 + (r * 0.14 if side > 0 else 0.0), r * 1.7, r * 0.28), UI.BROWN)
+		"book":
+			var b := Rect2(c - Vector2(r * 0.8, r * 0.85), Vector2(r * 1.6, r * 1.7))
+			draw_rect(Rect2(b.position + Vector2(r * 0.08, r * 0.1), b.size), Color(0.35, 0.12, 0.2, 0.18))
+			draw_rect(b, UI.GOLD.darkened(0.1))
+			draw_rect(Rect2(b.position, Vector2(r * 0.26, b.size.y)), UI.GOLD.darkened(0.35))
+			draw_rect(Rect2(b.end.x - r * 0.18, b.position.y + r * 0.12, r * 0.12, b.size.y - r * 0.24), Color("#fffaf2"))
+			draw_colored_polygon(heart_points(c + Vector2(r * 0.12, 0), r * 0.36), UI.CREAM)
+		"help":
+			draw_circle(c, r, UI.BLUE.darkened(0.15))
+			draw_circle(c, r * 0.86, UI.BLUE)
+			var font := ThemeDB.fallback_font
+			var fs := int(r * 1.3)
+			draw_string(font, Vector2(c.x - r, c.y + r * 0.45), "?", HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs, Color.WHITE)
 		"gear":
 			var col := UI.TEXT
 			for i in 8:

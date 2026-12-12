@@ -19,5 +19,7 @@
 		"expires": "28/02/2027",
 		"note": "Đưa mã này cho tiệm khi đặt may",
 		"unlock_three_star": 5
-	}
+	},
+	"_ghi_chu_menu": "Màn đầu mở dần theo số đơn đã may xong (total_served): việc hôm nay, sổ tay, góc trò chơi. Đặt 0 để luôn hiện.",
+	"menu_unlock": {"daily": 1, "book": 1, "corner": 3}
 }
