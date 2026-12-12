@@ -16,6 +16,11 @@
 			{"text": "Sau đó số đo bị che đi. Tôi hỏi từng chỗ, cậu chọn đúng số trước khi hết giờ.", "target": "answers"},
 			{"text": "Nhớ đúng hết thì khách vui, thêm điểm thân thiết. Chọn sai hay hết giờ là mất một tim."}
 		],
+		"thu_thach": [
+			{"text": "Thử thách May và Cắt: cắt một mảnh, may một mảnh, cứ thế nối nhau. Mảnh sau nhanh hơn, ít giờ hơn.", "target": "play"},
+			{"text": "Mảnh nào dưới điểm cần đạt là mất một tim. Hết 3 tim là hết lượt."},
+			{"text": "Mảnh cắt từ 90 điểm được kéo vàng, mảnh may được kim vàng. Mỗi món giúp một đơn ở tiệm dễ đạt điểm cao hơn."}
+		],
 		"corner": [
 			{"text": "Đây là Góc trò chơi. Mỗi trò cho xu dùng chung với tiệm, và quà riêng giúp may đơn dễ hơn.", "target": "list"},
 			{"text": "Lần đầu vào trò nào tôi cũng chỉ cách chơi. Quên thì bấm nút ? trong trò, hoặc nút Cách chơi ở dưới."}
