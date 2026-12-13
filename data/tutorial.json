@@ -21,6 +21,11 @@
 			{"text": "Kéo một chiếc cúc sang ô bên cạnh (hoặc chạm hai cúc cạnh nhau) để đổi chỗ. Có hàng 3 cúc cùng loại là cúc rơi vào hộp. Hàng 4 cúc quét sạch cả hàng.", "target": "board"},
 			{"text": "Đủ cúc cho khách thì được xu và một chiếc cúc đẹp: đơn may sau đó khách trả thêm. Gom đủ cúc đẹp thì nhận Lọ cúc bày trên quầy."}
 		],
+		"tim_do": [
+			{"text": "Tìm đồ thất lạc: bàn may của tôi bừa quá, đồ để đâu mất cả. Cậu tìm giúp tôi nhé.", "target": "list"},
+			{"text": "Danh sách bên dưới là các món cần tìm. Thấy món nào trên bàn thì chạm vào nó. Chạm nhầm thì mất vài giây.", "target": "table"},
+			{"text": "Tìm đủ một bàn được xu và một phiếu làm lại: bước may ở tiệm chưa đạt thì làm lại không cần xem quảng cáo. Lâu không thấy món nào thì sẽ có món khẽ lấp lánh gợi ý."}
+		],
 		"ghep_vai": [
 			{"text": "Ghép mảnh vải: kéo mảnh vải vụn ở khay đặt vào khung, ghép kín cả tấm chăn trước khi hết giờ.", "target": "board"},
 			{"text": "Chạm một mảnh ở khay để xoay. Chạm mảnh trên khung để nhấc về khay.", "target": "tray"},

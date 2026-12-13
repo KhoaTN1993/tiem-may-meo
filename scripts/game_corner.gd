@@ -11,6 +11,7 @@ const GAMES: Array[Dictionary] = [
 	{"id": "thu_thach", "name": "Thử thách May và Cắt", "desc": "Cắt rồi may từng mảnh, càng lúc càng nhanh", "scene": "res://scenes/corner/thu_thach.tscn", "color": UI.ROSE},
 	{"id": "ghep_vai", "name": "Ghép mảnh vải", "desc": "Ghép mảnh vải vụn kín tấm chăn trước khi hết giờ", "scene": "res://scenes/corner/ghep_vai.tscn", "color": UI.GREEN},
 	{"id": "ghep_cuc", "name": "Ghép cúc áo", "desc": "Đổi chỗ cúc để có hàng 3 cúc cùng loại, gom đủ cúc cho khách", "scene": "res://scenes/corner/ghep_cuc.tscn", "color": UI.GOLD},
+	{"id": "tim_do", "name": "Tìm đồ thất lạc", "desc": "Tìm các món đồ lẫn trên bàn may bừa bộn", "scene": "res://scenes/corner/tim_do.tscn", "color": UI.BLUE},
 	{"id": "sap_co", "name": "Trò mới", "desc": "Sắp có", "scene": "", "color": UI.GREY},
 ]
 
@@ -90,6 +91,8 @@ func _desc(g: Dictionary) -> String:
 			if not GameState.decor_owned("lo_cuc"):
 				line += " · Lọ cúc %d/%d" % [mini(GameState.buttons_total(), int(Data.decor_item("lo_cuc").get("need_buttons", 20))), int(Data.decor_item("lo_cuc").get("need_buttons", 20))]
 			return line
+		"tim_do":
+			return "%s\nKỷ lục %d bàn · Phiếu làm lại: %d (bước may chưa đạt thì làm lại)" % [g["desc"], GameState.corner_best("tim_do"), GameState.retry_tickets()]
 		"nho_so_do":
 			return "%s\nKỷ lục %d khách · Thêm điểm thân thiết với khách quen" % [g["desc"], GameState.corner_best("nho_so_do")]
 	return str(g["desc"])

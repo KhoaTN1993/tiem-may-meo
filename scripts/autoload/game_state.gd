@@ -476,6 +476,33 @@ func quilt_params(k: int) -> Dictionary:
 	}
 
 
+## Bàn thứ k (0, 1, 2...) của Tìm đồ thất lạc: số món cần tìm, số đồ bày lẫn, cỡ đồ (so với item_px) và số giây.
+func clutter_params(k: int) -> Dictionary:
+	var c := corner_cfg("tim_do")
+	var targets := mini(int(c.get("targets_start", 5)) + int(c.get("targets_step", 1)) * k, int(c.get("targets_max", 10)))
+	var factor := maxf(1.0 - float(c.get("time_step", 0.06)) * k, float(c.get("time_min", 0.6)))
+	return {
+		"targets": targets,
+		"decoys": mini(int(c.get("decoys_start", 14)) + int(c.get("decoys_step", 4)) * k, int(c.get("decoys_max", 40))),
+		"size": maxf(1.0 - float(c.get("size_step", 0.05)) * k, float(c.get("size_min", 0.7))),
+		"seconds": float(c.get("seconds_per_target", 9)) * targets * factor,
+	}
+
+
+## Phiếu làm lại (từ Tìm đồ thất lạc): bước may chưa đạt thì làm lại không cần xem quảng cáo.
+func retry_tickets() -> int:
+	return int(corner_state.get("retry_tickets", 0))
+
+
+## Cộng (hoặc trừ, n âm) phiếu làm lại, không quá ticket_cap. Trả số thật sự thay đổi.
+func add_retry_tickets(n: int) -> int:
+	var cap := int(corner_cfg("tim_do").get("ticket_cap", 5))
+	var before := retry_tickets()
+	corner_state["retry_tickets"] = clampi(before + n, 0, cap)
+	_commit()
+	return retry_tickets() - before
+
+
 ## Cúc đẹp (từ Ghép cúc áo) đang giữ: mỗi chiếc làm đơn may sau đó được trả thêm.
 func fancy_buttons() -> int:
 	return int(corner_state.get("fancy_buttons", 0))
