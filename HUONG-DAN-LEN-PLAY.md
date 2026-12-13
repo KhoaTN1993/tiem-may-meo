@@ -52,7 +52,7 @@ Trước khi nộp, nên cài thử APK lên điện thoại thật (Export Form
 ## 4. Trên Google Play Console
 
 1. **Tạo ứng dụng**: tên "Tiệm May Mèo", loại Trò chơi, Miễn phí.
-2. **Sản phẩm trong ứng dụng**: Monetize › Products › In-app products, tạo **`full_game`** (tên hiển thị "Trọn bộ Tiệm May Mèo", mô tả "Chơi các trò nhỏ không giới hạn lượt mỗi ngày và bỏ quảng cáo xen giữa", giá 199.000 ₫ theo Khoa chốt 13/12/2026), gõ đúng mã. Không tạo `no_ads` nữa. Sản phẩm chỉ tạo được sau khi đã tải lên ít nhất một bản build có quyền BILLING (plugin tự thêm). Thêm email của bạn vào **License testing** để mua thử không mất tiền.
+2. **Sản phẩm trong ứng dụng**: Monetize › Products › In-app products, tạo **`full_game`** (tên hiển thị "Trọn bộ Tiệm May Mèo", mô tả "Chơi các trò nhỏ không giới hạn lượt mỗi ngày và bỏ quảng cáo xen giữa", giá 99.000 ₫ theo Khoa chốt 13/12/2026), gõ đúng mã. Không tạo `no_ads` nữa. Sản phẩm chỉ tạo được sau khi đã tải lên ít nhất một bản build có quyền BILLING (plugin tự thêm). Thêm email của bạn vào **License testing** để mua thử không mất tiền.
 3. **Trang thông tin cửa hàng**: dùng ảnh trong `store/`. Gợi ý chữ:
    - Mô tả ngắn: `Làm thợ phụ tiệm may mèo: đo, cắt, may đồ cho khách mèo dễ thương.`
    - Mô tả đầy đủ:
