@@ -43,6 +43,7 @@
 - **Sự kiện Tết** 23/01–21/02/2027: đơn Tết, lì xì, nhạc Tết, đồ treo miễn phí.
 - **Trang trí tiệm:** chậu cây, đèn nháy, giấy dán tường…
 - **Mèo hiếm và Sổ sưu tập:** 9 mèo hiếm (Cô Ba Nón Lá, Tèo Đèn Nháy, Họa sĩ Xiêm, Mèo Thần Tài, Vua Mèo…) chỉ ghé khi tiệm bày đúng món đồ chúng thích, để lại xu và kỷ vật; mèo đã gặp ghi vào Sổ sưu tập (Sổ tay), mèo chưa gặp hiện bóng mờ kèm gợi ý.
+- **Mèo phụ việc Mun** (từ ngày 3): lúc tắt game, Mun vẫn may và để dành xu tối đa 8 giờ; vào màn đầu để nhận, xem quảng cáo được gấp đôi. Nâng cấp tiệm và gặp thêm mèo hiếm thì Mun may nhanh hơn.
 - **Góc trò chơi:** chơi thêm **Kệ chỉ** (xếp cuộn chỉ cùng màu, gộp từ game Mèo Xếp Chỉ; mỗi màn thắng được một cuộn chỉ màu hiếm, đủ 4 cuộn thì mở màu bạc hà, tím, cam đất ở tiệm), xu dùng chung với tiệm; **Ủi đồ** (kéo bàn ủi cho phẳng nếp trước khi nguội, được "đồ phẳng phiu" để khách trả thêm) và **Xâu kim** (chạm đúng lúc, được cuộn chỉ mới làm bước May dễ hơn); **Nhớ số đo** (nhớ số khách đọc rồi chọn đúng, thêm điểm thân thiết với khách quen); **Thử thách May và Cắt** (cắt rồi may từng mảnh, càng lúc càng nhanh, mảnh đạt 90 điểm được kéo vàng hoặc kim vàng giúp đơn sau ở tiệm dễ đạt điểm cao); **Ghép mảnh vải** (kéo mảnh vải vụn ghép kín tấm chăn trước khi hết giờ, mỗi tấm được một mảnh vải hiếm, đủ mảnh thì mở họa tiết chấm bi, kẻ sọc, hoa nhí cho đơn ở tiệm, khách trả thêm); **Ghép cúc áo** (kiểu ghép 3: đổi chỗ cúc để có hàng 3 cúc cùng loại, gom đủ cúc cho khách trong số nước đổi cho phép, được cúc đẹp làm đơn sau ở tiệm được trả thêm, gom đủ thì nhận Lọ cúc đẹp bày trên quầy); **Tìm đồ thất lạc** (tìm các món trong danh sách trên bàn may bừa bộn trước khi hết giờ, bàn sau nhiều đồ hơn và đồ nhỏ hơn, mỗi bàn xong được một phiếu làm lại để bước may chưa đạt ở tiệm làm lại không cần xem quảng cáo); **Đính hạt cườm** (kéo sợi chỉ nối hai hạt cùng màu, các sợi không cắt nhau và phủ kín miếng vải, mỗi miếng xong thành vòng cườm tặng khách quen, gom đủ thì nhận Rèm hạt cườm treo cạnh cửa sổ); **Gói quà** (chạm ô trên nắp hộp để xoay khúc ruy băng, nối thành một dải liền về chiếc nơ, không còn đầu hở; gói đủ 10 hộp thì nhận Chồng hộp quà đặt cạnh cửa tiệm).
 - **Ghé tiệm thật:** địa chỉ, giờ mở cửa, mở bản đồ, Zalo, gọi điện; xong chương được tặng mã giảm giá dùng ở tiệm.
 - Khó dần theo ngày: thước nhanh hơn, vùng xanh hẹp hơn, đơn gấp, may ẩu là khách bỏ về; chuỗi đơn 3 sao có thưởng. Ai muốn chơi nhẹ nhàng thì bật Chế độ Thư thả trong Cài đặt.
@@ -75,7 +76,7 @@ store/         # icon, ảnh bìa và ảnh chụp cho Google Play
 tools/         # script tổng hợp nhạc và vẽ ảnh store
 ```
 
-Autoload theo thứ tự: `Data` → `GameState` → `Story` → `Daily` → `Friends` → `Audio` → `Events` → `SceneRouter` → `SaveGame` → `Portal` → `Lang` → `Sfx` → `Music` → `Ads` → `Store` → `Visitors`.
+Autoload theo thứ tự: `Data` → `GameState` → `Story` → `Daily` → `Friends` → `Audio` → `Events` → `SceneRouter` → `SaveGame` → `Portal` → `Lang` → `Sfx` → `Music` → `Ads` → `Store` → `Visitors` → `Helper`.
 Tiến trình lưu ở `user://save.json`, Kệ chỉ lưu riêng ở `user://ke_chi.json`.
 
 Kiểm tra không cần màn hình:

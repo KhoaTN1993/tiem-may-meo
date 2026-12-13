@@ -1,0 +1,16 @@
+{
+	"_ghi_chu": "Mèo phụ việc: lúc người chơi vắng, bé Mun vẫn may và để dành xu. Mở từ ngày unlock_day. Xu mỗi giờ = base_per_hour + per_upgrade_level × tổng cấp nâng cấp tiệm + per_rare_cat × số mèo hiếm đã gặp. Để dành tối đa max_hours giờ. Vào màn đầu mà Mun đã may được ít nhất min_minutes phút thì báo nhận xu (xem quảng cáo được nhận gấp đôi).",
+	"unlock_day": 3,
+	"base_per_hour": 12,
+	"per_upgrade_level": 3,
+	"per_rare_cat": 2,
+	"max_hours": 8,
+	"min_minutes": 30,
+	"cat": {
+		"id": "mun",
+		"name": "Mun",
+		"description": "Bé mèo mun ông chủ nhận làm thợ phụ.",
+		"fur": "#3a3340",
+		"look": {"pattern": "tuxedo", "accessory": "", "eye": "#9bd36b", "small": true}
+	}
+}

@@ -103,6 +103,8 @@ func cat(id: String) -> Dictionary:
 	var c := customer(id)
 	if c.is_empty() and has_node("/root/Visitors"):
 		c = get_node("/root/Visitors").info(id)
+	if c.is_empty() and has_node("/root/Helper") and id == get_node("/root/Helper").cat_id():
+		c = get_node("/root/Helper").cat_info()
 	return c
 
 
