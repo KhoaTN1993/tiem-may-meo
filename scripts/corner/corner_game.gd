@@ -212,6 +212,8 @@ func end_run() -> void:
 	if coins > 0:
 		GameState.add_reward_coins(coins)
 	var lines: Array = r.get("lines", [])
+	if Stamps.add("corner") > 0:
+		lines.append("Thẻ tích dấu: +1 dấu (%d/%d)" % [Stamps.count(), Stamps.slots()])
 	if best and score > 0:
 		lines.append("Kỷ lục mới!")
 		UI.sparkle(self, Vector2(size.x / 2.0, size.y * 0.4), Color("#ffd54a"), 44)
