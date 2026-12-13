@@ -14,6 +14,8 @@ var _chapter_title: Label
 var _chapter_goal: Label
 var _chapter_bar: ProgressBar
 var _daily_button: Button
+## Mèo hiếm đang ghé (để kiểm tra), "" nếu không.
+var visitor_id: String = ""
 
 
 func _ready() -> void:
@@ -147,9 +149,66 @@ func _next() -> void:
 	if Story.has_pending("intro") and not GameState.has_open_order():
 		StoryScene.play(self, Story.pop_pending("intro"), _next)
 		return
+	# Mèo hiếm: mỗi ngày tung một lần trước khách đầu tiên, ghé chơi nếu tiệm bày đúng đồ nó thích.
+	if not GameState.has_open_order() and GameState.served_today == 0:
+		var vid := Visitors.roll_today(_decor())
+		if vid != "":
+			_visitor_enters(vid)
+			return
 	if not GameState.has_open_order():
 		GameState.new_order()
 	_customer_enters()
+
+
+## Mèo hiếm bước vào, chào một câu, để lại quà rồi đi.
+func _visitor_enters(id: String) -> void:
+	var v: Dictionary = Visitors.info(id)
+	visitor_id = id
+	_customer.setup_cat(id, true)
+	_customer.wear("", Color.WHITE)
+	_customer.position = Vector2(_stage.size.x + 40, _floor_y() + 90 - _customer.size.y)
+	_customer.visible = true
+	_bubble.visible = false
+	_take.disabled = true
+	Audio.play("bell")
+	var t := create_tween()
+	t.tween_property(_customer, "position:x", _customer_target_x(), 1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_callback(func() -> void:
+		_bubble_label.text = "Mèo hiếm ghé chơi!\n%s: “%s”" % [str(v.get("name", "")), str(v.get("line", ""))]
+		_bubble.visible = true
+		_customer.set_mood("happy")
+		_customer.bounce())
+	t.tween_interval(1.4)
+	t.tween_callback(_visitor_gift.bind(id))
+
+
+func _visitor_gift(id: String) -> void:
+	if not is_inside_tree():
+		return
+	var v: Dictionary = Visitors.info(id)
+	var got := Visitors.welcome(id)
+	Audio.play("confetti" if bool(got.get("first", false)) else "coin")
+	var vname := str(v.get("name", ""))
+	var body := ""
+	if bool(got.get("first", false)):
+		UI.sparkle(_stage, _customer.position + _customer.size * Vector2(0.5, 0.3))
+		body = "%s để lại quà: +%d xu.\nKỷ vật: %s.\nĐã ghi vào Sổ sưu tập (%d/%d)." % [vname, int(got.get("coins", 0)), str(got.get("memento", "")), Visitors.met_count(), Visitors.total()]
+	else:
+		body = "%s lại ghé chơi, để lại %d xu." % [vname, int(got.get("coins", 0))]
+	Dialog.open(self, "Gặp %s!" % vname if bool(got.get("first", false)) else "Khách hiếm ghé chơi", body, [
+		{"text": "Cảm ơn!", "color": UI.ROSE, "action": _visitor_leaves},
+	])
+
+
+func _visitor_leaves() -> void:
+	_bubble.visible = false
+	visitor_id = ""
+	var t := create_tween()
+	t.tween_property(_customer, "position:x", _stage.size.x + 40, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	t.tween_callback(func() -> void:
+		_customer.visible = false
+		_customer.set_mood("")
+		_next())
 
 
 func _customer_enters() -> void:

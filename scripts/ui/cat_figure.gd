@@ -165,10 +165,15 @@ func _draw_cat() -> void:
 	var pattern := str(look.get("pattern", "none"))
 	var stripe_col := fur.darkened(0.28)
 	var light := fur.lightened(0.32)
+	# Mèo mun yếm trắng: bụng, chân, mõm trắng. Mèo Xiêm: tai, mặt, chân, đuôi sẫm.
+	if pattern == "tuxedo":
+		light = Color("#f7f4ef")
+		line = fur.lightened(0.18)
+	var points := Color("#5b4337")
 	# Đuôi
 	var tail := PackedVector2Array([_p(0.18, 1.42), _p(0.34, 1.36), _p(0.44, 1.2), _p(0.43, 1.0), _p(0.38, 0.92)])
 	draw_polyline(tail, line, _u * 0.115, true)
-	draw_polyline(tail, fur, _u * 0.082, true)
+	draw_polyline(tail, points if pattern == "siamese" else fur, _u * 0.082, true)
 	if pattern == "tabby":
 		for t: Vector2 in [Vector2(0.415, 1.22), Vector2(0.44, 1.08)]:
 			_stripe(t + Vector2(-0.04, -0.01), t + Vector2(0.04, 0.01), stripe_col, 0.03)
@@ -177,7 +182,7 @@ func _draw_cat() -> void:
 	# Chân
 	for sx: float in [-1.0, 1.0]:
 		_blob(_p(0.11 * sx, 1.46), 0.085, 0.2, fur)
-		_blob(_p(0.12 * sx, 1.63), 0.105, 0.055, light)
+		_blob(_p(0.12 * sx, 1.63), 0.105, 0.055, points if pattern == "siamese" else light)
 		# Ngón chân
 		for k: float in [-0.035, 0.035]:
 			draw_line(_p(0.12 * sx + k, 1.6), _p(0.12 * sx + k, 1.665), line, maxf(1.5, _u * 0.008), true)
@@ -191,10 +196,13 @@ func _draw_cat() -> void:
 	elif pattern == "calico":
 		_ellipse(_p(-0.13, 0.9), 0.08, 0.1, Color("#f0a04b"))
 		_ellipse(_p(0.15, 1.2), 0.07, 0.08, Color("#3a2e2b"))
+	elif pattern == "spots":
+		for sp: Vector3 in [Vector3(-0.17, 0.86, 0.04), Vector3(0.19, 0.94, 0.035), Vector3(-0.2, 1.18, 0.033), Vector3(0.12, 1.3, 0.03), Vector3(0.21, 1.14, 0.028)]:
+			_ellipse(_p(sp.x, sp.y), sp.z, sp.z * 0.85, fur.darkened(0.38))
 	# Tay
 	for sx: float in [-1.0, 1.0]:
 		_blob(_p(0.27 * sx, 0.98), 0.075, 0.23, fur)
-		_ellipse(_p(0.27 * sx, 1.17), 0.05, 0.035, light)
+		_ellipse(_p(0.27 * sx, 1.17), 0.05, 0.035, points if pattern == "siamese" else light)
 		if pattern == "tabby":
 			for y: float in [0.88, 0.98]:
 				_stripe(Vector2(0.23 * sx, y), Vector2(0.31 * sx, y + 0.01), stripe_col, 0.022)
@@ -205,6 +213,8 @@ func _draw_cat() -> void:
 		var ear_col := fur
 		if pattern == "calico":
 			ear_col = Color("#f0a04b") if sx < 0.0 else Color("#3a2e2b")
+		elif pattern == "siamese":
+			ear_col = points
 		_poly([Vector2(0.27 * sx, 0.36), Vector2(0.23 * sx, 0.05), Vector2(0.05 * sx, 0.19)], ear_col)
 		_poly([Vector2(0.22 * sx, 0.3), Vector2(0.2 * sx, 0.12), Vector2(0.1 * sx, 0.2)], Color("#f7b6c8"))
 	if str(look.get("accessory", "")) == "granny":
@@ -212,7 +222,12 @@ func _draw_cat() -> void:
 		_blob(_p(0.0, 0.13), 0.1, 0.07, fur.darkened(0.08))
 	# Đầu
 	_blob(_p(0.0, 0.4), 0.3, 0.26, fur)
-	_ellipse(_p(0.0, 0.5), 0.17, 0.12, light)
+	if pattern == "siamese":
+		_ellipse(_p(0.0, 0.45), 0.19, 0.14, points.lerp(fur, 0.25))
+	else:
+		_ellipse(_p(0.0, 0.5), 0.17, 0.12, light)
+	if pattern == "tuxedo":
+		_poly([Vector2(-0.045, 0.42), Vector2(0.0, 0.2), Vector2(0.045, 0.42)], light)
 	if pattern == "tabby":
 		for x: float in [-0.06, 0.0, 0.06]:
 			_stripe(Vector2(x, 0.17), Vector2(x * 0.8, 0.26), stripe_col, 0.028)
@@ -222,6 +237,10 @@ func _draw_cat() -> void:
 	elif pattern == "calico":
 		_ellipse(_p(-0.15, 0.3), 0.11, 0.09, Color("#f0a04b"))
 		_ellipse(_p(0.17, 0.32), 0.08, 0.07, Color("#3a2e2b"))
+	elif pattern == "spots":
+		_ellipse(_p(-0.16, 0.27), 0.035, 0.03, fur.darkened(0.38))
+		_ellipse(_p(0.19, 0.31), 0.03, 0.026, fur.darkened(0.38))
+		_ellipse(_p(0.07, 0.2), 0.025, 0.022, fur.darkened(0.38))
 	# Má hồng
 	for sx: float in [-1.0, 1.0]:
 		_ellipse(_p(0.18 * sx, 0.475), 0.052, 0.03, Color(1.0, 0.52, 0.62, 0.5))
@@ -262,7 +281,7 @@ func _draw_accessory(line: Color) -> void:
 			_blob(_p(k.x, k.y), 0.03, 0.03, c.lightened(0.2))
 		"cap":
 			# Mũ lưỡi trai của Mướp
-			var cc := Color("#e0603a")
+			var cc := Color(str(look.get("cap_color", "#e0603a")))
 			var dome: PackedVector2Array = []
 			for i in 13:
 				var a := PI + PI * i / 12.0
@@ -271,6 +290,68 @@ func _draw_accessory(line: Color) -> void:
 			_poly([Vector2(0.12, 0.2), Vector2(0.31, 0.215), Vector2(0.3, 0.245), Vector2(0.12, 0.235)], cc.darkened(0.2))
 			draw_line(_p(-0.18, 0.2), _p(0.18, 0.2), Color("#fff3e0"), maxf(3.0, _u * 0.02), true)
 			draw_circle(_p(0.0, 0.105), _u * 0.018, cc.lightened(0.25))
+		"nonla":
+			# Nón lá
+			var straw := Color("#ecd49a")
+			_poly([Vector2(-0.4, 0.23), Vector2(0.0, -0.1), Vector2(0.4, 0.23)], straw)
+			for k: float in [0.25, 0.5, 0.75]:
+				draw_line(_p(-0.4 * k, 0.23 - 0.33 * (1.0 - k)), _p(0.4 * k, 0.23 - 0.33 * (1.0 - k)), straw.darkened(0.18), maxf(2.0, _u * 0.01), true)
+			draw_line(_p(-0.4, 0.23), _p(0.4, 0.23), straw.darkened(0.3), maxf(2.5, _u * 0.014), true)
+			# Quai nón
+			draw_line(_p(-0.26, 0.26), _p(-0.12, 0.62), Color("#c0392b"), maxf(2.0, _u * 0.01), true)
+			draw_line(_p(0.26, 0.26), _p(0.12, 0.62), Color("#c0392b"), maxf(2.0, _u * 0.01), true)
+		"headphones":
+			var band := Color("#e84a5f")
+			var arc := PackedVector2Array()
+			for i in 17:
+				var a := PI + PI * i / 16.0
+				arc.append(_p(cos(a) * 0.3, 0.36 + sin(a) * 0.27))
+			draw_polyline(arc, band.darkened(0.25), _u * 0.05, true)
+			draw_polyline(arc, band, _u * 0.032, true)
+			for sx: float in [-1.0, 1.0]:
+				_blob(_p(0.3 * sx, 0.38), 0.065, 0.085, band)
+				_ellipse(_p(0.3 * sx, 0.38), 0.035, 0.05, Color("#2b2b33"))
+		"beret":
+			var red := Color("#c0392b")
+			var top := PackedVector2Array()
+			for i in 21:
+				var a := TAU * i / 20.0
+				top.append(_p(0.05 + cos(a) * 0.23, 0.16 + sin(a) * 0.075 - 0.02 * cos(a)))
+			draw_colored_polygon(top, red)
+			draw_line(_p(-0.16, 0.2), _p(0.25, 0.19), red.darkened(0.25), maxf(3.0, _u * 0.02), true)
+			draw_line(_p(0.05, 0.09), _p(0.08, 0.05), red.darkened(0.2), maxf(3.0, _u * 0.016), true)
+		"scarf":
+			var wool := Color("#7fb3d5")
+			var neck := PackedVector2Array()
+			for i in 13:
+				var a := PI * i / 12.0
+				neck.append(_p(cos(a) * 0.23, 0.64 + sin(a) * 0.05))
+			for i in 13:
+				var a := PI - PI * i / 12.0
+				neck.append(_p(cos(a) * 0.23, 0.58 + sin(a) * 0.05))
+			draw_colored_polygon(neck, wool)
+			_poly([Vector2(0.08, 0.64), Vector2(0.18, 0.64), Vector2(0.2, 0.86), Vector2(0.1, 0.86)], wool.darkened(0.08))
+			for k: float in [0.7, 0.77, 0.84]:
+				draw_line(_p(0.09, k), _p(0.19, k), Color.WHITE, maxf(2.0, _u * 0.012), true)
+		"tiara", "crown":
+			var gold := Color("#f4c430")
+			var big := str(look.get("accessory", "")) == "crown"
+			var wdt := 0.17 if big else 0.1
+			var base_y := 0.2 if big else 0.18
+			var hgt := 0.12 if big else 0.07
+			var n := 5 if big else 3
+			var pts: Array = [Vector2(-wdt, base_y)]
+			for i in n:
+				var x := -wdt + 2.0 * wdt * (i + 0.5) / n
+				pts.append(Vector2(x - wdt / n * 0.6, base_y - hgt * 0.45))
+				pts.append(Vector2(x, base_y - hgt))
+				pts.append(Vector2(x + wdt / n * 0.6, base_y - hgt * 0.45))
+			pts.append(Vector2(wdt, base_y))
+			_poly(pts, gold)
+			draw_line(_p(-wdt, base_y), _p(wdt, base_y), gold.darkened(0.25), maxf(3.0, _u * 0.016), true)
+			for i in n:
+				var x := -wdt + 2.0 * wdt * (i + 0.5) / n
+				draw_circle(_p(x, base_y - hgt), _u * 0.014, Color("#e84a5f") if i % 2 == 0 else Color("#4aa3df"))
 		"flower":
 			var fc := _p(-0.2, 0.16)
 			for i in 5:

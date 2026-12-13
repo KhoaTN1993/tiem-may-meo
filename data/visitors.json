@@ -1,0 +1,110 @@
+{
+	"_ghi_chu": "Mèo hiếm: không đặt đơn, chỉ ghé chơi khi tiệm bày đúng đồ trang trí (likes: phải bày đủ mọi món trong danh sách; bien_vang = Biển Vàng khi xong truyện). Mỗi ngày tung xúc xắc một lần trước khách đầu tiên: chance_new nếu có mèo chưa gặp đang đủ điều kiện, chance_repeat nếu chỉ còn mèo đã gặp. Lần đầu gặp mèo để lại gift xu và kỷ vật (memento), ghi vào Sổ sưu tập; lần sau để lại repeat_coins. hint: câu gợi ý thay cho tên đồ khi chưa gặp. look giống data/customers.json, thêm pattern tuxedo/siamese/spots và accessory nonla/headphones/beret/scarf/tiara/crown.",
+	"first_day": 2,
+	"chance_new": 0.6,
+	"chance_repeat": 0.3,
+	"repeat_coins": 30,
+	"visitors": [
+		{
+			"id": "co_ba",
+			"name": "Cô Ba Nón Lá",
+			"description": "Bán rau thơm ở chợ đầu hẻm. Thấy nhà ai có cây xanh là ghé hỏi thăm.",
+			"fur": "#e6c79c",
+			"look": {"pattern": "none", "accessory": "nonla", "eye": "#5d8a3a"},
+			"likes": ["plant"],
+			"line": "Chậu trầu bà xanh mát quá, cô ghé vô ngồi hóng chút nghen!",
+			"gift": 120,
+			"memento": "Bó rau thơm từ vườn nhà cô Ba"
+		},
+		{
+			"id": "teo",
+			"name": "Tèo Đèn Nháy",
+			"description": "Mèo mê nhảy, đi đâu cũng đeo tai nghe. Thấy đèn nhấp nháy là không đứng yên được.",
+			"fur": "#2f2f3a",
+			"look": {"pattern": "tuxedo", "accessory": "headphones", "eye": "#f2c14e"},
+			"likes": ["lights"],
+			"line": "Đèn nháy y như sàn nhảy! Cho Tèo nhún một chút rồi đi nha.",
+			"gift": 120,
+			"memento": "Băng đĩa nhạc sàn của Tèo"
+		},
+		{
+			"id": "xiem",
+			"name": "Họa sĩ Xiêm",
+			"description": "Họa sĩ vẽ tranh màu nước, đội mũ nồi đỏ, rất kén màu tường.",
+			"fur": "#f1e4cf",
+			"look": {"pattern": "siamese", "accessory": "beret", "eye": "#4aa3df"},
+			"likes": ["wallpaper_mint"],
+			"line": "Màu tường bạc hà này đẹp như tranh. Cho tôi ký họa một tấm nhé.",
+			"gift": 150,
+			"memento": "Bức ký họa tiệm may bằng màu nước"
+		},
+		{
+			"id": "me_sua",
+			"name": "Mẹ Sữa",
+			"description": "Mẹ của bé mèo con hay ngủ trên quầy. Tối nào cũng ghé xem con ngủ ngoan không.",
+			"fur": "#fbf8f2",
+			"look": {"pattern": "none", "accessory": "scarf", "eye": "#6fb7e9", "lashes": true},
+			"likes": ["kitten"],
+			"line": "Bé con ngủ ngoan quá. Cảm ơn tiệm đã trông giùm nhé!",
+			"gift": 150,
+			"memento": "Chiếc khăn len nhỏ đắp cho mèo con"
+		},
+		{
+			"id": "dom",
+			"name": "Đốm Sưu Tầm",
+			"description": "Mèo đốm mê sưu tầm cúc áo, nghe đâu có lọ cúc đẹp là tìm tới.",
+			"fur": "#f3d9a4",
+			"look": {"pattern": "spots", "accessory": "glasses", "eye": "#7a5230"},
+			"likes": ["lo_cuc"],
+			"line": "Ối, lọ cúc này có cả cúc ngọc! Cho tôi ngắm một chút thôi.",
+			"gift": 180,
+			"memento": "Chiếc cúc gỗ khắc hoa sen"
+		},
+		{
+			"id": "ngoc",
+			"name": "Tiểu thư Ngọc",
+			"description": "Tiểu thư nhà giàu ở phố trên, thích đồ lấp lánh và rèm hạt cườm.",
+			"fur": "#f7f1ea",
+			"look": {"pattern": "calico", "accessory": "tiara", "eye": "#8a5cc2", "lashes": true},
+			"likes": ["rem_cuom"],
+			"line": "Rèm hạt cườm lấp lánh như cung điện. Ta ghé thăm một chút!",
+			"gift": 180,
+			"memento": "Chiếc trâm ngọc trai của Tiểu thư Ngọc"
+		},
+		{
+			"id": "be_no",
+			"name": "Bé Nơ",
+			"description": "Bé mèo con nhà bên, thấy hộp quà là tưởng sinh nhật mình.",
+			"fur": "#f7c6a3",
+			"look": {"pattern": "tabby", "accessory": "bow", "eye": "#3b2730", "small": true},
+			"likes": ["chong_qua"],
+			"line": "Quà nhiều quá! Có hộp nào của Bé Nơ không ạ?",
+			"gift": 180,
+			"memento": "Tấm thiệp vẽ bằng bút sáp của Bé Nơ"
+		},
+		{
+			"id": "than_tai",
+			"name": "Mèo Thần Tài",
+			"description": "Chỉ ghé nhà nào treo đèn lồng và bày chậu quất ngày Tết. Gặp được là cả năm buôn may bán đắt.",
+			"fur": "#f2b33d",
+			"look": {"pattern": "none", "accessory": "crown", "eye": "#c0392b"},
+			"likes": ["lantern", "kumquat"],
+			"hint": "Đèn lồng đỏ và Chậu quất, bày cùng lúc",
+			"line": "Tiệm treo đèn lồng, bày chậu quất, năm nay ắt buôn may bán đắt!",
+			"gift": 500,
+			"memento": "Thỏi vàng giấy lấy hên của Thần Tài"
+		},
+		{
+			"id": "vua_meo",
+			"name": "Vua Mèo",
+			"description": "Vua của cả xóm mèo. Nghe nói chỉ ghé tiệm đã được treo Biển Vàng.",
+			"fur": "#fff1c9",
+			"look": {"pattern": "none", "accessory": "crown", "eye": "#e0a800", "brows": "#c9a227"},
+			"likes": ["bien_vang"],
+			"hint": "Chỉ ghé tiệm đã treo Biển Vàng",
+			"line": "Ta nghe tiếng tiệm may Biển Vàng đã lâu. Quả nhiên danh bất hư truyền!",
+			"gift": 800,
+			"memento": "Huy hiệu Ngự May của Vua Mèo"
+		}
+	]
+}
