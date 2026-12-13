@@ -64,6 +64,12 @@ func _card(item: Dictionary) -> PanelContainer:
 	var desc := UI.label(str(item.get("description", "")), 34, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(desc)
+	var fans := Visitors.liking(id)
+	if not fans.is_empty():
+		var names: Array = fans.map(func(f: Dictionary) -> String: return str(f.get("name", "")) if Visitors.is_met(str(f.get("id", ""))) else "một mèo hiếm chưa gặp")
+		var fan := UI.label("Mèo hiếm thích món này: " + ", ".join(names), 32, UI.GREEN.darkened(0.25), HORIZONTAL_ALIGNMENT_LEFT)
+		fan.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(fan)
 	if owned:
 		var shown := GameState.decor_shown(id)
 		var b := UI.button("Đang bày · Cất đi" if shown else "Đang cất · Bày ra", UI.GOLD if shown else UI.GREEN, 42, 124)

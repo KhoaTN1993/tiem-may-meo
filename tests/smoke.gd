@@ -25,6 +25,7 @@ func _ready() -> void:
 	SaveGame.load_data()
 	Ads.stub_delay = 0.05
 	Ads.last_run_ad_time = 1.0e9  # tắt quảng cáo chuyển lượt cho các kiểm tra khác; _test_plays bật lại
+	Visitors.enabled = false  # mèo hiếm chỉ bật trong _test_visitors
 	# Không cho đổi màn thật: SceneRouter.go() sẽ thay luôn màn kiểm tra này và làm nó dừng giữa chừng.
 	SceneRouter.set("_busy", true)
 	await _run()
@@ -79,6 +80,7 @@ func _run() -> void:
 	await _test_help()
 	_test_corner_perks()
 	await _test_plays()
+	await _test_visitors()
 	_test_reset()
 
 
@@ -89,7 +91,7 @@ func _test_all_scenes() -> void:
 		"res://scenes/main_menu.tscn", "res://scenes/game_corner.tscn", "res://scenes/shop.tscn",
 		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn", "res://scenes/corner/ghep_vai.tscn", "res://scenes/corner/ghep_cuc.tscn", "res://scenes/corner/tim_do.tscn", "res://scenes/corner/hat_cuom.tscn", "res://scenes/corner/goi_qua.tscn",
 		"res://scenes/order_select.tscn", "res://scenes/minigame_runner.tscn", "res://scenes/fitting_room.tscn",
-		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn",
+		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn", "res://scenes/collection.tscn",
 		"res://scenes/story_book.tscn", "res://scenes/free_tryon.tscn", "res://scenes/visit_shop.tscn",
 		"res://scenes/about.tscn", "res://scenes/help.tscn", "res://scenes/minigames/measure.tscn", "res://scenes/minigames/cut.tscn",
 		"res://scenes/minigames/sew.tscn", "res://ke_chi/menu.tscn", "res://ke_chi/game.tscn",
@@ -1145,3 +1147,68 @@ func _test_plays() -> void:
 	GameState.force_play_limit = false
 	Ads.last_run_ad_time = 1.0e9
 	GameState.corner_state.erase("plays")
+
+
+## Mèo hiếm: ghé khi tiệm bày đúng đồ, để lại quà, ghi vào Sổ sưu tập.
+func _test_visitors() -> void:
+	GameState.reset_all()
+	GameState.tutorial_done = true
+	GameState.day = 1
+	Visitors.enabled = true
+	check(Visitors.roll_today(["plant"]) == "", "ngày 1 chưa có mèo hiếm")
+	GameState.day = 2
+	check(Visitors.roll_today([]) == "" and Visitors.roll_today(["plant"]) == "", "tiệm chưa bày gì thì không mèo nào ghé, mỗi ngày chỉ tung một lần")
+	check(Visitors.eligible(["lantern"]).is_empty() and Visitors.eligible(["lantern", "kumquat"]).size() == 1, "Thần Tài cần bày đủ đèn lồng và chậu quất")
+	GameState.day = 3
+	GameState.coins = 1000
+	GameState.buy_decor("plant")
+	Visitors.force_next = "co_ba"
+	for kind: String in ["intro", "outro"]:
+		while Story.has_pending(kind):
+			Story.pop_pending(kind)
+	var shop: Control = await _open("res://scenes/shop.tscn")
+	await _frames(3)
+	check(shop.visitor_id == "co_ba" and not GameState.has_open_order(), "bày chậu cây: Cô Ba Nón Lá ghé chơi, chưa có đơn")
+	var coins := GameState.coins
+	await get_tree().create_timer(2.8).timeout
+	await _frames(2)
+	check(Visitors.is_met("co_ba") and GameState.coins == coins + 120, "lần đầu gặp: được 120 xu, ghi vào sổ")
+	check(_dialogs(shop).size() == 1 and _press(shop, "Cảm ơn"), "báo quà và kỷ vật")
+	await get_tree().create_timer(1.0).timeout
+	await _frames(3)
+	check(shop.visitor_id == "" and GameState.has_open_order(), "mèo hiếm đi rồi khách thường vào đặt đơn")
+	await _close(shop)
+	check(Visitors.roll_today(["plant"]) == "", "hôm nay đã tung rồi thì không ghé nữa")
+	GameState.day = 4
+	Visitors.force_next = "co_ba"
+	var again := Visitors.roll_today(["plant"])
+	coins = GameState.coins
+	var got := Visitors.welcome(again)
+	check(again == "co_ba" and not bool(got.get("first", true)) and GameState.coins == coins + 30 and Visitors.visits("co_ba") == 2, "lần sau ghé: 30 xu, đếm số lần")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var seen := 0
+	for d in 40:
+		GameState.day = 10 + d
+		var id := Visitors.roll_today(["plant", "lights"], rng)
+		check(id in ["", "co_ba", "teo"], "chỉ mèo thích đồ đang bày mới ghé")
+		if id != "":
+			seen += 1
+	check(seen > 5 and seen < 35, "không phải ngày nào cũng có mèo hiếm (%d/40)" % seen)
+	GameState.save()
+	GameState.visitors_state = {}
+	GameState.load_game()
+	check(Visitors.visits("co_ba") == 2, "lưu và đọc lại sổ mèo hiếm")
+	var col: Control = await _open("res://scenes/collection.tscn")
+	check(col.cards.size() == Visitors.total() and Visitors.total() >= 9, "Sổ sưu tập có đủ mèo hiếm")
+	col.show_details("co_ba")
+	await _frames(2)
+	check(_dialogs(col).size() == 1, "chạm mèo đã gặp: xem kỷ vật")
+	await _close(col)
+	var dec: Control = await _open("res://scenes/decor.tscn")
+	var txt := ""
+	for l in dec.find_children("*", "Label", true, false):
+		txt += (l as Label).text + "\n"
+	check(txt.contains("Mèo hiếm thích món này: Cô Ba Nón Lá") and txt.contains("một mèo hiếm chưa gặp"), "màn Trang trí ghi món nào mèo hiếm thích")
+	await _close(dec)
+	Visitors.enabled = false

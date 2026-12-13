@@ -100,7 +100,10 @@ func color_value(id: String) -> Color:
 func cat(id: String) -> Dictionary:
 	if id == str(owner_cat.get("id", "")):
 		return owner_cat
-	return customer(id)
+	var c := customer(id)
+	if c.is_empty() and has_node("/root/Visitors"):
+		c = get_node("/root/Visitors").info(id)
+	return c
 
 
 func _find(list: Array, id: String) -> Dictionary:

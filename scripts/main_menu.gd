@@ -110,7 +110,7 @@ func _refresh_daily() -> void:
 		_daily_badge.visible = Daily.ready_count() > 0
 
 
-## Sổ tay: cách chơi, truyện, khách quen, thử đồ, giới thiệu (gom vào một chỗ cho màn đầu gọn).
+## Sổ tay: cách chơi, truyện, khách quen, sổ sưu tập, thử đồ, giới thiệu (gom vào một chỗ cho màn đầu gọn).
 func open_book() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 22)
@@ -118,6 +118,7 @@ func open_book() -> void:
 		["Cách chơi", "help", UI.BLUE],
 		["Sổ truyện", "res://scenes/story_book.tscn", UI.GOLD],
 		["Khách quen", "res://scenes/regulars.tscn", UI.ROSE],
+		["Sổ sưu tập", "res://scenes/collection.tscn", UI.GREEN],
 		["Thử đồ", "res://scenes/free_tryon.tscn", UI.PINK],
 		["Giới thiệu", "res://scenes/about.tscn", UI.GREY],
 	]

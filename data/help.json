@@ -24,6 +24,11 @@
 			"Cuối ngày có thể xem quảng cáo để nhận gấp đôi xu của ngày.",
 			"Việc hôm nay: 3 việc nhỏ mỗi ngày, xong thì nhận quà. Làm nhiều ngày liền được thưởng chuỗi."
 		]},
+		{"title": "Mèo hiếm", "color": "pink", "lines": [
+			"Từ ngày 2, đầu mỗi ngày có thể có một mèo hiếm ghé chơi. Mèo hiếm không đặt đơn, chỉ để lại xu và kỷ vật.",
+			"Mỗi mèo hiếm thích một món đồ trang trí: bày đúng món đó ra thì nó mới ghé. Màn Trang trí có ghi món nào được mèo hiếm thích.",
+			"Mèo đã gặp được ghi vào Sổ sưu tập (Sổ tay › Sổ sưu tập). Mèo chưa gặp hiện bóng mờ và gợi ý món nó thích."
+		]},
 		{"title": "Góc trò chơi", "color": "blue", "lines": [
 			"Kệ chỉ: xếp cuộn chỉ cùng màu lên từng trục. Mỗi màn thắng được một cuộn chỉ màu hiếm; đủ 4 cuộn thì mở màu đó khi chọn màu may đơn, và khách bắt đầu đặt đồ màu hiếm (thưởng thêm xu).",
 			"Ủi đồ: kéo bàn ủi cho phẳng hết nếp trước khi nguội. Được đồ phẳng phiu: đơn may sau khách trả thêm.",
