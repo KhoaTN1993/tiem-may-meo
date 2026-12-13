@@ -13,9 +13,9 @@ Những bước dưới đây bạn tự làm trên Mac, vì đụng tới chữ
 2. Cài **JDK 17** và **Android SDK** (cách dễ nhất là cài Android Studio). Sau đó vào **Editor › Editor Settings › Export › Android**, điền đường dẫn **Java SDK Path** và **Android SDK Path**.
 3. **Project › Install Android Build Template…** rồi bấm Install. Godot tạo thư mục `android/` (đã có trong .gitignore).
 
-## 1b. Cài 2 plugin cho quảng cáo và gói bỏ quảng cáo (làm một lần)
+## 1b. Cài 2 plugin cho quảng cáo và gói Trọn bộ (làm một lần)
 
-Từ bản gộp Kệ chỉ (12/12/2026), game có quảng cáo có thưởng và gói "Bỏ quảng cáo". Code đã sẵn (`scripts/autoload/ads.gd`, `scripts/platform/admob.gd`, `scripts/autoload/store.gd`) và tự tìm plugin lúc chạy, nên chưa cài thì game vẫn chạy với quảng cáo giả lập.
+Từ bản gộp Kệ chỉ (12/12/2026), game có quảng cáo có thưởng và gói "Bỏ quảng cáo" (từ 13/12/2026 đổi thành gói "Trọn bộ", mã `full_game`). Code đã sẵn (`scripts/autoload/ads.gd`, `scripts/platform/admob.gd`, `scripts/autoload/store.gd`) và tự tìm plugin lúc chạy, nên chưa cài thì game vẫn chạy với quảng cáo giả lập.
 
 1. **AdMob** của Poing Studios: AssetLib, tìm "AdMob", kiểm tra nhà phát hành là Poing Studios, tải về. Bật ở **Project Settings › Plugins**. Nếu thư viện Android không tự tải: **Project › Tools › AdMob Manager › Android › Download & Install**.
 2. **GodotGooglePlayBilling** (plugin chính thức của Godot): AssetLib, tìm "Godot Google Play Billing", tải về vào `addons/GodotGooglePlayBilling/`, bật ở **Project Settings › Plugins**.
@@ -52,7 +52,7 @@ Trước khi nộp, nên cài thử APK lên điện thoại thật (Export Form
 ## 4. Trên Google Play Console
 
 1. **Tạo ứng dụng**: tên "Tiệm May Mèo", loại Trò chơi, Miễn phí.
-2. **Sản phẩm trong ứng dụng**: Monetize › Products › In-app products, tạo **`no_ads`** (Bỏ quảng cáo, gợi ý 49.000 ₫), gõ đúng mã. Sản phẩm chỉ tạo được sau khi đã tải lên ít nhất một bản build có quyền BILLING (plugin tự thêm). Thêm email của bạn vào **License testing** để mua thử không mất tiền.
+2. **Sản phẩm trong ứng dụng**: Monetize › Products › In-app products, tạo **`full_game`** (tên hiển thị "Trọn bộ Tiệm May Mèo", mô tả "Chơi các trò nhỏ không giới hạn lượt mỗi ngày và bỏ quảng cáo xen giữa", gợi ý 49.000 ₫), gõ đúng mã. Không tạo `no_ads` nữa. Sản phẩm chỉ tạo được sau khi đã tải lên ít nhất một bản build có quyền BILLING (plugin tự thêm). Thêm email của bạn vào **License testing** để mua thử không mất tiền.
 3. **Trang thông tin cửa hàng**: dùng ảnh trong `store/`. Gợi ý chữ:
    - Mô tả ngắn: `Làm thợ phụ tiệm may mèo: đo, cắt, may đồ cho khách mèo dễ thương.`
    - Mô tả đầy đủ:
@@ -65,7 +65,7 @@ Trước khi nộp, nên cài thử APK lên điện thoại thật (Export Form
      • Làm thân với khách quen để nghe chuyện riêng và nhận đơn đặc biệt.
      • Trang trí tiệm theo ý bạn, đón Tết với đèn lồng, hoa đào và lì xì.
      • Góc trò chơi: chơi thêm Kệ chỉ, xếp cuộn chỉ cùng màu, xu dùng chung với tiệm.
-     Game chơi không cần mạng. Có quảng cáo tuỳ chọn để nhận thêm lượt, và gói bỏ quảng cáo.
+     Game chơi không cần mạng. Mỗi trò nhỏ có lượt chơi miễn phí mỗi ngày, xem quảng cáo để chơi thêm, hoặc mua gói Trọn bộ một lần để chơi không giới hạn và bỏ quảng cáo xen giữa.
      ```
 4. **Chính sách quyền riêng tư**: trang phải nói thêm là bản Android có quảng cáo Google AdMob. Điền link trong `data/shop_info.json` (`privacy_url`). Trang này nằm ở dự án web `nhamay-ngoclinh`, nhánh `claude/tiem-may-meo-privacy`, **chưa đưa lên mạng**. Cần gộp và deploy trước để link mở được.
 5. **Quảng cáo**: chọn "Có, ứng dụng chứa quảng cáo".

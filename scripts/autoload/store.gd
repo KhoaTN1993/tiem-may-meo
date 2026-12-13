@@ -1,6 +1,7 @@
 extends Node
 ## Mua trong ứng dụng cho bản Android, qua plugin chính thức GodotGooglePlayBilling.
-## Bán một món: "no_ads", mua một lần, bỏ quảng cáo chuyển màn (quảng cáo có thưởng vẫn là tuỳ chọn).
+## Bán một món: "full_game" (gói Trọn bộ), mua một lần: chơi các trò nhỏ không giới hạn lượt mỗi ngày và
+## bỏ quảng cáo chen giữa (quảng cáo có thưởng vẫn là tuỳ chọn). Đã mua thì lưu ở khoá "no_ads" của SaveGame.
 ## Gói xu đã bỏ theo kế hoạch 12/12/2026 (COIN_PACKS để trống); phần code cộng xu giữ lại phòng khi bán lại.
 ## Lớp của plugin được tìm lúc chạy (Plugins.find), nên khi chưa cài plugin hoặc không phải
 ## Android thì cửa hàng ẩn đi, game vẫn chạy bình thường.
@@ -9,13 +10,13 @@ extends Node
 ## trong bản lưu, nên nếu báo "đã dùng" lỗi và Google trả lại giao dịch ở lần mở sau thì
 ## không cộng xu hai lần.
 ##
-## CHƯA CHẠY TRÊN MÁY ANDROID THẬT: cần tạo sản phẩm no_ads trong Google Play Console và thử
+## CHƯA CHẠY TRÊN MÁY ANDROID THẬT: cần tạo sản phẩm full_game trong Google Play Console và thử
 ## bằng tài khoản thử nghiệm (license tester), xem HUONG-DAN-LEN-PLAY.md.
 
 signal changed                  ## giá đã tải, mua xong, hoặc khôi phục xong: menu nên vẽ lại
 signal message(text: String)    ## câu báo cho người chơi (đang chờ thanh toán, lỗi...)
 
-const NO_ADS := "no_ads"
+const FULL_GAME := "full_game"
 const COIN_PACKS := {}  ## không bán gói xu (theo kế hoạch 12/12/2026); chỉ bán gói bỏ quảng cáo
 const MAX_TOKENS := 50          ## giữ bao nhiêu mã giao dịch gần nhất để chống cộng trùng
 
@@ -46,7 +47,7 @@ func available() -> bool:
 	return _client != null
 
 
-func can_buy_no_ads() -> bool:
+func can_buy_full() -> bool:
 	return available() and not Ads.no_ads()
 
 
@@ -63,7 +64,7 @@ func buy(id: String) -> void:
 
 
 func _on_connected() -> void:
-	var ids: Array = [NO_ADS]
+	var ids: Array = [FULL_GAME]
 	ids.append_array(COIN_PACKS.keys())
 	_client.query_product_details(ids, _bc.ProductType.INAPP)
 	_client.query_purchases(_bc.ProductType.INAPP)  # khôi phục món đã mua, nhận gói xu còn treo
@@ -96,8 +97,8 @@ func _on_purchases(r: Dictionary) -> void:
 			continue
 		var token := str(p.get("purchase_token", ""))
 		for id in p.get("product_ids", []):
-			if str(id) == NO_ADS:
-				grant_no_ads()
+			if str(id) == FULL_GAME:
+				grant_full()
 				if not bool(p.get("is_acknowledged", false)):
 					_client.acknowledge_purchase(token)
 			elif COIN_PACKS.has(str(id)):
@@ -105,7 +106,7 @@ func _on_purchases(r: Dictionary) -> void:
 				_client.consume_purchase(token)
 
 
-func grant_no_ads() -> void:
+func grant_full() -> void:
 	if Ads.no_ads():
 		return
 	SaveGame.data["no_ads"] = true

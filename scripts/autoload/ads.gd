@@ -1,5 +1,5 @@
 extends Node
-## Lớp quảng cáo dùng chung. Game chỉ gọi Ads.rewarded() và Ads.after_level();
+## Lớp quảng cáo dùng chung. Game chỉ gọi Ads.rewarded(), Ads.after_level() (Kệ chỉ) và Ads.after_run() (trò nhỏ ở Góc trò chơi);
 ## lớp này chọn nơi phát quảng cáo theo nền tảng:
 ## - "crazygames": bản web trên CrazyGames (SDK v3, Portal lo init)
 ## - "admob": bản Android có cài plugin AdMob (scripts/platform/admob.gd); chưa cài thì dùng stub
@@ -29,6 +29,8 @@ var stub_grants := true          ## kiểm tra có thể đặt false để gi�
 var stub_delay := 0.5
 var stub_adblock := false        ## kiểm tra có thể đặt true để giả lập trình chặn quảng cáo
 var levels_since_inter := 0
+var runs_since_inter := 0         ## số lượt trò nhỏ đã xong từ lần quảng cáo chuyển lượt trước
+var last_run_ad_time := -1000.0   ## lúc hiện quảng cáo chuyển lượt gần nhất (giây)
 var last_inter_time := -1000.0
 var rewarded_this_level := false
 var calls: Array[String] = []      ## ghi lại các lần gọi, để kiểm tra
@@ -57,6 +59,7 @@ func _pick_backend() -> void:
 		backend = "stub"
 
 
+## true khi đã mua gói Trọn bộ (lưu ở khoá "no_ads" cũ trong bản lưu): không quảng cáo chen giữa, chơi không giới hạn lượt.
 func no_ads() -> bool:
 	return bool(SaveGame.data.get("no_ads", false))
 
@@ -117,6 +120,39 @@ func after_level(level: int) -> bool:
 			await get_tree().create_timer(stub_delay, true, false, true).timeout
 	_end()
 	return true
+
+
+## Gọi khi người chơi rời màn kết quả của một trò nhỏ (bấm Chơi lại hay Về Góc trò chơi), không bao giờ
+## lúc đang chơi. watched_rewarded = lượt này đã xem quảng cáo chơi tiếp thì không chen thêm.
+## Tần suất theo data/corner.json mục "luot_choi". Trả true nếu đã hiện quảng cáo.
+func after_run(watched_rewarded: bool = false) -> bool:
+	runs_since_inter += 1
+	if not should_show_run_ad(watched_rewarded):
+		return false
+	runs_since_inter = 0
+	last_run_ad_time = _now()
+	last_inter_time = _now()
+	calls.append("interstitial:run")
+	_begin()
+	match backend:
+		"crazygames":
+			await _crazygames_request("midgame")
+		"admob":
+			await _admob.show_interstitial()
+		_:
+			_on_ad_started()
+			await get_tree().create_timer(stub_delay, true, false, true).timeout
+	_end()
+	return true
+
+
+func should_show_run_ad(watched_rewarded: bool = false) -> bool:
+	if no_ads() or showing or watched_rewarded:
+		return false
+	var cfg: Dictionary = Data.corner.get("luot_choi", {})
+	if runs_since_inter < int(cfg.get("inter_every_runs", 2)):
+		return false
+	return _now() - maxf(last_run_ad_time, last_inter_time) >= float(cfg.get("inter_min_seconds", 90))
 
 
 func should_show_interstitial(level: int) -> bool:

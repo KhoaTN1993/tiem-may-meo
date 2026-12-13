@@ -193,7 +193,10 @@ func reset_all() -> void:
 	tutorial_done = false
 	tutorial_seen = []
 	guide_seen = []
+	var keep_plays: Variant = corner_state.get("plays", null)
 	corner_state = {}
+	if keep_plays != null:
+		corner_state["plays"] = keep_plays  # chơi lại từ đầu không làm đầy lại lượt hôm nay
 	order = {}
 	story_state = {}
 	daily_state = {}
@@ -511,6 +514,65 @@ func bracelets_total() -> int:
 func add_bracelets(n: int) -> void:
 	corner_state["bracelets_total"] = bracelets_total() + maxi(n, 0)
 	_commit()
+
+
+## LƯỢT CHƠI MỖI NGÀY ở các trò nhỏ (data/corner.json, mục "luot_choi"). Lưu trong corner_state["plays"]:
+## {"date": "YYYY-MM-DD", "used": {trò: số lượt đã chơi}, "ad": {trò: số lượt thêm nhờ quảng cáo}}.
+## Chỉ giới hạn ở bản Android chưa mua Trọn bộ (Ads.no_ads()). Kiểm tra đặt force_play_limit để bật ở máy khác.
+var force_play_limit := false
+const UNLIMITED := 999
+
+
+func plays_limited() -> bool:
+	if Ads.no_ads():
+		return false
+	return force_play_limit or (OS.has_feature("android") and not Portal.on_crazygames())
+
+
+func _plays_today() -> Dictionary:
+	var today := Time.get_date_string_from_system()
+	var p: Variant = corner_state.get("plays", {})
+	if not (p is Dictionary) or str((p as Dictionary).get("date", "")) != today:
+		p = {"date": today, "used": {}, "ad": {}}
+		corner_state["plays"] = p
+	return p
+
+
+## Số lượt còn chơi được hôm nay ở trò id (UNLIMITED khi không giới hạn).
+func plays_left(id: String) -> int:
+	if not plays_limited():
+		return UNLIMITED
+	var p := _plays_today()
+	var total := int(corner_cfg("luot_choi").get("free_per_day", 3)) + int((p["ad"] as Dictionary).get(id, 0))
+	return maxi(total - int((p["used"] as Dictionary).get(id, 0)), 0)
+
+
+## Dùng một lượt khi bắt đầu chơi. Trả false nếu hết lượt (không trừ gì).
+func use_play(id: String) -> bool:
+	if not plays_limited():
+		return true
+	if plays_left(id) <= 0:
+		return false
+	var used: Dictionary = _plays_today()["used"]
+	used[id] = int(used.get(id, 0)) + 1
+	_commit()
+	return true
+
+
+## Còn được xem quảng cáo thêm lượt mấy lần hôm nay ở trò id.
+func ad_plays_left(id: String) -> int:
+	var ad: Dictionary = _plays_today()["ad"]
+	return maxi(int(corner_cfg("luot_choi").get("ad_plays_per_day", 5)) - int(ad.get(id, 0)), 0)
+
+
+## Xem quảng cáo xong: thêm 1 lượt cho trò id. Trả false nếu hôm nay đã thêm đủ.
+func add_ad_play(id: String) -> bool:
+	if ad_plays_left(id) <= 0:
+		return false
+	var ad: Dictionary = _plays_today()["ad"]
+	ad[id] = int(ad.get(id, 0)) + 1
+	_commit()
+	return true
 
 
 ## Tổng số hộp quà đã gói (Gói quà), để nhận Chồng hộp quà ở màn Trang trí.

@@ -18,6 +18,11 @@ const GAMES: Array[Dictionary] = [
 ]
 
 var buttons: Dictionary = {}   ## id -> Button, để kiểm tra
+var descs: Dictionary = {}     ## id -> Label mô tả, để cập nhật lượt sau khi mua
+var full_button: Button        ## nút mua gói Trọn bộ (chỉ hiện khi cửa hàng dùng được và chưa mua)
+
+## Trò không tính lượt mỗi ngày.
+const NO_LIMIT := ["shop", "ke_chi", "sap_co"]
 
 
 func _ready() -> void:
@@ -36,6 +41,11 @@ func _ready() -> void:
 	scroll.add_child(list)
 	for g: Dictionary in GAMES:
 		list.add_child(_card(g))
+	full_button = UI.button("", UI.ROSE, 44, 116)
+	full_button.pressed.connect(func() -> void: Store.buy(Store.FULL_GAME))
+	box.add_child(full_button)
+	_refresh_full()
+	Store.changed.connect(_on_store_changed)
 	var row := UI.hbox(20)
 	var back := UI.button("Quay lại", UI.GREY)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -57,7 +67,9 @@ func _card(g: Dictionary) -> Control:
 	v.add_theme_constant_override("separation", 12)
 	card.add_child(v)
 	v.add_child(UI.label(str(g["name"]), 64, color.darkened(0.15) if open else UI.GREY.darkened(0.2)))
-	v.add_child(UI.label(_desc(g), 38, UI.TEXT))
+	var d := UI.label(_desc(g), 38, UI.TEXT)
+	descs[str(g["id"])] = d
+	v.add_child(d)
 	var b := UI.button("Chơi" if open else "Sắp có", color, 48, 124)
 	b.disabled = not open
 	if open:
@@ -68,7 +80,34 @@ func _card(g: Dictionary) -> Control:
 	return card
 
 
+## Gói Trọn bộ: chơi các trò nhỏ không giới hạn lượt, không quảng cáo chen giữa.
+func _refresh_full() -> void:
+	full_button.visible = Store.can_buy_full()
+	var price := Store.price(Store.FULL_GAME)
+	full_button.text = "Trọn bộ · %s: chơi không giới hạn" % price if price != "" else "Trọn bộ: đang tải giá..."
+	full_button.disabled = price == ""
+
+
+func _on_store_changed() -> void:
+	if not is_inside_tree():
+		return
+	_refresh_full()
+	for g: Dictionary in GAMES:
+		if descs.has(str(g["id"])):
+			(descs[str(g["id"])] as Label).text = _desc(g)
+
+
 func _desc(g: Dictionary) -> String:
+	var text := _desc_base(g)
+	var id := str(g["id"])
+	if not NO_LIMIT.has(id) and str(g["scene"]) != "":
+		var left := GameState.plays_left(id)
+		if left < GameState.UNLIMITED:
+			text += "\nHôm nay còn %d lượt miễn phí" % left if left > 0 else "\nHết lượt hôm nay · xem quảng cáo để chơi thêm"
+	return text
+
+
+func _desc_base(g: Dictionary) -> String:
 	match str(g["id"]):
 		"shop":
 			return "%s · Ngày %d" % [g["desc"], GameState.day]

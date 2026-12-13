@@ -1,5 +1,12 @@
 {
 	"_ghi_chu": "Trò nhỏ trong Góc trò chơi. Được sửa số. Ủi đồ: mỗi bộ có nếp nhăn (base_wrinkles + wrinkles_per_level mỗi bộ, tối đa max_wrinkles), bàn ủi nóng heat_seconds giây (giảm heat_drop_per_level mỗi bộ, thấp nhất heat_min). Từ bộ stubborn_from_level có nếp cứng (cần ủi gấp đôi). Giữ bàn ủi đứng yên quá scorch_seconds giây thì cháy vải. Hết nóng thì xem quảng cáo để hâm nóng thêm continue_seconds giây (một lần mỗi lượt). Mỗi bộ ủi xong cho thêm 1 'đồ phẳng phiu' (giữ tối đa flat_cap): đơn may sau đó khách trả thêm flat_bonus (0.2 = 20%). Xâu kim: lives mạng, kim lắc nhanh dần (speed_step mỗi kim), lỗ kim hẹp dần; cứ needles_per_spool kim thì được 1 cuộn chỉ (giữ tối đa spool_cap): bước May sau đó nới độ lệch cho phép spool_tolerance lần.",
+	"luot_choi": {
+		"_ghi_chu": "Lượt chơi mỗi ngày cho các trò nhỏ ở Góc trò chơi (không tính Tiệm may và Kệ chỉ). Chỉ áp dụng ở bản Android chưa mua gói Trọn bộ; bản web không giới hạn. Mỗi trò có free_per_day lượt miễn phí mỗi ngày (theo lịch trên máy). Hết lượt thì xem quảng cáo được thêm 1 lượt, tối đa ad_plays_per_day lần mỗi trò mỗi ngày. Quảng cáo chuyển lượt: hiện khi người chơi rời màn kết quả, cứ sau inter_every_runs lượt và cách lần trước ít nhất inter_min_seconds giây; lượt nào đã xem quảng cáo chơi tiếp thì bỏ qua. Mua Trọn bộ thì không giới hạn lượt và không có quảng cáo chuyển lượt.",
+		"free_per_day": 3,
+		"ad_plays_per_day": 5,
+		"inter_every_runs": 2,
+		"inter_min_seconds": 90
+	},
 	"ui_do": {
 		"base_wrinkles": 3,
 		"wrinkles_per_level": 1,

@@ -3,7 +3,10 @@ extends Control
 ## Khung chung cho trò nhỏ ở Góc trò chơi (Ủi đồ, Xâu kim): thanh xu, tiêu đề, nút Cách chơi (?) và
 ## Quay lại, vùng chơi ở giữa; lần đầu vào thì ông chủ hướng dẫn (data/tutorial.json, bước = game_id).
 ## Lớp con đặt game_id, title, vẽ vùng chơi trong play_rect(), gọi end_run() khi hết lượt.
-## Quảng cáo chỉ qua Ads.rewarded() (chơi tiếp một lần mỗi lượt), không chen quảng cáo khi đang chơi.
+## Quảng cáo chỉ qua Ads.rewarded() (chơi tiếp một lần mỗi lượt, thêm lượt khi hết lượt trong ngày) và
+## Ads.after_run() (khi rời màn kết quả), không chen quảng cáo khi đang chơi.
+## Lượt chơi mỗi ngày: mỗi lần bắt đầu chơi dùng một lượt (GameState.use_play); hết lượt thì hỏi xem quảng cáo
+## thêm lượt hoặc mua gói Trọn bộ. Bản web và bản đã mua Trọn bộ không giới hạn.
 
 const CORNER := "res://scenes/game_corner.tscn"
 
@@ -73,8 +76,64 @@ func _first_start() -> void:
 func _begin() -> void:
 	while size.x < 10.0 and is_inside_tree():
 		await get_tree().process_frame
-	paused = false
-	start_run()
+	try_start()
+
+
+## Bắt đầu lượt mới nếu hôm nay còn lượt, không thì hỏi xem quảng cáo thêm lượt hoặc mua Trọn bộ.
+func try_start() -> void:
+	if GameState.use_play(game_id):
+		paused = false
+		start_run()
+	else:
+		out_of_plays()
+
+
+func out_of_plays() -> void:
+	running = false
+	paused = true
+	var buttons: Array = []
+	var ad_left := GameState.ad_plays_left(game_id)
+	if ad_left > 0 and Ads.can_offer():
+		buttons.append({"text": "Xem quảng cáo, thêm 1 lượt", "color": UI.GOLD, "action": _watch_for_play})
+	if Store.can_buy_full():
+		var price := Store.price(Store.FULL_GAME)
+		buttons.append({"text": "Mua Trọn bộ · %s" % price if price != "" else "Trọn bộ: đang tải giá...", "color": UI.ROSE,
+				"action": _buy_full})
+	buttons.append({"text": "Về Góc trò chơi", "color": UI.GREY, "action": go_back})
+	var body := "Mỗi trò có %d lượt miễn phí mỗi ngày, mai sẽ có lại." % int(GameState.corner_cfg("luot_choi").get("free_per_day", 3))
+	if ad_left > 0:
+		body += "\nXem quảng cáo được thêm lượt (hôm nay còn %d lần)." % ad_left
+	if Store.can_buy_full():
+		body += "\nGói Trọn bộ: chơi không giới hạn, không quảng cáo chen giữa."
+	Dialog.open(self, "Hết lượt hôm nay", body, buttons)
+
+
+func _watch_for_play() -> void:
+	var ok: bool = await Ads.rewarded(game_id + "_play")
+	if not is_inside_tree():
+		return
+	if ok and GameState.add_ad_play(game_id):
+		try_start()
+	else:
+		UI.toast(self, "Quảng cáo chưa xem xong")
+		out_of_plays()
+
+
+func _buy_full() -> void:
+	if not Store.changed.is_connected(_on_store_changed):
+		Store.changed.connect(_on_store_changed)
+	Store.buy(Store.FULL_GAME)
+	out_of_plays()
+
+
+## Mua Trọn bộ xong khi đang chờ ở hộp thoại hết lượt: đóng hộp thoại và chơi luôn.
+func _on_store_changed() -> void:
+	if not is_inside_tree() or running or not Ads.no_ads():
+		return
+	for d: Node in find_children("*", "", true, false):
+		if d is Dialog:
+			(d as Dialog).close()
+	try_start()
 
 
 ## Lớp con: dựng thêm nút/nhãn.
@@ -159,12 +218,21 @@ func end_run() -> void:
 		Audio.play("star")
 	else:
 		lines.append("Kỷ lục: %d" % GameState.corner_best(game_id))
+	var left := GameState.plays_left(game_id)
+	if left < GameState.UNLIMITED:
+		lines.append("Lượt miễn phí hôm nay còn: %d" % left)
+	var watched := continued
 	var again := func() -> void:
-		paused = false
-		start_run()
+		await Ads.after_run(watched)
+		if is_inside_tree():
+			try_start()
+	var leave := func() -> void:
+		await Ads.after_run(watched)
+		if is_inside_tree():
+			go_back()
 	Dialog.open(self, "Hết lượt", "\n".join(PackedStringArray(lines)), [
 		{"text": "Chơi lại", "color": UI.ROSE, "action": again},
-		{"text": "Về Góc trò chơi", "color": UI.GREY, "action": go_back},
+		{"text": "Về Góc trò chơi", "color": UI.GREY, "action": leave},
 	])
 
 
