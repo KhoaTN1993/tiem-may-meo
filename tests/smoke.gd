@@ -24,6 +24,7 @@ func _ready() -> void:
 	GameState.reset_all()
 	SaveGame.load_data()
 	Ads.stub_delay = 0.05
+	Ads.last_run_ad_time = 1.0e9  # tắt quảng cáo chuyển lượt cho các kiểm tra khác; _test_plays bật lại
 	# Không cho đổi màn thật: SceneRouter.go() sẽ thay luôn màn kiểm tra này và làm nó dừng giữa chừng.
 	SceneRouter.set("_busy", true)
 	await _run()
@@ -77,6 +78,7 @@ func _run() -> void:
 	await _test_gift()
 	await _test_help()
 	_test_corner_perks()
+	await _test_plays()
 	_test_reset()
 
 
@@ -242,7 +244,7 @@ func _test_reset() -> void:
 	SaveGame.data["no_ads"] = true
 	GameState.reset_all()
 	check(SaveGame.level == 1 and GameState.coins == 0, "chơi lại từ đầu xoá cả tiến trình Kệ chỉ")
-	check(bool(SaveGame.data["no_ads"]), "chơi lại từ đầu vẫn giữ gói bỏ quảng cáo đã mua")
+	check(bool(SaveGame.data["no_ads"]), "chơi lại từ đầu vẫn giữ gói Trọn bộ đã mua")
 
 
 func _plain_order(right: bool, score: int, rush: bool = false) -> void:
@@ -1079,3 +1081,67 @@ func _test_gift() -> void:
 	check(not GameState.decor_ready("chong_qua"), "chưa đủ hộp quà thì chưa nhận Chồng hộp quà")
 	GameState.add_gifts(10)
 	check(GameState.decor_ready("chong_qua") and GameState.buy_decor("chong_qua"), "gói đủ 10 hộp thì nhận Chồng hộp quà")
+
+
+## Lượt chơi mỗi ngày, xem quảng cáo thêm lượt, quảng cáo chuyển lượt và gói Trọn bộ.
+func _test_plays() -> void:
+	GameState.force_play_limit = true
+	SaveGame.data["no_ads"] = false
+	GameState.corner_state.erase("plays")
+	GameState.guide_mark_seen("goi_qua")
+	check(GameState.plays_left("goi_qua") == 3 and GameState.ad_plays_left("goi_qua") == 5, "mỗi trò 3 lượt miễn phí, xem quảng cáo thêm tối đa 5 lần mỗi ngày")
+	var gc: Control = await _open("res://scenes/game_corner.tscn")
+	check((gc.descs["goi_qua"] as Label).text.contains("Hôm nay còn 3 lượt") and not (gc.descs["shop"] as Label).text.contains("lượt miễn phí"), "Góc trò chơi ghi số lượt còn lại, tiệm may không tính lượt")
+	check(not gc.full_button.visible, "máy không có cửa hàng thì ẩn nút Trọn bộ")
+	await _close(gc)
+	var g: Control = await _open("res://scenes/corner/goi_qua.tscn")
+	await _frames(4)
+	check(g.running and GameState.plays_left("goi_qua") == 2, "vào chơi dùng một lượt")
+	for i in 2:
+		g.end_run()
+		await _frames(2)
+		check(_dialogs(g).size() == 1 and _press(g, "Chơi lại"), "hết lượt: bấm Chơi lại (lượt %d)" % (i + 2))
+		await _frames(3)
+	check(g.running and GameState.plays_left("goi_qua") == 0, "chơi đủ 3 lượt thì hết lượt miễn phí")
+	g.end_run()
+	await _frames(2)
+	var text := ""
+	for l in _dialogs(g)[0].find_children("*", "Label", true, false):
+		text += (l as Label).text + "\n"
+	check(text.contains("Lượt miễn phí hôm nay còn: 0"), "màn kết quả ghi số lượt còn lại")
+	_press(g, "Chơi lại")
+	await _frames(3)
+	check(not g.running and _press(g, "Xem quảng cáo, thêm 1 lượt"), "hết lượt: hỏi xem quảng cáo thêm lượt")
+	await get_tree().create_timer(0.3).timeout
+	await _frames(3)
+	check(g.running and GameState.ad_plays_left("goi_qua") == 4 and GameState.plays_left("goi_qua") == 0, "xem xong quảng cáo: được chơi thêm một lượt")
+	# Quảng cáo chuyển lượt: cứ sau 2 lượt, khi rời màn kết quả, không lúc đang chơi.
+	Ads.last_run_ad_time = -1000.0
+	Ads.last_inter_time = -1000.0
+	Ads.runs_since_inter = 1
+	Ads.calls.clear()
+	g.end_run()
+	await _frames(2)
+	check(Ads.calls.is_empty(), "màn kết quả chưa chen quảng cáo")
+	_press(g, "Về Góc trò chơi")
+	await get_tree().create_timer(0.3).timeout
+	check(Ads.calls.has("interstitial:run"), "rời màn kết quả sau 2 lượt: hiện quảng cáo chuyển lượt")
+	Ads.calls.clear()
+	check(not Ads.should_show_run_ad(), "vừa hiện xong thì chưa hiện lại")
+	await _close(g)
+	# Ngày mới: lượt đầy lại. Chơi lại từ đầu không làm đầy lượt.
+	GameState.corner_state["plays"]["date"] = "2000-01-01"
+	check(GameState.plays_left("goi_qua") == 3 and GameState.ad_plays_left("goi_qua") == 5, "sang ngày mới: có lại đủ lượt")
+	GameState.use_play("goi_qua")
+	GameState.reset_all()
+	check(GameState.plays_left("goi_qua") == 2, "chơi lại từ đầu không làm đầy lại lượt hôm nay")
+	# Mua Trọn bộ: không giới hạn, không quảng cáo chuyển lượt.
+	Store.grant_full()
+	check(not GameState.plays_limited() and GameState.plays_left("goi_qua") == GameState.UNLIMITED and GameState.use_play("goi_qua"), "mua Trọn bộ: chơi không giới hạn lượt")
+	Ads.runs_since_inter = 5
+	Ads.last_run_ad_time = -1000.0
+	check(not Ads.should_show_run_ad(), "mua Trọn bộ: không còn quảng cáo chuyển lượt")
+	SaveGame.data["no_ads"] = false
+	GameState.force_play_limit = false
+	Ads.last_run_ad_time = 1.0e9
+	GameState.corner_state.erase("plays")

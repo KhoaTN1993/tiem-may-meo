@@ -83,7 +83,7 @@ func _ready() -> void:
 	_shop = UiKit.button("", UiKit.WOOD, 40)
 	_shop.custom_minimum_size = Vector2(0, 100)
 	_shop.pressed.connect(open_shop)
-	_shop.visible = Store.can_buy_no_ads()
+	_shop.visible = Store.can_buy_full()
 	col.add_child(_shop)
 	_how = UiKit.label("", 32, UiKit.WOOD_DARK)
 	_how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -100,7 +100,7 @@ func _ready() -> void:
 	add_child(_note)
 	Store.message.connect(note)
 	Store.changed.connect(func():
-		_shop.visible = Store.can_buy_no_ads()
+		_shop.visible = Store.can_buy_full()
 		_refresh())
 	Portal.save_synced.connect(func():
 		_dress_cat()
@@ -138,10 +138,10 @@ func note(text: String) -> void:
 	t.timeout.connect(func(): if is_instance_valid(_note): _note.visible = false)
 
 
-## Gói bỏ quảng cáo (chỉ có trên Android cài plugin Google Play Billing).
+## Gói Trọn bộ (chỉ có trên Android cài plugin Google Play Billing).
 func open_shop() -> void:
 	Sfx.play("pick")
-	var p := Store.price(Store.NO_ADS)
+	var p := Store.price(Store.FULL_GAME)
 	var opts := [
 		["no_ads", Lang.t("no_ads_buy", [p]) if p != "" else Lang.t("store_loading"), UiKit.ACCENT],
 		["close", Lang.t("close"), UiKit.WOOD],
@@ -151,7 +151,7 @@ func open_shop() -> void:
 	var c: String = await dialog.chosen
 	dialog = null
 	if c == "no_ads":
-		Store.buy(c)
+		Store.buy(Store.FULL_GAME)
 
 
 ## Nút Quay lại của Android (SceneRouter gọi): đang mở hộp thoại thì đóng, không thì về Góc trò chơi.
