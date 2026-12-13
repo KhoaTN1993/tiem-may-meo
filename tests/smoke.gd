@@ -81,6 +81,7 @@ func _run() -> void:
 	_test_corner_perks()
 	await _test_plays()
 	await _test_visitors()
+	await _test_helper()
 	_test_reset()
 
 
@@ -1212,3 +1213,49 @@ func _test_visitors() -> void:
 	check(txt.contains("Mèo hiếm thích món này: Cô Ba Nón Lá") and txt.contains("một mèo hiếm chưa gặp"), "màn Trang trí ghi món nào mèo hiếm thích")
 	await _close(dec)
 	Visitors.enabled = false
+
+
+## Mèo phụ việc Mun: để dành xu lúc người chơi vắng, tối đa 8 giờ.
+func _test_helper() -> void:
+	GameState.reset_all()
+	GameState.tutorial_done = true
+	GameState.total_served = 15
+	for id: String in ["daily", "book", "corner"]:
+		GameState.guide_mark_seen("menu_" + id)
+	Helper.fake_now = 1000000.0
+	GameState.day = 2
+	check(not Helper.unlocked(), "ngày 2 chưa có Mun")
+	var menu: Control = await _open("res://scenes/main_menu.tscn")
+	check(_dialogs(menu).is_empty(), "chưa có Mun thì màn đầu không báo gì")
+	await _close(menu)
+	GameState.day = 3
+	menu = await _open("res://scenes/main_menu.tscn")
+	await _frames(3)
+	check(Helper.introduced() and _dialogs(menu).size() == 1 and _press(menu, "Chào Mun"), "ngày 3: ông chủ giới thiệu Mun")
+	await _close(menu)
+	check(Helper.rate() == 12 and Helper.pending() == 0, "mới nhận Mun: 12 xu mỗi giờ, chưa có xu")
+	Helper.fake_now += 20 * 60
+	check(not Helper.ready_to_collect(), "vắng 20 phút thì chưa báo")
+	Helper.fake_now += 100 * 60
+	check(Helper.ready_to_collect() and Helper.pending() == 24, "vắng 2 giờ: Mun để dành 24 xu")
+	GameState.upgrades = {"may_moi": 2}
+	Visitors.welcome("teo")
+	check(Helper.rate() == 12 + 6 + 2, "nâng cấp tiệm và gặp mèo hiếm thì Mun may nhanh hơn")
+	Helper.fake_now += 20 * 3600
+	check(Helper.is_full() and Helper.pending() == 8 * Helper.rate(), "để dành tối đa 8 giờ")
+	var coins := GameState.coins
+	var want := Helper.pending()
+	menu = await _open("res://scenes/main_menu.tscn")
+	await _frames(3)
+	check(_dialogs(menu).size() == 1 and _press(menu, "Xem quảng cáo"), "vào màn đầu: báo xu của Mun, xem quảng cáo nhận gấp đôi")
+	await get_tree().create_timer(0.3).timeout
+	await _frames(2)
+	check(GameState.coins == coins + want * 2 and Helper.pending() == 0, "nhận gấp đôi xu của Mun")
+	await _close(menu)
+	Helper.fake_now -= 5000.0
+	check(Helper.pending() == 0 and Helper.hours_away() == 0.0, "đồng hồ máy bị lùi: không tính xu")
+	Helper.fake_now += 3 * 3600
+	coins = GameState.coins
+	want = Helper.pending()
+	check(want > 0 and Helper.collect() == want and GameState.coins == coins + want, "nhận xu thường")
+	Helper.fake_now = -1.0

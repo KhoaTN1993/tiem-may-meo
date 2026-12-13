@@ -15,7 +15,9 @@ func _ready() -> void:
 	box.add_child(UI.label("Tiệm May Mèo", 110, UI.TEXT))
 	box.add_child(UI.label("Ngọc Linh", 88, UI.ROSE))
 
-	var cat_holder := CenterContainer.new()
+	var cat_holder := HBoxContainer.new()
+	cat_holder.alignment = BoxContainer.ALIGNMENT_CENTER
+	cat_holder.add_theme_constant_override("separation", 0)
 	var boss := CatFigure.new()
 	boss.setup_cat(str(Data.owner_cat.get("id", "ong_chu")), false)
 	boss.wear("", Color.WHITE)
@@ -23,6 +25,9 @@ func _ready() -> void:
 	boss.garment_color = UI.PINK
 	boss.custom_minimum_size = Vector2(340, 540)
 	cat_holder.add_child(boss)
+	# Mèo phụ việc Mun đứng cạnh ông chủ sau khi đã nhận vào tiệm.
+	if Helper.unlocked() and Helper.introduced():
+		cat_holder.add_child(_helper_figure())
 	box.add_child(cat_holder)
 	box.add_child(UI.spacer())
 
@@ -133,7 +138,7 @@ func open_book() -> void:
 	Dialog.open(self, "Sổ tay", "", [{"text": "Đóng", "color": UI.GREY}], box)
 
 
-## Biểu tượng vừa mở mà chưa xem chỉ dẫn: ông chủ chỉ vào từng cái một.
+## Biểu tượng vừa mở mà chưa xem chỉ dẫn: ông chủ chỉ vào từng cái một. Xong thì tới lượt Mun báo xu.
 func _guide_new_tiles() -> void:
 	if not GameState.tutorial_done and GameState.total_served == 0:
 		return
@@ -141,6 +146,59 @@ func _guide_new_tiles() -> void:
 		if tiles.has(id) and GameState.guide_wants("menu_" + id):
 			Tutorial.once(self, "menu_" + id, {id: tiles[id]}, _guide_new_tiles)
 			return
+	check_helper()
+
+
+func _helper_figure() -> CatFigure:
+	var mun := CatFigure.new()
+	mun.setup_cat(Helper.cat_id(), false)
+	mun.wear("", Color.WHITE)
+	mun.garment_shape = "apron"
+	mun.garment_color = UI.BLUE
+	mun.custom_minimum_size = Vector2(230, 540)
+	return mun
+
+
+## Mèo phụ việc: lần đầu thì giới thiệu Mun, sau đó báo xu Mun để dành trong lúc vắng.
+func check_helper() -> void:
+	if not Helper.unlocked():
+		return
+	if not Helper.introduced():
+		Helper.introduce()
+		Audio.play("bell")
+		Dialog.open(self, "Thợ phụ mới: bé Mun", "Ông chủ nhận bé Mun làm thợ phụ. Lúc bạn tắt game, Mun vẫn may và để dành xu, tối đa %d giờ.\nMun đang may được %d xu mỗi giờ. Nâng cấp tiệm và gặp thêm mèo hiếm thì Mun may nhanh hơn." % [int(Helper.max_hours()), Helper.rate()], [
+			{"text": "Chào Mun!", "color": UI.ROSE, "action": func() -> void: SceneRouter.go("res://scenes/main_menu.tscn")},
+		])
+		return
+	if not Helper.ready_to_collect():
+		return
+	var amount := Helper.pending()
+	var mins := int(Helper.hours_away() * 60.0)
+	var away := "%d giờ %d phút" % [mins / 60, mins % 60] if mins >= 60 else "%d phút" % mins
+	var body := "Trong lúc bạn vắng (%s), Mun đã may và để dành %d xu." % [away, amount]
+	if Helper.is_full():
+		body += "\nHộp xu đã đầy (%d giờ), Mun nghỉ chờ bạn về." % int(Helper.max_hours())
+	var buttons: Array = []
+	if Ads.can_offer():
+		buttons.append({"text": "Xem quảng cáo: nhận gấp đôi (%d xu)" % (amount * 2), "color": UI.GREEN, "action": _helper_double})
+	buttons.append({"text": "Nhận %d xu" % amount, "color": UI.ROSE, "action": _helper_collect.bind(false)})
+	Audio.play("coin")
+	Dialog.open(self, "Mun may được %d xu" % amount, body, buttons)
+
+
+func _helper_double() -> void:
+	var ok: bool = await Ads.rewarded("helper_double")
+	if not is_inside_tree():
+		return
+	if not ok:
+		UI.toast(self, "Quảng cáo chưa xem xong")
+	_helper_collect(ok)
+
+
+func _helper_collect(double: bool) -> void:
+	var got := Helper.collect(double)
+	Audio.play("coin")
+	UI.toast(self, "Nhận %d xu từ Mun!" % got)
 
 
 func go_back() -> void:

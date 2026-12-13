@@ -38,6 +38,7 @@ Music="*res://ke_chi/autoload/music.gd"
 Ads="*res://scripts/autoload/ads.gd"
 Store="*res://scripts/autoload/store.gd"
 Visitors="*res://scripts/autoload/visitors.gd"
+Helper="*res://scripts/autoload/helper.gd"
 
 [display]
 
