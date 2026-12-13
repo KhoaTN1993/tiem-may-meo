@@ -140,6 +140,8 @@ static func draw_decor(ci: Control, s: Vector2, fy: float, decor: Array) -> void
 			_lantern(ci, Vector2(lx, 0), 200.0)
 	if decor.has("peach"):
 		_flower_vase(ci, Vector2(s.x * 0.6, fy - 186), Color("#f48fb1"), 1.0)
+	if decor.has("chong_qua"):
+		_gift_stack(ci, Vector2(s.x * 0.6, fy + 40))
 	if decor.has("kumquat"):
 		_kumquat(ci, Vector2(s.x - 290, fy + 20))
 	if decor.has("plant"):
@@ -213,6 +215,30 @@ static func _bead_curtain(ci: Control, r: Rect2) -> void:
 				var c := cols[(i + k + side * 2) % cols.size()]
 				ci.draw_circle(p, 6.5, c)
 				ci.draw_circle(p - Vector2(2, 2), 2.2, Color(1, 1, 1, 0.7))
+
+
+## Chồng hộp quà thắt nơ (đồ trang trí "chong_qua"), đáy chồng đặt tại base.
+static func _gift_stack(ci: Control, base: Vector2) -> void:
+	# [rộng, cao, lệch ngang, màu giấy, màu ruy băng]
+	var boxes := [[150, 80, 0, "#f6a5b8", "#d94f7c"], [116, 66, -8, "#a9cdee", "#e0a93b"], [84, 56, 10, "#f5d38a", "#d64545"]]
+	var y := base.y
+	for bx: Array in boxes:
+		var bw := float(bx[0])
+		var bh := float(bx[1])
+		var r := Rect2(base.x - bw / 2.0 + float(bx[2]), y - bh, bw, bh)
+		var paper := Color(str(bx[3]))
+		var rib := Color(str(bx[4]))
+		_round_rect(ci, r, paper, 6, 3, paper.darkened(0.3))
+		ci.draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 14), paper.darkened(0.08))
+		ci.draw_rect(Rect2(r.get_center().x - 9, r.position.y, 18, r.size.y), rib)
+		ci.draw_rect(Rect2(r.position.x, r.get_center().y - 7, r.size.x, 14), rib)
+		y -= bh
+	# Nơ trên hộp trên cùng
+	var top := Vector2(base.x + 10, y)
+	var rib_top := Color("#d64545")
+	for sgn: float in [-1.0, 1.0]:
+		ci.draw_colored_polygon(PackedVector2Array([top, top + Vector2(sgn * 30, -22), top + Vector2(sgn * 34, 4)]), rib_top)
+	ci.draw_circle(top, 8, rib_top.darkened(0.2))
 
 
 ## Lọ thủy tinh đựng cúc (đồ trang trí "lo_cuc"), đáy lọ đặt tại base.
