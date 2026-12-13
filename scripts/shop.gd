@@ -91,6 +91,7 @@ func _ready() -> void:
 	row.add_child(menu)
 	bottom.add_child(row)
 	Daily.updated.connect(_refresh_daily_button)
+	Stamps.updated.connect(_refresh_daily_button)
 	Story.progressed.connect(_refresh_banner)
 	_refresh_daily_button()
 
@@ -387,7 +388,7 @@ func _refresh_banner() -> void:
 
 
 func _refresh_daily_button() -> void:
-	var waiting := Daily.ready_count()
+	var waiting := Daily.ready_count() + Stamps.ready_count()
 	_daily_button.text = "Việc hôm nay (%d)" % waiting if waiting > 0 else "Việc hôm nay"
 
 

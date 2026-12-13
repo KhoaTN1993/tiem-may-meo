@@ -13,6 +13,7 @@ static func open(parent: Control) -> Dialog:
 func _ready() -> void:
 	add_theme_constant_override("separation", 18)
 	Daily.updated.connect(_rebuild)
+	Stamps.updated.connect(_rebuild)
 	_rebuild()
 
 
@@ -40,7 +41,71 @@ func _rebuild() -> void:
 		b.pressed.connect(_claim_bonus.bind(b))
 		row.add_child(b)
 	add_child(bonus)
-	add_child(UI.label("Việc mới ra mỗi ngày, kể cả khi bạn chơi trên trình duyệt.", 32, UI.GREY.darkened(0.35)))
+	add_child(_stamp_card())
+
+
+## Thẻ tích dấu hàng tuần: 12 ô dấu chân mèo, quà ở các mốc.
+func _stamp_card() -> PanelContainer:
+	var p := UI.panel(Color("#eef7ee"), 30, 4, UI.GREEN)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	var head := UI.label("Thẻ tích dấu tuần này · còn %d ngày" % Stamps.days_left(), 38, UI.GREEN.darkened(0.35), HORIZONTAL_ALIGNMENT_LEFT)
+	v.add_child(head)
+	var grid := Control.new()
+	grid.custom_minimum_size = Vector2(0, 160)
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grid.draw.connect(_draw_stamps.bind(grid))
+	v.add_child(grid)
+	var row := UI.hbox(12)
+	for r: Dictionary in Stamps.rewards():
+		var at := int(r.get("at", 0))
+		var text := "%d dấu\n%s" % [at, Stamps.reward_text(r).replace(" + ", "\n+ ")]
+		var b: Button
+		if Stamps.claimed(at):
+			b = _small_button("Đã nhận", UI.GREY, true)
+		else:
+			b = _small_button(text, UI.GREEN if Stamps.count() >= at else UI.GREY, Stamps.count() < at)
+			b.pressed.connect(_claim_stamp.bind(at, b))
+		b.add_theme_font_size_override("font_size", 28)
+		b.custom_minimum_size = Vector2(0, 130)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(b)
+	v.add_child(row)
+	var note := UI.label("Đóng dấu: khách khen 3 sao, chơi xong lượt trò nhỏ, mèo hiếm ghé (+1), xong cả 3 việc (+2). Tối đa %d dấu mỗi ngày, hôm nay đã có %d." % [Stamps.per_day(), Stamps.today_count()], 28, UI.GREY.darkened(0.35), HORIZONTAL_ALIGNMENT_LEFT)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(note)
+	return p
+
+
+func _draw_stamps(c: Control) -> void:
+	var n := Stamps.slots()
+	var per_row := 6
+	var gap := c.size.x / per_row
+	var r := minf(gap * 0.38, 38.0)
+	var marks: Array = Stamps.rewards().map(func(x: Dictionary) -> int: return int(x.get("at", 0)))
+	for i in n:
+		var center := Vector2(gap * (i % per_row + 0.5), 40.0 + (i / per_row) * 80.0)
+		var filled := i < Stamps.count()
+		var ring := UI.GOLD if marks.has(i + 1) else UI.GREEN.darkened(0.1)
+		c.draw_circle(center, r, Color.WHITE)
+		c.draw_arc(center, r, 0.0, TAU, 40, ring, 4.0 if marks.has(i + 1) else 2.5, true)
+		if filled:
+			_paw(c, center, r * 0.85, UI.ROSE)
+
+
+## Dấu chân mèo.
+static func _paw(c: CanvasItem, at: Vector2, r: float, col: Color) -> void:
+	c.draw_circle(at + Vector2(0, r * 0.22), r * 0.42, col)
+	for t: Vector2 in [Vector2(-0.48, -0.18), Vector2(-0.18, -0.5), Vector2(0.18, -0.5), Vector2(0.48, -0.18)]:
+		c.draw_circle(at + t * r, r * 0.17, col)
+
+
+func _claim_stamp(at: int, b: Button) -> void:
+	var got := Stamps.claim(at)
+	if not got.is_empty():
+		Audio.play("confetti")
+		_float_text(b, "+%d xu" % int(got.get("coins", 0)))
 
 
 func _task_row(index: int, task: Dictionary) -> PanelContainer:

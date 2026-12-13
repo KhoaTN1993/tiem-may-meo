@@ -44,6 +44,7 @@ func _ready() -> void:
 		daily.pressed.connect(func() -> void: DailyPanel.open(self))
 		_daily_badge = _badge(daily)
 		Daily.updated.connect(_refresh_daily)
+		Stamps.updated.connect(_refresh_daily)
 		_refresh_daily()
 	if unlocked("corner"):
 		var corner := _tile(row, "corner", "spool", "Trò chơi", UI.GOLD)
@@ -112,7 +113,7 @@ func _badge(b: Button) -> Control:
 
 func _refresh_daily() -> void:
 	if _daily_badge:
-		_daily_badge.visible = Daily.ready_count() > 0
+		_daily_badge.visible = Daily.ready_count() + Stamps.ready_count() > 0
 
 
 ## Sổ tay: cách chơi, truyện, khách quen, sổ sưu tập, thử đồ, giới thiệu (gom vào một chỗ cho màn đầu gọn).

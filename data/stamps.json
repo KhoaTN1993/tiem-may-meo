@@ -1,0 +1,16 @@
+{
+	"_ghi_chu": "Thẻ tích dấu hàng tuần (thứ Hai tới Chủ nhật, theo giờ máy). Mỗi việc trong sources được đóng dấu; mỗi ngày tối đa per_day dấu để ai chơi đều đặn cũng đủ thẻ. Đủ số dấu ở mỗi mốc thì nhận quà: coins = xu, retry = phiếu làm lại (trò Tìm đồ thất lạc). Sang tuần mới thẻ làm lại từ đầu, quà chưa nhận thì mất.",
+	"slots": 12,
+	"per_day": 4,
+	"sources": {
+		"three_star": {"stamps": 1, "text": "Đơn khách khen 3 sao"},
+		"corner": {"stamps": 1, "text": "Chơi xong một lượt ở Góc trò chơi"},
+		"visitor": {"stamps": 1, "text": "Mèo hiếm ghé tiệm"},
+		"daily_bonus": {"stamps": 2, "text": "Xong cả 3 việc hôm nay"}
+	},
+	"rewards": [
+		{"at": 4, "coins": 150},
+		{"at": 8, "coins": 200, "retry": 2},
+		{"at": 12, "coins": 500, "retry": 3}
+	]
+}

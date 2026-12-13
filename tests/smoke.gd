@@ -82,6 +82,7 @@ func _run() -> void:
 	await _test_plays()
 	await _test_visitors()
 	await _test_helper()
+	await _test_stamps()
 	_test_reset()
 
 
@@ -1259,3 +1260,61 @@ func _test_helper() -> void:
 	want = Helper.pending()
 	check(want > 0 and Helper.collect() == want and GameState.coins == coins + want, "nhận xu thường")
 	Helper.fake_now = -1.0
+
+
+## Thẻ tích dấu hàng tuần: đóng dấu, tối đa 4 dấu mỗi ngày, quà ở các mốc, thứ Hai làm mới.
+func _test_stamps() -> void:
+	GameState.reset_all()
+	GameState.tutorial_done = true
+	Stamps.fake_today = "2026-12-14"
+	check(Stamps.week_of("2026-12-20") == "2026-12-14" and Stamps.week_of("2026-12-14") == "2026-12-14" and Stamps.days_left() == 7, "tuần tính từ thứ Hai tới Chủ nhật")
+	check(Stamps.count() == 0 and Stamps.ready_count() == 0, "thẻ mới chưa có dấu")
+	GameState.order_finished.emit({"stars": 3})
+	GameState.order_finished.emit({"stars": 2})
+	check(Stamps.count() == 1, "đơn 3 sao được một dấu, đơn 2 sao thì không")
+	check(Stamps.add("daily_bonus") == 2 and Stamps.add("corner") == 1 and Stamps.add("corner") == 0 and Stamps.count() == 4, "xong cả 3 việc được 2 dấu; mỗi ngày tối đa 4 dấu")
+	check(Stamps.ready_count() == 1, "đủ 4 dấu: có quà chờ nhận")
+	var host := Control.new()
+	add_child(host)
+	var dlg := DailyPanel.open(host)
+	await _frames(3)
+	var txt := ""
+	for l in dlg.find_children("*", "Label", true, false):
+		txt += (l as Label).text + "\n"
+	check(txt.contains("Thẻ tích dấu tuần này") and txt.contains("Thẻ tích dấu tuần này") and dlg.find_children("*", "Button", true, false).any(func(b: Node) -> bool: return (b as Button).text.begins_with("4 dấu\n150 xu")), "Việc hôm nay có thẻ tích dấu")
+	await _close(host)
+	var coins := GameState.coins
+	check(not Stamps.claim(4).is_empty() and GameState.coins == coins + 150, "nhận quà mốc 4: 150 xu")
+	check(Stamps.claimed(4) and Stamps.claim(4).is_empty(), "mỗi mốc chỉ nhận một lần")
+	check(Stamps.claim(8).is_empty(), "chưa đủ 8 dấu thì chưa nhận mốc 8")
+	Stamps.fake_today = "2026-12-15"
+	Visitors.welcome("teo")
+	check(Stamps.count() == 5, "mèo hiếm ghé tiệm được một dấu")
+	for d in 5:
+		Stamps.fake_today = "2026-12-%d" % (16 + d)
+		for k in 4:
+			Stamps.add("corner")
+	check(Stamps.count() == 12 and int(GameState.stamps_state.get("cards", 0)) == 1, "đủ 12 dấu: thẻ đầy")
+	var tickets := GameState.retry_tickets()
+	coins = GameState.coins
+	var got := Stamps.claim(12)
+	check(int(got.get("coins", 0)) == 500 and GameState.coins == coins + 500 and GameState.retry_tickets() > tickets, "mốc 12: 500 xu và phiếu làm lại")
+	check(Stamps.add("corner") == 0, "thẻ đầy thì không đóng thêm")
+	Stamps.fake_today = "2026-12-21"
+	check(Stamps.count() == 0 and not Stamps.claimed(4) and Stamps.ready_count() == 0 and int(GameState.stamps_state.get("cards", 0)) == 1, "thứ Hai tuần sau: thẻ làm mới, giữ số thẻ đã đầy")
+	# Góc trò chơi: chơi xong một lượt thì báo đóng dấu.
+	GameState.guide_mark_seen("goi_qua")
+	var g: Control = await _open("res://scenes/corner/goi_qua.tscn")
+	await _frames(4)
+	g.end_run()
+	await _frames(2)
+	var text := ""
+	for l in _dialogs(g)[0].find_children("*", "Label", true, false):
+		text += (l as Label).text + "\n"
+	check(text.contains("Thẻ tích dấu: +1 dấu (1/12)"), "màn kết quả trò nhỏ báo đóng dấu")
+	await _close(g)
+	GameState.save()
+	GameState.stamps_state = {}
+	GameState.load_game()
+	check(Stamps.count() == 1, "lưu và đọc lại thẻ tích dấu")
+	Stamps.fake_today = ""

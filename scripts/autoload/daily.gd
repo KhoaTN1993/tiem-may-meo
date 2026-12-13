@@ -121,6 +121,7 @@ func claim_bonus() -> int:
 	_st()["bonus_claimed"] = true
 	var reward := bonus_amount()
 	GameState.add_reward_coins(reward)
+	Stamps.add("daily_bonus")
 	updated.emit()
 	return reward
 
@@ -207,6 +208,7 @@ func _garments_in_season() -> Array:
 ## Thắng một màn ở mini-game Kệ chỉ (Góc trò chơi). Tính cho việc loại "ke_chi".
 ## Trả các việc vừa xong để Kệ chỉ tự báo (không dồn vào just_completed của phòng thử đồ).
 func note_ke_chi_win() -> Array:
+	Stamps.add("corner")
 	return note_corner("ke_chi", 1)
 
 
