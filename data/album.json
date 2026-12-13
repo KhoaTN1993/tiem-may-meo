@@ -1,0 +1,4 @@
+{
+	"_note": "Album ảnh: mỗi khách quen có một trang, mỗi món khách hay đặt là một ô ảnh. Dán đủ ảnh một trang thì nhận page_reward xu (một lần).",
+	"page_reward": 100
+}
