@@ -15,6 +15,7 @@ func _initialize() -> void:
 	_test_progress()
 	_test_quilt()
 	_test_button_board()
+	_test_clutter()
 	print("--- %d checks, %d failures, %d ms ---" % [checks, failures, Time.get_ticks_msec() - t0])
 	quit(1 if failures > 0 else 0)
 
@@ -210,3 +211,42 @@ func _test_button_board() -> void:
 	c.cells = PackedInt32Array([2, 3, 1, 4, 5, 4, 5, 1, 3, 2, 1, 1, 5, 1, 1])
 	var line_steps := c.swap(Vector2i(2, 1), Vector2i(2, 2))
 	check(not line_steps.is_empty() and (line_steps[0]["cleared"] as Array).size() == 5 and (line_steps[0]["lines"] as Array).size() == 1, "hàng 4 cúc quét sạch cả hàng ngang 5 ô")
+
+
+func _test_clutter() -> void:
+	var area := Vector2(960, 1000)
+	for k in 30:
+		var targets := 5 + k % 6
+		var decoys := 14 + (k % 7) * 4
+		var px := 130.0 * (1.0 - 0.05 * (k % 7))
+		var c := Clutter.generate(area, 18, targets, decoys, px, 900 + k)
+		var t := c.targets()
+		check(t.size() == targets, "bàn bừa có đủ %d món cần tìm (seed %d)" % [targets, k])
+		var kinds := {}
+		for i: int in t:
+			kinds[int(c.pieces[i]["kind"])] = true
+		check(kinds.size() == targets, "món cần tìm không trùng loại (seed %d)" % k)
+		var ok := true
+		for q: Dictionary in c.pieces:
+			var p: Vector2 = q["pos"]
+			if p.x < 0 or p.y < 0 or p.x > area.x or p.y > area.y:
+				ok = false
+			if not bool(q["target"]) and kinds.has(int(q["kind"])):
+				ok = false
+		check(ok, "đồ nằm trong bàn, đồ bày lẫn khác loại món cần tìm (seed %d)" % k)
+		var reach := true
+		for i: int in t:
+			if c.target_at(c.pieces[i]["pos"]) != i:
+				reach = false
+		check(reach, "chạm đúng tâm món nào cũng trúng món đó (seed %d)" % k)
+		check(c.order.size() == c.pieces.size(), "thứ tự vẽ đủ mọi món (seed %d)" % k)
+	var a := Clutter.generate(area, 18, 6, 20, 120.0, 5)
+	var b := Clutter.generate(area, 18, 6, 20, 120.0, 5)
+	check(a.pieces == b.pieces and a.order == b.order, "cùng seed ra cùng bàn bừa")
+	var t0: int = a.targets()[0]
+	check(a.target_at(Vector2(a.pieces[t0]["pos"]) + Vector2(200, 200)) != t0, "chạm xa món thì không trúng món đó")
+	check(a.find(t0) and not a.find(t0), "tìm một món chỉ tính một lần")
+	check(a.left() == 5 and not a.is_done(), "còn 5 món")
+	for i: int in a.targets():
+		a.find(i)
+	check(a.is_done(), "tìm hết thì xong bàn")

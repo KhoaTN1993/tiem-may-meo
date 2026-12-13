@@ -72,6 +72,7 @@ func _run() -> void:
 	await _test_challenge()
 	await _test_patchwork()
 	await _test_buttons()
+	await _test_lost_items()
 	await _test_help()
 	_test_corner_perks()
 	_test_reset()
@@ -82,7 +83,7 @@ func _test_all_scenes() -> void:
 	GameState.ensure_demo_order()
 	var scenes := [
 		"res://scenes/main_menu.tscn", "res://scenes/game_corner.tscn", "res://scenes/shop.tscn",
-		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn", "res://scenes/corner/ghep_vai.tscn", "res://scenes/corner/ghep_cuc.tscn",
+		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn", "res://scenes/corner/ghep_vai.tscn", "res://scenes/corner/ghep_cuc.tscn", "res://scenes/corner/tim_do.tscn",
 		"res://scenes/order_select.tscn", "res://scenes/minigame_runner.tscn", "res://scenes/fitting_room.tscn",
 		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn",
 		"res://scenes/story_book.tscn", "res://scenes/free_tryon.tscn", "res://scenes/visit_shop.tscn",
@@ -378,6 +379,19 @@ func _test_retry_dialog() -> void:
 		ad_btn.pressed.emit()
 		await get_tree().create_timer(0.3).timeout
 		check(Ads.calls.has("rewarded:retry_step") and int(runner.get("_step")) == 0, "xem quảng cáo xong thì làm lại bước đó")
+	# Có phiếu làm lại (từ Tìm đồ thất lạc): dùng phiếu thay cho quảng cáo.
+	GameState.corner_state["retry_tickets"] = 1
+	runner.call("_on_finished", 10)
+	await _frames()
+	var ticket_btn: Button = null
+	for btn in runner.find_children("*", "Button", true, false):
+		if (btn as Button).text == "Làm lại (dùng 1 phiếu)":
+			ticket_btn = btn
+	check(ticket_btn != null, "hết lượt miễn phí mà có phiếu làm lại thì mời dùng phiếu")
+	if ticket_btn:
+		ticket_btn.pressed.emit()
+		await _frames()
+		check(GameState.retry_tickets() == 0 and int(runner.get("_step")) == 0, "dùng phiếu: mất 1 phiếu, làm lại bước đó")
 	runner.call("_on_finished", 80)
 	await _frames()
 	var plain_next := false
@@ -897,3 +911,62 @@ func _test_corner_perks() -> void:
 	list.pop_back()
 	list.pop_back()
 	GameState.reset_all()
+
+
+## Tìm đồ thất lạc: hướng dẫn, chạm đúng món, chạm trượt mất giây, dọn xong bàn được phiếu, hết giờ hỏi quảng cáo.
+func _test_lost_items() -> void:
+	GameState.guide_seen = []
+	GameState.corner_state["retry_tickets"] = 0
+	var g: Control = await _open("res://scenes/corner/tim_do.tscn")
+	check(_tuts(g).size() == 1 and not g.running, "Tìm đồ thất lạc lần đầu: ông chủ hướng dẫn trước khi chơi")
+	for t: Node in _tuts(g):
+		(t as Tutorial)._close()
+	await _frames(4)
+	var c: Clutter = g.clutter
+	check(g.running and c.targets().size() == 5, "bàn đầu có 5 món cần tìm")
+	var tr: Rect2 = g.view.table_rect()
+	check(c.size.is_equal_approx(tr.size), "bàn bày vừa mặt bàn trên màn hình")
+	# Chạm qua TableView như ngón tay thật.
+	var tap := func(p: Vector2) -> void:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = true
+		ev.position = tr.position + p
+		g.view._gui_input(ev)
+	var first: int = c.targets()[0]
+	tap.call(Vector2(c.pieces[first]["pos"]) + Vector2(5, -5))
+	check(bool(c.pieces[first]["found"]) and g.found == 1, "chạm đúng món: tìm được")
+	# Chạm trượt: chỗ xa mọi món cần tìm.
+	var miss := Vector2.ZERO
+	for y in range(20, int(tr.size.y), 40):
+		for x in range(20, int(tr.size.x), 40):
+			if miss == Vector2.ZERO and c.target_at(Vector2(x, y)) < 0:
+				var far := true
+				for i: int in c.targets():
+					if Vector2(c.pieces[i]["pos"]).distance_to(Vector2(x, y)) < float(c.pieces[i]["size"]):
+						far = false
+				if far:
+					miss = Vector2(x, y)
+	var before: float = g.time_left
+	tap.call(miss)
+	check(g.time_left <= before - 2.9, "chạm trượt: mất 3 giây")
+	check(g.hint_index() == -1, "mới chơi chưa gợi ý")
+	g.idle = 20.0
+	check(g.hint_index() >= 0 and not bool(c.pieces[g.hint_index()]["found"]), "lâu không tìm được: gợi ý một món chưa tìm")
+	for i: int in c.targets():
+		if not bool(c.pieces[i]["found"]):
+			tap.call(Vector2(c.pieces[i]["pos"]))
+	check(g.done == 1 and GameState.retry_tickets() == 1, "dọn xong bàn: được 1 phiếu làm lại")
+	await get_tree().create_timer(1.3).timeout
+	await _frames()
+	check(g.clutter != c and g.clutter.targets().size() == 6, "bàn sau có 6 món cần tìm")
+	g.time_left = 0.01
+	await _frames(3)
+	check(_dialogs(g).size() == 1, "hết giờ: hỏi xem quảng cáo thêm giờ")
+	_press(g, "Thôi")
+	await _frames(3)
+	check(GameState.corner_best("tim_do") == 1, "hết lượt: ghi kỷ lục 1 bàn")
+	await _close(g)
+	GameState.corner_state["retry_tickets"] = 4
+	check(GameState.add_retry_tickets(3) == 1 and GameState.retry_tickets() == 5, "phiếu làm lại giữ tối đa 5")
+	GameState.corner_state["retry_tickets"] = 0

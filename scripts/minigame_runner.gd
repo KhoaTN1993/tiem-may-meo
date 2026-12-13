@@ -116,6 +116,9 @@ func _offer_retry(step: Dictionary, score: int, next_text: String) -> void:
 	if free > 0:
 		body += "\nHôm nay còn %d lượt làm lại miễn phí." % free
 		buttons.append({"text": "Làm lại (miễn phí)", "color": UI.GREEN, "action": _retry_free})
+	elif GameState.retry_tickets() > 0:
+		body += "\nCòn %d phiếu làm lại (từ trò Tìm đồ thất lạc)." % GameState.retry_tickets()
+		buttons.append({"text": "Làm lại (dùng 1 phiếu)", "color": UI.GREEN, "action": _retry_ticket})
 	elif Ads.can_offer():
 		buttons.append({"text": "Xem quảng cáo để làm lại", "color": UI.GOLD, "action": _retry_ad})
 	else:
@@ -126,6 +129,13 @@ func _offer_retry(step: Dictionary, score: int, next_text: String) -> void:
 
 func _retry_free() -> void:
 	if GameState.use_free_retry():
+		_start_step()
+	else:
+		_advance()
+
+
+func _retry_ticket() -> void:
+	if GameState.add_retry_tickets(-1) < 0:
 		_start_step()
 	else:
 		_advance()
