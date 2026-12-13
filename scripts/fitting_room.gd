@@ -250,6 +250,10 @@ func _show_progress_toast() -> void:
 		else:
 			lines.append("Thân thiết với %s +%d" % [cname, int(g.get("add", 0))])
 	Friends.just_gained.clear()
+	var album_line := Album.added_text()
+	Album.just_added = {}
+	if album_line != "":
+		lines.append(album_line)
 	if Story.has_pending("outro"):
 		lines.append("Xong mục tiêu chương! Về tiệm xem tiếp truyện nhé")
 	if lines.is_empty():

@@ -60,6 +60,8 @@ var visitors_state: Dictionary = {}
 var helper_state: Dictionary = {}
 ## Thẻ tích dấu hàng tuần (autoload Stamps).
 var stamps_state: Dictionary = {}
+## Album ảnh khách mặc đồ (autoload Album).
+var album_state: Dictionary = {}
 ## Chế độ Thư thả: thước chậm, vùng rộng, thêm giờ, không trượt bước, khách không bỏ về.
 var relaxed: bool = false
 ## Rung khi chạm đúng/sai (máy có hỗ trợ).
@@ -142,6 +144,8 @@ func load_game() -> void:
 	helper_state = saved_helper if saved_helper is Dictionary else {}
 	var saved_stamps: Variant = d.get("stamps", {})
 	stamps_state = saved_stamps if saved_stamps is Dictionary else {}
+	var saved_album: Variant = d.get("album", {})
+	album_state = saved_album if saved_album is Dictionary else {}
 	relaxed = bool(d.get("relaxed", false))
 	haptics_on = bool(d.get("haptics_on", true))
 	combo = int(d.get("combo", 0))
@@ -164,7 +168,7 @@ func _to_dict() -> Dictionary:
 		"music_on": music_on, "sfx_on": sfx_on,
 		"tutorial_done": tutorial_done,
 		"story": story_state, "daily": daily_state, "friends": friends_state, "rare_spools": rare_spools_state,
-		"decor": decor_state, "event": event_state, "visitors": visitors_state, "helper": helper_state, "stamps": stamps_state,
+		"decor": decor_state, "event": event_state, "visitors": visitors_state, "helper": helper_state, "stamps": stamps_state, "album": album_state,
 		"relaxed": relaxed, "haptics_on": haptics_on, "combo": combo,
 		"retries_used": retries_used, "retry_day": retry_day, "doubled_day": doubled_day,
 		"guide_seen": guide_seen, "corner": corner_state,
@@ -219,6 +223,7 @@ func reset_all() -> void:
 	visitors_state = {}
 	helper_state = {}
 	stamps_state = {}
+	album_state = {}
 	SaveGame.reset_progress()
 	Story.ensure_started()
 	Daily.refresh()

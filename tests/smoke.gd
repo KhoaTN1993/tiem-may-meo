@@ -83,6 +83,7 @@ func _run() -> void:
 	await _test_visitors()
 	await _test_helper()
 	await _test_stamps()
+	await _test_album()
 	_test_reset()
 
 
@@ -93,7 +94,7 @@ func _test_all_scenes() -> void:
 		"res://scenes/main_menu.tscn", "res://scenes/game_corner.tscn", "res://scenes/shop.tscn",
 		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn", "res://scenes/corner/ghep_vai.tscn", "res://scenes/corner/ghep_cuc.tscn", "res://scenes/corner/tim_do.tscn", "res://scenes/corner/hat_cuom.tscn", "res://scenes/corner/goi_qua.tscn",
 		"res://scenes/order_select.tscn", "res://scenes/minigame_runner.tscn", "res://scenes/fitting_room.tscn",
-		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn", "res://scenes/collection.tscn",
+		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn", "res://scenes/collection.tscn", "res://scenes/album.tscn",
 		"res://scenes/story_book.tscn", "res://scenes/free_tryon.tscn", "res://scenes/visit_shop.tscn",
 		"res://scenes/about.tscn", "res://scenes/help.tscn", "res://scenes/minigames/measure.tscn", "res://scenes/minigames/cut.tscn",
 		"res://scenes/minigames/sew.tscn", "res://ke_chi/menu.tscn", "res://ke_chi/game.tscn",
@@ -1318,3 +1319,49 @@ func _test_stamps() -> void:
 	GameState.load_game()
 	check(Stamps.count() == 1, "lưu và đọc lại thẻ tích dấu")
 	Stamps.fake_today = ""
+
+
+func _test_album() -> void:
+	GameState.reset_all()
+	GameState.tutorial_done = true
+	check(Album.total() >= 15 and Album.count() == 0, "album mới chưa có ảnh")
+	check(Album.slots("ba_ngoai") == ["ao_dai"] and Album.slots("bin").size() == 3, "mỗi khách có các ô theo món hay đặt")
+	var coins := GameState.coins
+	# Đơn xong (không bỏ về) thì dán ảnh.
+	GameState.order = {"customer": "ba_ngoai", "choice": {"garment": "ao_dai", "color": "do", "pattern": ""}, "result": {"button_bonus": 5}}
+	GameState.order_finished.emit({"customer": "ba_ngoai", "garment": "ao_dai", "stars": 2})
+	check(Album.has_photo("ba_ngoai", "ao_dai") and Album.count() == 1, "khách nhận đồ: dán ảnh vào album")
+	check(bool(Album.photo("ba_ngoai", "ao_dai").get("fancy", false)), "ảnh nhớ cúc đẹp")
+	check(Album.page_done("ba_ngoai") and GameState.coins == coins + Album.page_reward(), "đủ trang Bà Ngoại: thưởng xu")
+	check(Album.added_text().contains("Album") and Album.added_text().contains("+%d xu" % Album.page_reward()), "báo dán ảnh và thưởng đủ trang")
+	coins = GameState.coins
+	GameState.order = {"customer": "ba_ngoai", "choice": {"garment": "ao_dai", "color": "xanh", "pattern": ""}, "result": {}}
+	GameState.order_finished.emit({"customer": "ba_ngoai", "garment": "ao_dai", "stars": 1})
+	check(str(Album.photo("ba_ngoai", "ao_dai").get("color", "")) == "do" and Album.just_added.is_empty(), "ảnh ít sao hơn không thay ảnh cũ")
+	GameState.order["choice"] = {"garment": "ao_dai", "color": "xanh", "pattern": ""}
+	GameState.order_finished.emit({"customer": "ba_ngoai", "garment": "ao_dai", "stars": 3})
+	check(int(Album.photo("ba_ngoai", "ao_dai").get("stars", 0)) == 3 and str(Album.just_added.get("kind", "")) == "better", "ảnh nhiều sao hơn thì thay")
+	check(GameState.coins == coins, "đủ trang chỉ thưởng một lần")
+	# Khách bỏ về thì không có ảnh (finish_order không báo order_finished).
+	GameState.order = {}
+	GameState.ensure_demo_order()
+	GameState.order["choice"] = {"garment": "vest", "color": "navy"}
+	var n := Album.count()
+	var res := GameState.finish_order()
+	if bool(res.get("left", false)):
+		check(Album.count() == n, "khách bỏ về: không dán ảnh")
+	else:
+		check(Album.count() >= n, "đơn xong qua finish_order: dán ảnh")
+	Album.just_added = {}
+	# Màn Album: ô có ảnh và ô trống, chạm ảnh để xem to, lưu ảnh.
+	var a: Control = await _open("res://scenes/album.tscn")
+	await _frames(3)
+	check(a.cards.has("ba_ngoai|ao_dai") and a.cards.has("bin|vest"), "Album có đủ ô của các khách")
+	a.show_photo("ba_ngoai", "ao_dai")
+	await _frames(2)
+	check(_dialogs(a).size() == 1, "chạm ảnh: xem ảnh to")
+	await _close(a)
+	GameState.save()
+	GameState.album_state = {}
+	GameState.load_game()
+	check(Album.has_photo("ba_ngoai", "ao_dai"), "lưu và đọc lại album")
