@@ -202,5 +202,24 @@
 		"coins_per_board": 6,
 		"bracelets_per_run": 3,
 		"friend_points": 1
+	},
+	"goi_qua": {
+		"_ghi_chu": "Gói quà: chạm ô trên nắp hộp để xoay khúc ruy băng 90 độ, nối thành một dải liền về chiếc nơ ở giữa, không còn đầu hở. Hộp thứ k (đếm từ 0) dùng boxes[k] = [số cột, số hàng]; hết danh sách thì giữ dòng cuối. Giờ = seconds_per_tile × số ô × (1 − time_step×k), không ít hơn time_min. Mỗi hộp có hints_per_box lần gợi ý (xoay đúng một ô gần nơ nhất). Hết giờ: xem quảng cáo thêm extra_seconds giây (một lần mỗi lượt). Mỗi hộp xong được coins_per_box xu và tính vào Chồng hộp quà (need_gifts ở data/decor.json).",
+		"boxes": [
+			[4, 4],
+			[5, 5],
+			[5, 6],
+			[6, 6],
+			[6, 7],
+			[7, 7],
+			[7, 8],
+			[8, 8]
+		],
+		"seconds_per_tile": 2.0,
+		"time_step": 0.05,
+		"time_min": 0.6,
+		"hints_per_box": 1,
+		"extra_seconds": 20,
+		"coins_per_box": 6
 	}
 }

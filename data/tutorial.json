@@ -26,6 +26,11 @@
 			{"text": "Danh sách bên dưới là các món cần tìm. Thấy món nào trên bàn thì chạm vào nó. Chạm nhầm thì mất vài giây.", "target": "table"},
 			{"text": "Tìm đủ một bàn được xu và một phiếu làm lại: bước may ở tiệm chưa đạt thì làm lại không cần xem quảng cáo. Lâu không thấy món nào thì sẽ có món khẽ lấp lánh gợi ý."}
 		],
+		"goi_qua": [
+			{"text": "Gói quà: mỗi ô trên nắp hộp có một khúc ruy băng. Chạm ô để xoay khúc đó.", "target": "board"},
+			{"text": "Xoay sao cho ruy băng nối liền một dải về chiếc nơ ở giữa, không còn đầu nào hở. Khúc nào đã nối về nơ thì sáng màu."},
+			{"text": "Bí quá thì bấm Gợi ý, tôi xoay đúng một ô cho. Gói đủ hộp thì tiệm có thêm Chồng hộp quà để trang trí.", "target": "hint"}
+		],
 		"hat_cuom": [
 			{"text": "Đính hạt cườm: kéo sợi chỉ từ một hạt sang hạt cùng màu, đi qua các ô cạnh nhau.", "target": "board"},
 			{"text": "Các sợi không được cắt nhau, và phải phủ kín cả miếng vải mới xong. Đi đè lên sợi khác thì sợi kia bị cắt."},

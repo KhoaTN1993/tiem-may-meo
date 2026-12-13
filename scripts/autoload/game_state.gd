@@ -513,6 +513,16 @@ func add_bracelets(n: int) -> void:
 	_commit()
 
 
+## Tổng số hộp quà đã gói (Gói quà), để nhận Chồng hộp quà ở màn Trang trí.
+func gifts_total() -> int:
+	return int(corner_state.get("gifts_total", 0))
+
+
+func add_gifts(n: int) -> void:
+	corner_state["gifts_total"] = gifts_total() + maxi(n, 0)
+	_commit()
+
+
 ## Cúc đẹp (từ Ghép cúc áo) đang giữ: mỗi chiếc làm đơn may sau đó được trả thêm.
 func fancy_buttons() -> int:
 	return int(corner_state.get("fancy_buttons", 0))
@@ -678,10 +688,11 @@ func shown_decor() -> Array:
 	return (decor_state.get("shown", []) as Array).duplicate()
 
 
-## Đồ cần gom đủ cúc đẹp (need_buttons) hay vòng cườm (need_bracelets) thì đã đủ chưa. Đồ thường luôn true.
+## Đồ cần gom đủ cúc đẹp (need_buttons), vòng cườm (need_bracelets) hay hộp quà (need_gifts) thì đã đủ chưa. Đồ thường luôn true.
 func decor_ready(id: String) -> bool:
 	var item := Data.decor_item(id)
-	return buttons_total() >= int(item.get("need_buttons", 0)) and bracelets_total() >= int(item.get("need_bracelets", 0))
+	return buttons_total() >= int(item.get("need_buttons", 0)) and bracelets_total() >= int(item.get("need_bracelets", 0)) \
+			and gifts_total() >= int(item.get("need_gifts", 0))
 
 
 ## Mua đồ trang trí: trừ xu, bày luôn. Trả về false nếu đã có hoặc không đủ xu.

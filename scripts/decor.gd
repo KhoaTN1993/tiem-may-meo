@@ -74,7 +74,9 @@ func _card(item: Dictionary) -> PanelContainer:
 		var need := int(item.get("need_buttons", 0))
 		var label := "Mua: %d xu" % price if price > 0 else "Nhận và bày ra"
 		if not GameState.decor_ready(id):
-			if int(item.get("need_bracelets", 0)) > 0:
+			if int(item.get("need_gifts", 0)) > 0:
+				label = "Gói hộp quà: %d/%d" % [GameState.gifts_total(), int(item.get("need_gifts", 0))]
+			elif int(item.get("need_bracelets", 0)) > 0:
 				label = "Đính vòng cườm: %d/%d" % [GameState.bracelets_total(), int(item.get("need_bracelets", 0))]
 			else:
 				label = "Gom cúc đẹp: %d/%d" % [GameState.buttons_total(), need]

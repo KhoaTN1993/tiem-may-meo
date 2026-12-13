@@ -220,7 +220,7 @@ func note_corner(type: String, value: int) -> Array:
 			continue
 		var n := int(t.get("n", 1))
 		var now := int(t.get("progress", 0))
-		var next := maxi(now, value) if type in ["xau_kim", "thu_thach", "ghep_vai", "ghep_cuc", "tim_do", "hat_cuom"] else now + value
+		var next := maxi(now, value) if type in ["xau_kim", "thu_thach", "ghep_vai", "ghep_cuc", "tim_do", "hat_cuom", "goi_qua"] else now + value
 		t["progress"] = mini(next, n)
 		if is_done(t):
 			done.append(str(t.get("text", "")))

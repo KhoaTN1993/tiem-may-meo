@@ -74,6 +74,7 @@ func _run() -> void:
 	await _test_buttons()
 	await _test_lost_items()
 	await _test_beads()
+	await _test_gift()
 	await _test_help()
 	_test_corner_perks()
 	_test_reset()
@@ -84,7 +85,7 @@ func _test_all_scenes() -> void:
 	GameState.ensure_demo_order()
 	var scenes := [
 		"res://scenes/main_menu.tscn", "res://scenes/game_corner.tscn", "res://scenes/shop.tscn",
-		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn", "res://scenes/corner/ghep_vai.tscn", "res://scenes/corner/ghep_cuc.tscn", "res://scenes/corner/tim_do.tscn", "res://scenes/corner/hat_cuom.tscn",
+		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn", "res://scenes/corner/ghep_vai.tscn", "res://scenes/corner/ghep_cuc.tscn", "res://scenes/corner/tim_do.tscn", "res://scenes/corner/hat_cuom.tscn", "res://scenes/corner/goi_qua.tscn",
 		"res://scenes/order_select.tscn", "res://scenes/minigame_runner.tscn", "res://scenes/fitting_room.tscn",
 		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn",
 		"res://scenes/story_book.tscn", "res://scenes/free_tryon.tscn", "res://scenes/visit_shop.tscn",
@@ -1028,3 +1029,53 @@ func _test_beads() -> void:
 	check(not GameState.decor_ready("rem_cuom"), "chưa đủ vòng cườm thì chưa nhận Rèm hạt cườm")
 	GameState.add_bracelets(12)
 	check(GameState.decor_ready("rem_cuom") and GameState.buy_decor("rem_cuom"), "đủ 12 vòng cườm thì nhận Rèm hạt cườm")
+
+
+## Gói quà: hướng dẫn, chạm xoay ô bằng chuột, gợi ý, xong hộp tính vào Chồng hộp quà, hết giờ hỏi quảng cáo.
+func _test_gift() -> void:
+	GameState.guide_seen = []
+	var g: Control = await _open("res://scenes/corner/goi_qua.tscn")
+	check(_tuts(g).size() == 1 and not g.running, "Gói quà lần đầu: ông chủ hướng dẫn trước khi chơi")
+	for t: Node in _tuts(g):
+		(t as Tutorial)._close()
+	await _frames(4)
+	var b: RibbonBoard = g.board
+	check(g.running and b.w == 4 and b.h == 4 and not b.is_done(), "hộp đầu 4x4, ruy băng còn rối")
+	var v = g.view
+	# Chạm một ô sai bằng sự kiện chuột như ngón tay thật: ô đó xoay 90 độ.
+	var c := b.hint_cell()
+	var m0 := b.mask(c)
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = v.center(c)
+	v._gui_input(press)
+	check(b.mask(c) == RibbonBoard.rotate_mask(m0, 1), "chạm ô: khúc ruy băng xoay 90 độ")
+	check(g.hints_left == 1, "mỗi hộp có 1 lần gợi ý")
+	var wrong := b.wrong_count()
+	g.use_hint()
+	check(g.hints_left == 0 and b.wrong_count() == wrong - 1 and g.hint_button.disabled, "gợi ý xoay đúng một ô, hết lượt gợi ý")
+	var before := GameState.gifts_total()
+	for y in b.h:
+		for x in b.w:
+			var cc := Vector2i(x, y)
+			for i in b.taps_needed(cc):
+				var tap := InputEventMouseButton.new()
+				tap.button_index = MOUSE_BUTTON_LEFT
+				tap.pressed = true
+				tap.position = v.center(cc)
+				v._gui_input(tap)
+	check(g.done == 1 and GameState.gifts_total() == before + 1, "ruy băng liền về nơ: gói xong một hộp")
+	await get_tree().create_timer(1.5).timeout
+	await _frames()
+	check(g.board != b and g.board.w == 5 and not g.board.is_done(), "hộp sau to hơn (5x5)")
+	g.time_left = 0.01
+	await _frames(3)
+	check(_dialogs(g).size() == 1, "hết giờ: hỏi xem quảng cáo thêm giờ")
+	_press(g, "Thôi")
+	await _frames(3)
+	check(GameState.corner_best("goi_qua") == 1, "hết lượt: kỷ lục 1 hộp")
+	await _close(g)
+	check(not GameState.decor_ready("chong_qua"), "chưa đủ hộp quà thì chưa nhận Chồng hộp quà")
+	GameState.add_gifts(10)
+	check(GameState.decor_ready("chong_qua") and GameState.buy_decor("chong_qua"), "gói đủ 10 hộp thì nhận Chồng hộp quà")

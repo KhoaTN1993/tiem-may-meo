@@ -17,6 +17,7 @@ func _initialize() -> void:
 	_test_button_board()
 	_test_clutter()
 	_test_bead_board()
+	_test_ribbon_board()
 	print("--- %d checks, %d failures, %d ms ---" % [checks, failures, Time.get_ticks_msec() - t0])
 	quit(1 if failures > 0 else 0)
 
@@ -251,6 +252,70 @@ func _test_clutter() -> void:
 	for i: int in a.targets():
 		a.find(i)
 	check(a.is_done(), "tìm hết thì xong bàn")
+
+
+func _test_ribbon_board() -> void:
+	for spec: Array in [[4, 4], [5, 6], [7, 7], [8, 8]]:
+		for k in 15:
+			var b := RibbonBoard.generate(spec[0], spec[1], 500 + k)
+			# Lời giải: mọi khúc nối khít, không chĩa ra mép, liền một dải (cây khung nên số cạnh = số ô − 1).
+			var ok := true
+			var links := 0
+			for y in b.h:
+				for x in b.w:
+					var c := Vector2i(x, y)
+					var m := b.mask_solution(c)
+					if m == 0:
+						ok = false
+					for d: int in RibbonBoard.DIRS:
+						if m & d:
+							var n: Vector2i = c + RibbonBoard.STEP[d]
+							if not b.in_board(n) or (b.mask_solution(n) & RibbonBoard.opposite(d)) == 0:
+								ok = false
+							links += 1
+			check(ok and links / 2 == b.cells() - 1, "nắp %dx%d: lời giải nối khít thành một dải (seed %d)" % [spec[0], spec[1], k])
+			check(not b.is_done() and b.wrong_count() * 2 >= b.cells(), "nắp %dx%d: lúc đầu xoay lộn ít nhất nửa số ô (seed %d)" % [spec[0], spec[1], k])
+			# Chạm đủ số lần cần ở từng ô thì xong.
+			for y in b.h:
+				for x in b.w:
+					var c := Vector2i(x, y)
+					for t in b.taps_needed(c):
+						b.rotate(c)
+			check(b.is_done() and b.wrong_count() == 0 and b.loose_ends() == 0, "nắp %dx%d: xoay đúng từng ô thì xong (seed %d)" % [spec[0], spec[1], k])
+	var a := RibbonBoard.generate(6, 6, 42)
+	var a2 := RibbonBoard.generate(6, 6, 42)
+	check(a.solution == a2.solution and a.turns == a2.turns, "cùng seed thì cùng nắp hộp")
+	check(a.bow == Vector2i(3, 3), "nơ ở giữa nắp")
+	var c0 := Vector2i(1, 2)
+	var m0 := a.mask(c0)
+	for i in 4:
+		a.rotate(c0)
+	check(a.mask(c0) == m0 and not a.rotate(Vector2i(-1, 0)), "xoay 4 lần về như cũ, ô ngoài nắp không xoay")
+	check(RibbonBoard.rotate_mask(RibbonBoard.UP, 1) == RibbonBoard.RIGHT and RibbonBoard.rotate_mask(RibbonBoard.LEFT | RibbonBoard.UP, 1) == (RibbonBoard.UP | RibbonBoard.RIGHT), "xoay theo chiều kim đồng hồ")
+	# Gợi ý: mỗi lần sửa một ô, gần nơ trước, tới khi xong.
+	var guard := 0
+	var near_first := true
+	var last_d := -1
+	while not a.is_done() and guard < 100:
+		guard += 1
+		var hc := a.hint_cell()
+		var dist := absi(hc.x - a.bow.x) + absi(hc.y - a.bow.y)
+		if dist < last_d:
+			near_first = false
+		last_d = dist
+		a.fix(hc)
+	check(a.is_done() and guard <= 36 and near_first, "gợi ý lần lượt sửa từ ô gần nơ ra xa tới khi gói xong")
+	check(a.hint_cell() == Vector2i(-1, -1) and not a.fix(Vector2i(0, 0)), "xong rồi thì hết ô để gợi ý")
+	# Một nắp làm tay 2x2: chữ U quanh nơ, một ô xoay lệch thì còn đầu hở.
+	var u := RibbonBoard.new()
+	u.w = 2
+	u.h = 2
+	u.bow = Vector2i(1, 1)
+	u.solution = [RibbonBoard.RIGHT | RibbonBoard.DOWN, RibbonBoard.LEFT, RibbonBoard.UP | RibbonBoard.RIGHT, RibbonBoard.LEFT]
+	u.turns = [0, 0, 0, 0]
+	check(u.is_done() and u.lit().size() == 4, "nắp 2x2 đúng: liền một dải về nơ")
+	u.rotate(Vector2i(1, 0))
+	check(not u.is_done() and u.loose_ends() > 0 and not u.lit().has(Vector2i(1, 0)), "xoay lệch một ô: có đầu hở, ô đó không nối về nơ")
 
 
 func _test_bead_board() -> void:
