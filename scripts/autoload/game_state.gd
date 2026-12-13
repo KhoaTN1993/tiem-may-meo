@@ -503,6 +503,16 @@ func add_retry_tickets(n: int) -> int:
 	return retry_tickets() - before
 
 
+## Tổng số vòng cườm đã đính (Đính hạt cườm), để nhận Rèm hạt cườm ở màn Trang trí.
+func bracelets_total() -> int:
+	return int(corner_state.get("bracelets_total", 0))
+
+
+func add_bracelets(n: int) -> void:
+	corner_state["bracelets_total"] = bracelets_total() + maxi(n, 0)
+	_commit()
+
+
 ## Cúc đẹp (từ Ghép cúc áo) đang giữ: mỗi chiếc làm đơn may sau đó được trả thêm.
 func fancy_buttons() -> int:
 	return int(corner_state.get("fancy_buttons", 0))
@@ -668,9 +678,10 @@ func shown_decor() -> Array:
 	return (decor_state.get("shown", []) as Array).duplicate()
 
 
-## Đồ cần gom đủ cúc đẹp (need_buttons) thì đã đủ chưa. Đồ thường luôn true.
+## Đồ cần gom đủ cúc đẹp (need_buttons) hay vòng cườm (need_bracelets) thì đã đủ chưa. Đồ thường luôn true.
 func decor_ready(id: String) -> bool:
-	return buttons_total() >= int(Data.decor_item(id).get("need_buttons", 0))
+	var item := Data.decor_item(id)
+	return buttons_total() >= int(item.get("need_buttons", 0)) and bracelets_total() >= int(item.get("need_bracelets", 0))
 
 
 ## Mua đồ trang trí: trừ xu, bày luôn. Trả về false nếu đã có hoặc không đủ xu.

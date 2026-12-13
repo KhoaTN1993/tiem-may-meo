@@ -12,6 +12,7 @@ const GAMES: Array[Dictionary] = [
 	{"id": "ghep_vai", "name": "Ghép mảnh vải", "desc": "Ghép mảnh vải vụn kín tấm chăn trước khi hết giờ", "scene": "res://scenes/corner/ghep_vai.tscn", "color": UI.GREEN},
 	{"id": "ghep_cuc", "name": "Ghép cúc áo", "desc": "Đổi chỗ cúc để có hàng 3 cúc cùng loại, gom đủ cúc cho khách", "scene": "res://scenes/corner/ghep_cuc.tscn", "color": UI.GOLD},
 	{"id": "tim_do", "name": "Tìm đồ thất lạc", "desc": "Tìm các món đồ lẫn trên bàn may bừa bộn", "scene": "res://scenes/corner/tim_do.tscn", "color": UI.BLUE},
+	{"id": "hat_cuom", "name": "Đính hạt cườm", "desc": "Nối hạt cùng màu bằng sợi chỉ, phủ kín miếng vải", "scene": "res://scenes/corner/hat_cuom.tscn", "color": UI.PINK},
 	{"id": "sap_co", "name": "Trò mới", "desc": "Sắp có", "scene": "", "color": UI.GREY},
 ]
 
@@ -93,6 +94,12 @@ func _desc(g: Dictionary) -> String:
 			return line
 		"tim_do":
 			return "%s\nKỷ lục %d bàn · Phiếu làm lại: %d (bước may chưa đạt thì làm lại)" % [g["desc"], GameState.corner_best("tim_do"), GameState.retry_tickets()]
+		"hat_cuom":
+			var line2 := "%s\nKỷ lục %d miếng · Tặng vòng cườm cho khách quen" % [g["desc"], GameState.corner_best("hat_cuom")]
+			if not GameState.decor_owned("rem_cuom"):
+				var need := int(Data.decor_item("rem_cuom").get("need_bracelets", 12))
+				line2 += " · Rèm cườm %d/%d" % [mini(GameState.bracelets_total(), need), need]
+			return line2
 		"nho_so_do":
 			return "%s\nKỷ lục %d khách · Thêm điểm thân thiết với khách quen" % [g["desc"], GameState.corner_best("nho_so_do")]
 	return str(g["desc"])

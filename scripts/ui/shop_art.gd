@@ -133,6 +133,8 @@ static func draw_decor(ci: Control, s: Vector2, fy: float, decor: Array) -> void
 			var p := pts[i]
 			ci.draw_circle(p + Vector2(0, 12), 16, Color(bulbs[i % 4], 0.25))
 			ci.draw_circle(p + Vector2(0, 12), 8, bulbs[i % 4])
+	if decor.has("rem_cuom"):
+		_bead_curtain(ci, Rect2(s.x * 0.44, 200, s.x * 0.3, 300))
 	if decor.has("lantern"):
 		for lx: float in [s.x * 0.36, s.x * 0.62]:
 			_lantern(ci, Vector2(lx, 0), 200.0)
@@ -194,6 +196,23 @@ static func draw_counter(ci: Control, fy: float, height: float, decor: Array = [
 		_button_jar(ci, Vector2(285, fy - 250))
 	if decor.has("kitten"):
 		_kitten(ci, Vector2(470, fy - 250))
+
+
+## Rèm hạt cườm (đồ trang trí "rem_cuom"): các chuỗi hạt nhiều màu buông hai bên cửa sổ r.
+static func _bead_curtain(ci: Control, r: Rect2) -> void:
+	var cols: Array[Color] = [Color("#e85d8a"), Color("#4f9ad6"), Color("#f2b632"), Color("#4caf6a"), Color("#8f5bd1"), Color("#3fbfb0")]
+	ci.draw_line(Vector2(r.position.x - 40, r.position.y - 14), Vector2(r.end.x + 40, r.position.y - 14), Color("#8a5a33"), 8.0)
+	for side in 2:
+		for i in 5:
+			var x := r.position.x - 30 + i * 16 if side == 0 else r.end.x - 34 + i * 16
+			var hang := r.size.y * (0.55 + 0.09 * (i if side == 0 else 4 - i))
+			ci.draw_line(Vector2(x, r.position.y - 14), Vector2(x, r.position.y + hang), Color(1, 1, 1, 0.6), 1.5)
+			var n := int(hang / 20.0)
+			for k in n:
+				var p := Vector2(x, r.position.y + 4 + k * 20)
+				var c := cols[(i + k + side * 2) % cols.size()]
+				ci.draw_circle(p, 6.5, c)
+				ci.draw_circle(p - Vector2(2, 2), 2.2, Color(1, 1, 1, 0.7))
 
 
 ## Lọ thủy tinh đựng cúc (đồ trang trí "lo_cuc"), đáy lọ đặt tại base.
