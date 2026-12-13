@@ -16,6 +16,7 @@ func _initialize() -> void:
 	_test_quilt()
 	_test_button_board()
 	_test_clutter()
+	_test_bead_board()
 	print("--- %d checks, %d failures, %d ms ---" % [checks, failures, Time.get_ticks_msec() - t0])
 	quit(1 if failures > 0 else 0)
 
@@ -250,3 +251,62 @@ func _test_clutter() -> void:
 	for i: int in a.targets():
 		a.find(i)
 	check(a.is_done(), "tìm hết thì xong bàn")
+
+
+func _test_bead_board() -> void:
+	for spec: Array in [[5, 5, 4], [6, 6, 6], [7, 7, 7], [8, 8, 8]]:
+		for k in 15:
+			var b := BeadBoard.generate(spec[0], spec[1], spec[2], 300 + k)
+			check(b.colors() == spec[2], "miếng %dx%d có %d màu (seed %d)" % [spec[0], spec[1], spec[2], k])
+			# Lời giải phủ kín, không trùng ô, mỗi sợi đi qua ô cạnh nhau và dài ít nhất 3.
+			var seen := {}
+			var ok := true
+			for p: Array in b.solution:
+				if p.size() < 3:
+					ok = false
+				for i in p.size():
+					var c: Vector2i = p[i]
+					if seen.has(c) or not b.in_board(c):
+						ok = false
+					seen[c] = true
+					if i > 0:
+						var d: Vector2i = c - (p[i - 1] as Vector2i)
+						if absi(d.x) + absi(d.y) != 1:
+							ok = false
+			check(ok and seen.size() == spec[0] * spec[1], "lời giải hợp lệ và phủ kín vải (%dx%d seed %d)" % [spec[0], spec[1], k])
+			# Đi theo lời giải bằng start/extend thì xong miếng.
+			for ci in b.colors():
+				var p: Array = b.solution[ci]
+				b.start(p[0])
+				for i in range(1, p.size()):
+					b.extend(ci, p[i])
+			check(b.is_done(), "đi theo lời giải thì xong miếng (%dx%d seed %d)" % [spec[0], spec[1], k])
+	var a := BeadBoard.generate(6, 6, 5, 42)
+	var a2 := BeadBoard.generate(6, 6, 5, 42)
+	check(a.ends == a2.ends and a.solution == a2.solution, "cùng seed ra cùng miếng hạt cườm")
+	# Luật kéo chỉ trên miếng dựng tay 3x3, hai màu: màu 0 ở hàng trên, màu 1 vòng qua 6 ô dưới.
+	var b := BeadBoard.new()
+	b.w = 3
+	b.h = 3
+	b.ends = [[Vector2i(0, 0), Vector2i(2, 0)], [Vector2i(0, 1), Vector2i(0, 2)]]
+	b.solution = [[Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)],
+			[Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(2, 2), Vector2i(1, 2), Vector2i(0, 2)]]
+	check(b.start(Vector2i(1, 1)) == -1, "chạm ô trống không bắt đầu được")
+	check(b.start(Vector2i(0, 0)) == 0, "chạm hạt thì kéo sợi màu đó")
+	check(not b.extend(0, Vector2i(2, 0)), "không nhảy qua ô không cạnh nhau")
+	check(b.extend(0, Vector2i(1, 0)) and b.extend(0, Vector2i(1, 1)), "kéo qua ô trống")
+	check(not b.extend(0, Vector2i(0, 2)), "không kéo sang ô chéo")
+	check(b.extend(0, Vector2i(1, 0)) and (b.paths[0] as Array).size() == 2, "lùi về ô cũ thì cắt bớt sợi")
+	check(b.extend(0, Vector2i(2, 0)) and b.is_joined(0) and b.connected_count() == 1, "nối hai hạt cùng màu")
+	check(not b.extend(0, Vector2i(2, 1)), "sợi đã nối thì không kéo dài thêm")
+	check(b.start(Vector2i(0, 2)) == 1 and b.extend(1, Vector2i(1, 2)) and b.extend(1, Vector2i(1, 1)), "kéo sợi thứ hai qua ô trống")
+	check(b.extend(1, Vector2i(1, 0)), "đi đè lên sợi khác được")
+	check(b.path_at(Vector2i(1, 0)) == 1 and not b.is_joined(0) and (b.paths[0] as Array).size() == 1, "đi đè sợi khác thì sợi kia bị cắt")
+	check(not b.extend(1, Vector2i(0, 0)), "không đi qua hạt màu khác")
+	b.clear()
+	check(b.hint_color() == 0 and b.reveal(0) and b.is_joined(0), "gợi ý đặt sẵn một sợi đúng")
+	b.reveal(1)
+	check(b.is_done(), "gợi ý hết thì xong miếng")
+	b.paths[1] = [Vector2i(0, 1), Vector2i(0, 2)]
+	check(b.connected_count() == 2 and not b.is_done(), "nối đủ mà chưa kín vải thì chưa xong")
+	check(b.hint_color() == 1, "chưa kín vải thì gợi ý sợi đi khác lời giải")

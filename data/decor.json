@@ -6,6 +6,7 @@
 		{"id": "wallpaper_mint", "name": "Giấy dán tường bạc hà", "description": "Đổi tường hồng sang màu xanh bạc hà dịu mắt.", "price": 350},
 		{"id": "kitten", "name": "Mèo con ngủ trên quầy", "description": "Một bé mèo con cuộn tròn ngủ cạnh máy may.", "price": 400},
 		{"id": "lo_cuc", "name": "Lọ cúc đẹp", "description": "Lọ thủy tinh đầy cúc đủ màu đặt trên quầy. Gom đủ cúc đẹp ở trò Ghép cúc áo thì được nhận.", "price": 0, "need_buttons": 20},
+		{"id": "rem_cuom", "name": "Rèm hạt cườm", "description": "Những chuỗi hạt cườm lấp lánh treo cạnh cửa sổ. Đính đủ vòng cườm ở trò Đính hạt cườm thì được nhận.", "price": 0, "need_bracelets": 12},
 		{"id": "lantern", "name": "Đèn lồng đỏ", "description": "Hai chiếc đèn lồng treo trước cửa sổ.", "price": 250, "tet": true},
 		{"id": "couplets", "name": "Câu đối đỏ", "description": "Đôi câu đối dán hai bên cửa tiệm.", "price": 200, "tet": true},
 		{"id": "peach", "name": "Bình hoa đào", "description": "Cành đào hồng cắm bình đặt trước cửa sổ.", "price": 300, "tet": true},

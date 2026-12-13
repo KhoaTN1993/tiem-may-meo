@@ -73,6 +73,7 @@ func _run() -> void:
 	await _test_patchwork()
 	await _test_buttons()
 	await _test_lost_items()
+	await _test_beads()
 	await _test_help()
 	_test_corner_perks()
 	_test_reset()
@@ -83,7 +84,7 @@ func _test_all_scenes() -> void:
 	GameState.ensure_demo_order()
 	var scenes := [
 		"res://scenes/main_menu.tscn", "res://scenes/game_corner.tscn", "res://scenes/shop.tscn",
-		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn", "res://scenes/corner/ghep_vai.tscn", "res://scenes/corner/ghep_cuc.tscn", "res://scenes/corner/tim_do.tscn",
+		"res://scenes/corner/ui_do.tscn", "res://scenes/corner/xau_kim.tscn", "res://scenes/corner/nho_so_do.tscn", "res://scenes/corner/thu_thach.tscn", "res://scenes/corner/ghep_vai.tscn", "res://scenes/corner/ghep_cuc.tscn", "res://scenes/corner/tim_do.tscn", "res://scenes/corner/hat_cuom.tscn",
 		"res://scenes/order_select.tscn", "res://scenes/minigame_runner.tscn", "res://scenes/fitting_room.tscn",
 		"res://scenes/upgrades.tscn", "res://scenes/decor.tscn", "res://scenes/regulars.tscn",
 		"res://scenes/story_book.tscn", "res://scenes/free_tryon.tscn", "res://scenes/visit_shop.tscn",
@@ -970,3 +971,60 @@ func _test_lost_items() -> void:
 	GameState.corner_state["retry_tickets"] = 4
 	check(GameState.add_retry_tickets(3) == 1 and GameState.retry_tickets() == 5, "phiếu làm lại giữ tối đa 5")
 	GameState.corner_state["retry_tickets"] = 0
+
+
+## Đính hạt cườm: hướng dẫn, kéo chỉ bằng chuột, gợi ý, xong miếng tặng vòng cườm, hết giờ hỏi quảng cáo, Rèm hạt cườm.
+func _test_beads() -> void:
+	GameState.guide_seen = []
+	var keep_friends: Dictionary = GameState.friends_state.duplicate(true)
+	var g: Control = await _open("res://scenes/corner/hat_cuom.tscn")
+	check(_tuts(g).size() == 1 and not g.running, "Đính hạt cườm lần đầu: ông chủ hướng dẫn trước khi chơi")
+	for t: Node in _tuts(g):
+		(t as Tutorial)._close()
+	await _frames(4)
+	var b: BeadBoard = g.board
+	check(g.running and b.w == 5 and b.colors() == 4, "miếng đầu 5x5, 4 màu")
+	var v = g.view
+	# Kéo sợi màu 0 theo lời giải bằng sự kiện chuột như ngón tay thật.
+	var sol: Array = b.solution[0]
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = v.center(sol[0])
+	v._gui_input(press)
+	var last: Vector2i = sol[sol.size() - 1]
+	for i in range(1, sol.size()):
+		var mv := InputEventMouseMotion.new()
+		mv.position = v.center(sol[i])
+		v._gui_input(mv)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = v.center(last)
+	v._gui_input(up)
+	check(b.is_joined(0) and b.connected_count() == 1, "kéo chỉ theo các ô: nối được hai hạt màu đầu")
+	check(g.hints_left == 1, "mỗi miếng có 1 lần gợi ý")
+	g.use_hint()
+	check(g.hints_left == 0 and b.connected_count() == 2 and g.hint_button.disabled, "gợi ý đặt sẵn một sợi, hết lượt gợi ý")
+	var before := GameState.bracelets_total()
+	for k in b.colors():
+		b.reveal(k)
+	g.on_changed(true)
+	check(g.done == 1 and GameState.bracelets_total() == before + 1 and g._gift_count() == 1, "xong miếng: thành một vòng cườm tặng khách quen")
+	await get_tree().create_timer(1.5).timeout
+	await _frames()
+	check(g.board != b and g.board.colors() == 5, "miếng sau có 5 màu")
+	var cid: String = g.gifts.keys()[0]
+	var pts := Friends.points(cid)
+	g.time_left = 0.01
+	await _frames(3)
+	check(_dialogs(g).size() == 1, "hết giờ: hỏi xem quảng cáo thêm giờ")
+	_press(g, "Thôi")
+	await _frames(3)
+	check(GameState.corner_best("hat_cuom") == 1 and Friends.points(cid) == pts + 1, "hết lượt: kỷ lục 1 miếng, khách quen thêm 1 điểm thân thiết")
+	await _close(g)
+	# Trả lại điểm thân thiết như cũ để chuyện lên tim không chen vào các kiểm tra sau.
+	GameState.friends_state = keep_friends
+	check(not GameState.decor_ready("rem_cuom"), "chưa đủ vòng cườm thì chưa nhận Rèm hạt cườm")
+	GameState.add_bracelets(12)
+	check(GameState.decor_ready("rem_cuom") and GameState.buy_decor("rem_cuom"), "đủ 12 vòng cườm thì nhận Rèm hạt cườm")

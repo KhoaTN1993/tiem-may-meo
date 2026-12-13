@@ -26,6 +26,11 @@
 			{"text": "Danh sách bên dưới là các món cần tìm. Thấy món nào trên bàn thì chạm vào nó. Chạm nhầm thì mất vài giây.", "target": "table"},
 			{"text": "Tìm đủ một bàn được xu và một phiếu làm lại: bước may ở tiệm chưa đạt thì làm lại không cần xem quảng cáo. Lâu không thấy món nào thì sẽ có món khẽ lấp lánh gợi ý."}
 		],
+		"hat_cuom": [
+			{"text": "Đính hạt cườm: kéo sợi chỉ từ một hạt sang hạt cùng màu, đi qua các ô cạnh nhau.", "target": "board"},
+			{"text": "Các sợi không được cắt nhau, và phải phủ kín cả miếng vải mới xong. Đi đè lên sợi khác thì sợi kia bị cắt."},
+			{"text": "Bí quá thì bấm Gợi ý, tôi đặt sẵn một sợi cho. Mỗi miếng xong thành một vòng cườm, tôi tặng khách quen để họ thêm thân với tiệm.", "target": "hint"}
+		],
 		"ghep_vai": [
 			{"text": "Ghép mảnh vải: kéo mảnh vải vụn ở khay đặt vào khung, ghép kín cả tấm chăn trước khi hết giờ.", "target": "board"},
 			{"text": "Chạm một mảnh ở khay để xoay. Chạm mảnh trên khung để nhấc về khay.", "target": "tray"},

@@ -180,5 +180,27 @@
 		"coins_per_table": 6,
 		"tickets_per_run": 2,
 		"ticket_cap": 5
+	},
+	"hat_cuom": {
+		"_ghi_chu": "Đính hạt cườm: kéo sợi chỉ nối hai hạt cùng màu, các sợi không cắt nhau và phải phủ kín miếng vải. Miếng thứ k (đếm từ 0) dùng boards[k] = [số cột, số hàng, số màu]; hết danh sách thì giữ dòng cuối. Mỗi sợi dài ít nhất min_len ô. Giờ = seconds_per_cell × số ô × (1 − time_step×k), không ít hơn time_min. Mỗi miếng có hints_per_board lần gợi ý (đặt sẵn một sợi đúng). Hết giờ: xem quảng cáo thêm extra_seconds giây (một lần mỗi lượt). Mỗi miếng xong được coins_per_board xu và một vòng cườm tặng khách quen ít điểm thân thiết nhất (mỗi vòng friend_points điểm, tối đa bracelets_per_run vòng mỗi lượt). Gom đủ need_bracelets ở data/decor.json thì nhận Rèm hạt cườm.",
+		"boards": [
+			[5, 5, 4],
+			[5, 5, 5],
+			[6, 6, 5],
+			[6, 6, 6],
+			[7, 7, 6],
+			[7, 7, 7],
+			[8, 8, 7],
+			[8, 8, 8]
+		],
+		"min_len": 3,
+		"seconds_per_cell": 2.2,
+		"time_step": 0.05,
+		"time_min": 0.6,
+		"hints_per_board": 1,
+		"extra_seconds": 20,
+		"coins_per_board": 6,
+		"bracelets_per_run": 3,
+		"friend_points": 1
 	}
 }
