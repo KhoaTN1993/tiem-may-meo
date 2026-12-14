@@ -21,5 +21,18 @@
 		"unlock_three_star": 5
 	},
 	"_ghi_chu_menu": "Màn đầu mở dần theo số đơn đã may xong (total_served): việc hôm nay, sổ tay, góc trò chơi. Đặt 0 để luôn hiện.",
-	"menu_unlock": {"daily": 1, "book": 1, "corner": 3}
+	"menu_unlock": {"daily": 1, "book": 1, "corner": 0},
+	"_ghi_chu_game_unlock": "Trò nhỏ ở Góc trò chơi mở dần theo số khách đã may xong (at). Mua gói Trọn bộ thì mở hết. Thứ tự ở đây là thứ tự mở.",
+	"game_unlock": [
+		{"id": "ke_chi", "name": "Kệ chỉ", "at": 3},
+		{"id": "ui_do", "name": "Ủi đồ", "at": 4},
+		{"id": "xau_kim", "name": "Xâu kim", "at": 5},
+		{"id": "nho_so_do", "name": "Nhớ số đo", "at": 6},
+		{"id": "thu_thach", "name": "Thử thách May và Cắt", "at": 7},
+		{"id": "ghep_vai", "name": "Ghép mảnh vải", "at": 8},
+		{"id": "ghep_cuc", "name": "Ghép cúc áo", "at": 9},
+		{"id": "tim_do", "name": "Tìm đồ thất lạc", "at": 10},
+		{"id": "hat_cuom", "name": "Đính hạt cườm", "at": 11},
+		{"id": "goi_qua", "name": "Gói quà", "at": 12}
+	]
 }

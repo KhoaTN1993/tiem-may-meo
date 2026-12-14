@@ -161,6 +161,9 @@ func _make_task(tpl: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var counts: Array = tpl.get("counts", [1])
 	var n := int(counts[rng.randi_range(0, counts.size() - 1)]) if not counts.is_empty() else 1
 	var type := str(tpl.get("type", ""))
+	# Trò nhỏ chưa mở thì không ra việc cho trò đó.
+	if GameState.game_unlock_at(type) > 0 and not GameState.game_unlocked(type):
+		return {}
 	var param := ""
 	var text := str(tpl.get("text", ""))
 	match type:

@@ -49,6 +49,7 @@ func _ready() -> void:
 	if unlocked("corner"):
 		var corner := _tile(row, "corner", "spool", "Trò chơi", UI.GOLD)
 		corner.pressed.connect(func() -> void: SceneRouter.go("res://scenes/game_corner.tscn"))
+		_badge(corner).visible = GameState.games_unseen() > 0
 	if unlocked("book"):
 		var book := _tile(row, "book", "book", "Sổ tay", UI.PINK)
 		book.pressed.connect(open_book)
@@ -64,7 +65,19 @@ func _ready() -> void:
 		visit.add_theme_color_override(state, UI.GREEN.darkened(0.15))
 	visit.pressed.connect(func() -> void: SceneRouter.go("res://scenes/visit_shop.tscn"))
 	box.add_child(visit)
-	_guide_new_tiles.call_deferred()
+	var version := UI.label("Phiên bản %s" % str(ProjectSettings.get_setting("application/config/version", "")), 28, UI.GREY.darkened(0.2))
+	box.add_child(version)
+	if first and Welcome.enabled and GameState.guide_wants("welcome"):
+		show_welcome.call_deferred()
+	else:
+		_guide_new_tiles.call_deferred()
+
+
+## Lần đầu mở game: giới thiệu ngắn 3 trang, xem xong thì vào tiệm luôn.
+func show_welcome() -> void:
+	Welcome.open(self, func() -> void:
+		if is_inside_tree():
+			SceneRouter.go("res://scenes/shop.tscn"))
 
 
 ## Mục id đã mở chưa (theo số đơn đã may xong).
@@ -121,6 +134,7 @@ func open_book() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 22)
 	var items := [
+		["Giới thiệu nhanh", "welcome", UI.ROSE],
 		["Cách chơi", "help", UI.BLUE],
 		["Sổ truyện", "res://scenes/story_book.tscn", UI.GOLD],
 		["Khách quen", "res://scenes/regulars.tscn", UI.ROSE],
@@ -134,6 +148,8 @@ func open_book() -> void:
 		var path := str(it[1])
 		if path == "help":
 			b.pressed.connect(func() -> void: HelpScreen.open("res://scenes/main_menu.tscn"))
+		elif path == "welcome":
+			b.pressed.connect(func() -> void: Welcome.open(self))
 		else:
 			b.pressed.connect(func() -> void: SceneRouter.go(path))
 		box.add_child(b)

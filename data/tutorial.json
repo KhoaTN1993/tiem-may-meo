@@ -64,7 +64,7 @@
 			{"text": "Sổ tay có truyện của tiệm, sổ khách quen và phòng thử đồ cho mèo.", "target": "book"}
 		],
 		"menu_corner": [
-			{"text": "Góc trò chơi đã mở! Rảnh tay thì chơi Kệ chỉ và các trò nhỏ khác. Xu kiếm được dùng chung cho tiệm.", "target": "corner"}
+			{"text": "Đây là Góc trò chơi. Trò nhỏ mở dần theo số khách bạn may xong: 3 khách mở Kệ chỉ, rồi mỗi khách mở thêm một trò. Xu kiếm được dùng chung cho tiệm.", "target": "corner"}
 		],
 		"shop": [
 			{"text": "Chào bạn! Tôi là ông chủ tiệm may. Hôm nay bạn phụ tôi trông tiệm nhé!"},

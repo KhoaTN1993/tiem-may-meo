@@ -250,6 +250,12 @@ func _show_progress_toast() -> void:
 		else:
 			lines.append("Thân thiết với %s +%d" % [cname, int(g.get("add", 0))])
 	Friends.just_gained.clear()
+	for gname: String in GameState.new_games:
+		lines.append("Mở trò mới: %s! Về màn đầu, chạm Trò chơi để chơi." % gname)
+	GameState.new_games.clear()
+	var nxt := GameState.next_game()
+	if not nxt.is_empty() and int(nxt.get("left", 0)) == 1 and lines.is_empty():
+		lines.append("May thêm 1 khách nữa là mở trò %s." % str(nxt.get("name", "")))
 	var album_line := Album.added_text()
 	Album.just_added = {}
 	if album_line != "":

@@ -12,6 +12,7 @@
 				{"who": "ong_chu", "text": "Nhưng có tin vui: đêm 30 Tết, hội phố tổ chức Đêm hội Áo dài. Tiệm nào được cả phố bình chọn thì được treo Biển Vàng."},
 				{"who": "ong_chu", "text": "Tôi muốn tiệm mình giành Biển Vàng một lần. Bạn giúp tôi nhé?", "mood": "happy"},
 				{"who": "ong_chu", "text": "Đây là cuốn Sổ mẫu thầy tôi để lại, nhiều trang rách mất rồi. Mỗi lần tiệm vượt qua một chuyện khó, ta ghép lại được một trang."},
+				{"who": "ong_chu", "text": "Việc ở tiệm thế này: khách muốn may gì thì mình đo, cắt rồi may đúng như vậy. Khách ưng thì chấm sao và trả xu. Lần đầu tôi chỉ từng bước, đừng lo."},
 				{"who": "ong_chu", "text": "A, có khách! Cậu Bin ở công ty bên cạnh. Ra đón khách thôi!", "mood": "surprised"}
 			],
 			"goals": [

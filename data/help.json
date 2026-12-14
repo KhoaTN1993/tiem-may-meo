@@ -33,6 +33,7 @@
 			"Album ảnh (Sổ tay › Album ảnh): mỗi lần khách nhận đồ, ảnh khách mặc bộ đó tự dán vào album. Mỗi khách một trang, mỗi món khách hay đặt một ô. May lại được sao cao hơn thì ảnh được thay. Đủ ảnh một trang được 100 xu. Chạm ảnh để xem to và lưu về máy."
 		]},
 		{"title": "Góc trò chơi", "color": "blue", "lines": [
+			"Trò nhỏ mở dần theo số khách đã may xong: 3 khách mở Kệ chỉ, sau đó mỗi khách mở thêm một trò. Trò chưa mở có ổ khóa và ghi còn bao nhiêu khách. Mua gói Trọn bộ thì mở hết.",
 			"Kệ chỉ: xếp cuộn chỉ cùng màu lên từng trục. Mỗi màn thắng được một cuộn chỉ màu hiếm; đủ 4 cuộn thì mở màu đó khi chọn màu may đơn, và khách bắt đầu đặt đồ màu hiếm (thưởng thêm xu).",
 			"Ủi đồ: kéo bàn ủi cho phẳng hết nếp trước khi nguội. Được đồ phẳng phiu: đơn may sau khách trả thêm.",
 			"Xâu kim: chạm khi lỗ kim ở ngay trên sợi chỉ. Được cuộn chỉ mới: bước May dễ hơn.",

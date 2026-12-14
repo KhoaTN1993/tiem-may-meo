@@ -1,7 +1,8 @@
 class_name Icon
 extends Control
 ## Biểu tượng vẽ bằng code: "star", "star_empty", "coin", "gear", "heart", "heart_empty",
-## "list" (việc hôm nay), "spool" (cuộn chỉ, Góc trò chơi), "book" (sổ tay), "help" (dấu hỏi).
+## "list" (việc hôm nay), "spool" (cuộn chỉ, Góc trò chơi), "book" (sổ tay), "help" (dấu hỏi),
+## "lock" (ổ khóa, trò chưa mở).
 
 var kind: String = "star"
 
@@ -70,6 +71,14 @@ func _draw() -> void:
 			var font := ThemeDB.fallback_font
 			var fs := int(r * 1.3)
 			draw_string(font, Vector2(c.x - r, c.y + r * 0.45), "?", HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs, Color.WHITE)
+		"lock":
+			var grey := UI.GREY.darkened(0.35)
+			draw_arc(c + Vector2(0, -r * 0.18), r * 0.42, PI, TAU, 16, grey, maxf(3.0, r * 0.18), true)
+			var body := Rect2(c + Vector2(-r * 0.68, -r * 0.2), Vector2(r * 1.36, r * 1.08))
+			draw_rect(body, grey)
+			draw_rect(body.grow(-r * 0.12), UI.GREY.lightened(0.2))
+			draw_circle(c + Vector2(0, r * 0.25), r * 0.15, grey)
+			draw_rect(Rect2(c + Vector2(-r * 0.06, r * 0.25), Vector2(r * 0.12, r * 0.3)), grey)
 		"gear":
 			var col := UI.TEXT
 			for i in 8:

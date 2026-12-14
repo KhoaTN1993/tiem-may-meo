@@ -59,6 +59,8 @@ func _close(node: Node) -> void:
 
 
 func _run() -> void:
+	GameState.all_games_open = true
+	Welcome.enabled = false
 	await _test_all_scenes()
 	await _test_corner()
 	await _test_shared_coins()
@@ -113,7 +115,7 @@ func _test_corner() -> void:
 	GameState.total_served = 0
 	GameState.tutorial_done = false
 	var menu := await _open("res://scenes/main_menu.tscn")
-	check(menu.tiles.keys() == ["settings"], "lần đầu mở: màn đầu chỉ có nút Chơi và Cài đặt")
+	check(menu.tiles.keys() == ["corner", "settings"], "lần đầu mở: màn đầu có nút Chơi, Trò chơi và Cài đặt")
 	check(menu._play.text == "Bắt đầu", "lần đầu mở: nút lớn là Bắt đầu")
 	check(_tuts(menu).is_empty(), "lần đầu mở: chưa chỉ dẫn biểu tượng")
 	await _close(menu)
@@ -141,12 +143,59 @@ func _test_corner() -> void:
 	await _close(menu)
 	GameState.total_served = keep_served
 	GameState.tutorial_done = keep_done
+	await _test_unlocks()
 	var corner := await _open("res://scenes/game_corner.tscn")
 	check(corner.buttons.size() == corner.GAMES.size(), "Góc trò chơi có đủ thẻ trò")
 	check(not corner.buttons["shop"].disabled and not corner.buttons["ke_chi"].disabled, "Tiệm may và Kệ chỉ bấm được")
 	check(not corner.buttons["ui_do"].disabled and not corner.buttons["xau_kim"].disabled, "Ủi đồ và Xâu kim bấm được")
 	check(not corner.buttons["nho_so_do"].disabled and corner.buttons["sap_co"].disabled, "Nhớ số đo bấm được, ô sắp có thì chưa")
 	await _close(corner)
+
+
+## Giới thiệu lần đầu và trò nhỏ mở dần theo số khách.
+func _test_unlocks() -> void:
+	var keep_served := GameState.total_served
+	var keep_done := GameState.tutorial_done
+	var keep_seen: Array = GameState.guide_seen.duplicate()
+	GameState.all_games_open = false
+	Welcome.enabled = true
+	GameState.total_served = 0
+	GameState.tutorial_done = false
+	GameState.guide_seen = []
+	var menu := await _open("res://scenes/main_menu.tscn")
+	await _frames(2)
+	var ws := menu.find_children("*", "Welcome", true, false)
+	check(ws.size() == 1, "lần đầu mở game: hiện giới thiệu")
+	if ws.size() == 1:
+		var w: Welcome = ws[0]
+		check(w.page_text(2).contains("10 trò") and w.page_text(2).contains("3 khách"), "trang 3 nói có bao nhiêu trò và cách mở")
+		w.next()
+		w.next()
+		check(w.page == 2 and w.next_button.text == "Bắt đầu thôi!" and not w.skip_button.visible, "trang cuối có nút Bắt đầu")
+		w.close()
+		check(not GameState.guide_wants("welcome"), "xem xong giới thiệu thì không tự mở lại")
+	await _close(menu)
+	check(not GameState.game_unlocked("ke_chi") and GameState.next_game().get("id") == "ke_chi" and int(GameState.next_game().get("left", 0)) == 3, "chưa may khách nào: trò đầu cần 3 khách")
+	GameState.total_served = 4
+	check(GameState.game_unlocked("ke_chi") and GameState.game_unlocked("ui_do") and not GameState.game_unlocked("xau_kim"), "4 khách: mở Kệ chỉ và Ủi đồ")
+	var c: Control = await _open("res://scenes/game_corner.tscn")
+	check(not c.buttons["ui_do"].disabled and c.buttons["xau_kim"].disabled and str(c.buttons["xau_kim"].text).contains("5 khách"), "trò chưa mở có khóa và ghi số khách cần")
+	check(c.next_label.text.contains("Xâu kim") and c.next_label.text.contains("1 khách"), "ghi trò tiếp theo và còn bao nhiêu khách")
+	check(GameState.games_unseen() == 0, "vào Góc trò chơi thì hết chấm đỏ")
+	await _close(c)
+	GameState.order = {}
+	GameState.ensure_demo_order()
+	GameState.new_games.clear()
+	var res := GameState.finish_order()
+	if not bool(res.get("left", false)):
+		check(GameState.new_games == ["Xâu kim"] and GameState.games_unseen() == 1, "may xong khách thứ 5: báo mở Xâu kim")
+	GameState.new_games.clear()
+	GameState.clear_order()
+	GameState.total_served = keep_served
+	GameState.tutorial_done = keep_done
+	GameState.guide_seen = keep_seen
+	GameState.all_games_open = true
+	Welcome.enabled = false
 
 
 func _test_shared_coins() -> void:
