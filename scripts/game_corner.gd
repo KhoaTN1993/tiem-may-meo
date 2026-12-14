@@ -20,6 +20,7 @@ const GAMES: Array[Dictionary] = [
 var buttons: Dictionary = {}   ## id -> Button, để kiểm tra
 var descs: Dictionary = {}     ## id -> Label mô tả, để cập nhật lượt sau khi mua
 var full_button: Button        ## nút mua gói Trọn bộ (chỉ hiện khi cửa hàng dùng được và chưa mua)
+var next_label: Label          ## dòng "Trò tiếp theo ..."
 
 ## Trò không tính lượt mỗi ngày.
 const NO_LIMIT := ["shop", "ke_chi", "sap_co"]
@@ -31,6 +32,9 @@ func _ready() -> void:
 	box.add_child(Hud.new())
 	box.add_child(UI.label("Góc trò chơi", 84, UI.ROSE))
 	box.add_child(UI.label("Xu kiếm ở trò nào cũng dùng chung cho tiệm", 38, UI.TEXT))
+	next_label = UI.label(_next_text(), 38, UI.ROSE)
+	next_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(next_label)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -56,10 +60,23 @@ func _ready() -> void:
 	how.pressed.connect(func() -> void: HelpScreen.open("res://scenes/game_corner.tscn"))
 	row.add_child(how)
 	box.add_child(row)
+	GameState.mark_games_seen()
 	Tutorial.once.call_deferred(self, "corner", {"list": scroll})
 
 
+## Dòng nhắc trò sắp mở: may thêm bao nhiêu khách nữa.
+func _next_text() -> String:
+	var nxt := GameState.next_game()
+	if nxt.is_empty():
+		return "Đã mở hết các trò. Chơi vui nhé!"
+	var left := int(nxt.get("left", 1))
+	return "Trò tiếp theo: %s. May xong thêm %d khách ở tiệm để mở." % [str(nxt.get("name", "")), left]
+
+
 func _card(g: Dictionary) -> Control:
+	var id := str(g["id"])
+	if str(g["scene"]) != "" and not GameState.game_unlocked(id):
+		return _locked_card(g)
 	var open := str(g["scene"]) != ""
 	var color: Color = g["color"]
 	var card := UI.panel(UI.CREAM if open else Color("#f3eaee"), 40, 6, color)
@@ -77,6 +94,31 @@ func _card(g: Dictionary) -> Control:
 		b.pressed.connect(func() -> void: SceneRouter.go(path))
 	v.add_child(b)
 	buttons[str(g["id"])] = b
+	return card
+
+
+## Trò chưa mở: hiện tên, mô tả và còn bao nhiêu khách nữa thì mở.
+func _locked_card(g: Dictionary) -> Control:
+	var id := str(g["id"])
+	var card := UI.panel(Color("#f3eaee"), 40, 6, UI.GREY)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	card.add_child(v)
+	var head := UI.hbox(16)
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_child(Icon.new("lock", 56))
+	var name_label := UI.label(str(g["name"]), 56, UI.GREY.darkened(0.25))
+	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	head.add_child(name_label)
+	v.add_child(head)
+	var d := UI.label(str(g["desc"]), 38, UI.TEXT.lightened(0.25))
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(d)
+	var at := GameState.game_unlock_at(id)
+	var b := UI.button("Mở khi may xong %d khách (%d/%d)" % [at, mini(GameState.total_served, at), at], UI.GREY, 40, 116)
+	b.disabled = true
+	v.add_child(b)
+	buttons[id] = b
 	return card
 
 

@@ -60,6 +60,10 @@ var visitors_state: Dictionary = {}
 var helper_state: Dictionary = {}
 ## Thẻ tích dấu hàng tuần (autoload Stamps).
 var stamps_state: Dictionary = {}
+## Mở hết trò nhỏ bất kể tiến trình (chỉ dùng khi kiểm tra). Không lưu.
+var all_games_open: bool = false
+## Tên các trò nhỏ vừa mở ở đơn gần nhất (phòng thử đồ báo rồi xóa). Không lưu.
+var new_games: Array = []
 ## Album ảnh khách mặc đồ (autoload Album).
 var album_state: Dictionary = {}
 ## Chế độ Thư thả: thước chậm, vùng rộng, thêm giờ, không trượt bước, khách không bỏ về.
@@ -344,6 +348,55 @@ func tutorial_mark_seen(step_id: String) -> void:
 
 
 ## Lời chỉ dẫn một lần (Tutorial.once): chưa xem thì true.
+## Trò nhỏ mở dần theo số khách đã may xong (data/shop_info.json, game_unlock). Mua gói Trọn bộ thì mở hết.
+func game_unlock_at(id: String) -> int:
+	for g: Dictionary in Data.shop_info.get("game_unlock", []):
+		if str(g.get("id", "")) == id:
+			return int(g.get("at", 0))
+	return 0
+
+
+func game_unlocked(id: String) -> bool:
+	return all_games_open or total_served >= game_unlock_at(id) or Ads.no_ads()
+
+
+func game_name(id: String) -> String:
+	for g: Dictionary in Data.shop_info.get("game_unlock", []):
+		if str(g.get("id", "")) == id:
+			return str(g.get("name", id))
+	return id
+
+
+## Trò khóa gần mở nhất: {"id", "name", "at", "left"}; rỗng nếu đã mở hết.
+func next_game() -> Dictionary:
+	for g: Dictionary in Data.shop_info.get("game_unlock", []):
+		var id := str(g.get("id", ""))
+		if not game_unlocked(id):
+			return {"id": id, "name": str(g.get("name", id)), "at": int(g.get("at", 0)), "left": int(g.get("at", 0)) - total_served}
+	return {}
+
+
+## Trò đã mở mà người chơi chưa vào Góc trò chơi xem (để hiện chấm đỏ ở màn đầu).
+func games_unseen() -> int:
+	var n := 0
+	for g: Dictionary in Data.shop_info.get("game_unlock", []):
+		var id := str(g.get("id", ""))
+		if game_unlocked(id) and guide_wants("game_" + id):
+			n += 1
+	return n
+
+
+func mark_games_seen() -> void:
+	var changed := false
+	for g: Dictionary in Data.shop_info.get("game_unlock", []):
+		var id := str(g.get("id", ""))
+		if game_unlocked(id) and not guide_seen.has("game_" + id):
+			guide_seen.append("game_" + id)
+			changed = true
+	if changed:
+		save()
+
+
 func guide_wants(step_id: String) -> bool:
 	return not guide_seen.has(step_id)
 
@@ -1067,6 +1120,9 @@ func finish_order() -> Dictionary:
 		_commit()
 		return gone
 	total_served += 1
+	for g: Dictionary in Data.shop_info.get("game_unlock", []):
+		if int(g.get("at", 0)) == total_served and not Ads.no_ads():
+			new_games.append(str(g.get("name", "")))
 	if not served.has(cid):
 		served.append(cid)
 	var gid := str(choice.get("garment", ""))
