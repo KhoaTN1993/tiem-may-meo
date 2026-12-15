@@ -1,0 +1,84 @@
+name: Đưa bản web lên itch.io
+
+# Mỗi lần gộp vào main: xuất bản web bằng Godot rồi đẩy lên trang itch.io của game.
+# Cần secret BUTLER_API_KEY (mã API itch.io). Chưa có secret thì vẫn xuất bản web
+# (tải về ở mục Artifacts của lần chạy) nhưng bỏ qua bước đẩy lên itch.io.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: itch-web
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+  EXPORT_PRESET: "Web"
+  ITCH_TARGET: "khoatn1993/tiem-may-meo:html5"
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lấy Godot đã lưu
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-web
+
+      - name: Tải Godot và mẫu xuất web
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          v="$GODOT_VERSION"
+          base="https://github.com/godotengine/godot-builds/releases/download/${v}-stable"
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSfL -O "$base/Godot_v${v}-stable_linux.x86_64.zip"
+          curl -sSfL -O "$base/Godot_v${v}-stable_export_templates.tpz"
+          curl -sSfL -O "$base/SHA512-SUMS.txt"
+          grep -E " (Godot_v${v}-stable_linux\.x86_64\.zip|Godot_v${v}-stable_export_templates\.tpz)$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "Godot_v${v}-stable_linux.x86_64.zip"
+          mv "Godot_v${v}-stable_linux.x86_64" godot && chmod +x godot
+          tpl=~/.local/share/godot/export_templates/${v}.stable
+          mkdir -p "$tpl"
+          unzip -q -j "Godot_v${v}-stable_export_templates.tpz" 'templates/web_*' 'templates/version.txt' -d "$tpl"
+          rm -f ./*.zip ./*.tpz SHA512-SUMS.txt
+
+      - name: Import
+        run: timeout 300 ~/godot/godot --headless --path . --import < /dev/null
+
+      - name: Xuất bản web
+        run: |
+          set -euo pipefail
+          mkdir -p export/web
+          timeout 600 ~/godot/godot --headless --path . --export-release "$EXPORT_PRESET" export/web/index.html < /dev/null
+          test -s export/web/index.html && test -s export/web/index.wasm && test -s export/web/index.pck
+          ls -la export/web
+
+      - name: Lưu bản web vào Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: export/web
+          retention-days: 14
+
+      - name: Đẩy lên itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BUTLER_API_KEY:-}" ]; then
+            echo "::warning::Chưa có secret BUTLER_API_KEY nên bỏ qua bước đẩy lên itch.io."
+            exit 0
+          fi
+          curl -sSfL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler-bin && chmod +x butler-bin/butler
+          ./butler-bin/butler -V
+          ./butler-bin/butler push export/web "$ITCH_TARGET" --userversion "${GITHUB_SHA::7}"
