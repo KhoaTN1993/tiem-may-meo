@@ -57,3 +57,11 @@
 - 12/12/2026: kế hoạch nâng cấp (cốt truyện, giữ chân người chơi, hình ảnh) ở KE-HOACH.md mục 11. Đã làm M1 (khung kể chuyện, chương 1–4, Sổ truyện, mèo có biểu cảm) và M2 (Việc hôm nay + chuỗi ngày liên tiếp), đã gộp vào main. M3 (Sổ khách quen: tim thân thiết, 15 chuyện riêng, đơn đặc biệt, quà) trên nhánh claude/so-khach-quen.
 
 - Màn Cách chơi đọc data/help.json. Thêm luật hay trò mới thì thêm dòng ở đó, và lời nhắc một lần ở data/tutorial.json (Tutorial.once).
+
+## Tham khảo mã nguồn mở trước khi tự viết
+
+- Với tính năng lạ hoặc phức tạp, đừng viết từ đầu. Trước hết tìm các dự án mã nguồn mở trên GitHub làm việc
+  tương tự, so sánh cách làm, kiến trúc, giấy phép và điểm được mất, rồi chọn cách hợp với dự án này nhất.
+- Chỉ dùng lại code có giấy phép MIT, Apache-2.0 hoặc BSD. Không lấy code GPL hay AGPL, vì app và game của Khoa
+  là sản phẩm bán, mã đóng.
+- Chép hay sửa code của người khác thì giữ nguyên dòng bản quyền và giấy phép gốc của họ.
